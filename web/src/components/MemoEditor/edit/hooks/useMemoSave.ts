@@ -13,7 +13,7 @@ import { getReachability } from "@/lib/offline/reachability";
 import { extractMemoIdFromName } from "@/lib/resource-names";
 import { showErrorToast, toast } from "@/lib/toast";
 import type { Attachment } from "@/types/proto/api/attachment_service_pb";
-import type { Memo, Visibility } from "@/types/proto/api/memo_service_pb";
+import { type Memo, Visibility } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { errorService, memoService, validationService } from "../services";
 import { DrawingNotSavedError, DrawingSavedError, type MemoSaveOperations, mergeUploadedAttachments } from "../services/memoService";
@@ -22,6 +22,7 @@ import { renameUploadedKeys } from "../utils/attachmentOrder";
 import { restampDefaultCreateTime } from "../utils/deriveDefaultCreateTime";
 
 interface UseMemoSaveOptions {
+  discussion?: { tag: string; title: string };
   memoName?: string;
   /** The memo as the edit began: a save sends only the fields the draft changed from it. */
   baseMemo?: Memo;
@@ -46,6 +47,7 @@ interface UseMemoSaveOptions {
  * server answers. Saving is identical whether the toolbar or the keyboard triggers it.
  */
 export function useMemoSave({
+  discussion,
   memoName,
   baseMemo,
   onBaseMemoChange,
@@ -75,13 +77,21 @@ export function useMemoSave({
       return;
     }
 
+    if (discussion && (!defaultSpace || memoName || parentMemoName || state.metadata.visibility !== Visibility.SPACE)) {
+      showErrorToast(t("editor.validation.cannot-save"));
+      return;
+    }
+    // Keep the event title inert in Markdown, even when it was submitted by another user.
+    const content = discussion
+      ? "#" + discussion.tag + "\n\n`" + discussion.title.replace(/[`\r\n]/g, " ") + "`\n\n" + state.content
+      : state.content;
     // A memo headed for the outbox is checked against the size limits now. The server would
     // refuse it all the same, but only when the queue reaches it.
     const user = getOutboxUser();
     if (user && canQueueMemo() && (!memoName || getPendingMemo(memoName))) {
       const limits = queryClient.getQueryData(userUsageQueryOptions(user).queryKey)?.limits;
       const refusal = findSizeLimitRefusal(
-        state.content,
+        content,
         state.localFiles.map((file) => file.file.size),
         limits,
       );
@@ -149,7 +159,7 @@ export function useMemoSave({
             updateTime: restampDefaultCreateTime(state.timestamps.updateTime, defaultCreateTime, now),
           };
       const result = await memoService.save(
-        { ...state, timestamps },
+        { ...state, content, timestamps },
         {
           memoName,
           baseMemo,
@@ -246,6 +256,7 @@ export function useMemoSave({
     defaultSpace,
     defaultVisibility,
     discardDraft,
+    discussion,
     dispatch,
     getState,
     markNewMemo,

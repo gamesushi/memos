@@ -369,8 +369,9 @@ export function useMemos(request: Partial<ListMemosRequest> = {}) {
   });
 }
 
-export function useInfiniteMemos(request: Partial<ListMemosRequest> = {}, options?: { enabled?: boolean }) {
+export function useInfiniteMemos(request: Partial<ListMemosRequest> = {}, options?: { enabled?: boolean; refetchInterval?: number }) {
   return useInfiniteQuery({
+    refetchInterval: options?.refetchInterval,
     queryKey: memoKeys.list(request),
     queryFn: async ({ pageParam, signal }) => {
       const response = await memoServiceClient.listMemos(

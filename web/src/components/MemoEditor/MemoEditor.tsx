@@ -74,6 +74,8 @@ export interface MemoDraftSeed {
 }
 
 export interface MemoEditingProps {
+  /** A Space discussion adds its tag to each new post and fixes the audience to Space members. */
+  discussion?: { tag: string; title: string };
   /** A callback can decide whether focus is still appropriate after the draft is restored. */
   autoFocus?: boolean | (() => boolean);
   placeholder?: string;

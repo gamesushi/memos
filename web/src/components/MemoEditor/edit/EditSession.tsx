@@ -57,6 +57,7 @@ import type { EditorController, EditorPosition } from "./types/editorController"
 export const EditSession: React.FC<EditSessionProps> = ({
   className,
   draftKey,
+  discussion,
   frameless,
   timestampLead,
   memo,
@@ -353,6 +354,7 @@ export const EditSession: React.FC<EditSessionProps> = ({
 
   const space = useSpaceByName(editorSpace);
   const handleSave = useMemoSave({
+    discussion,
     spaceTitle: space?.title || (editorSpace ? extractSpaceUidFromName(editorSpace) : undefined),
     memoName,
     baseMemo,
@@ -386,6 +388,7 @@ export const EditSession: React.FC<EditSessionProps> = ({
         )}
       </div>
       <EditorToolbar
+        fixedAudience={!!discussion}
         onSave={handleSave}
         onCancel={onCancel && !onFocusModeExit ? handleCancel : undefined}
         memoName={memoName}

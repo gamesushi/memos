@@ -1,15 +1,17 @@
-import { Button, Dialog, Field, Input, Textarea } from "@usememos/ui";
+import { Button, Dialog, Field, Input, Spinner, Textarea } from "@usememos/ui";
 import dayjs from "dayjs";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFieldErrors } from "@/hooks/useFieldErrors";
 import type { Draft, ScheduleChange, useSchedule } from "@/hooks/useSchedule";
 import { showErrorToast } from "@/lib/toast";
 import type { ScheduleEvent } from "@/types/proto/api/space_service_pb";
 import { useTranslate } from "@/utils/i18n";
-
+import { Categories, FanDetails, FanFields, FeaturedEvents } from "./FanFields";
+import { attributes, describe, type Featured, type Kind, labels, matches, readFanInfo, sourceURL } from "./fanEvents";
 import { ReminderControl } from "./ReminderControl";
 
+const EventDiscussion = lazy(() => import("./EventDiscussion"));
 const en = {
   schedule: "Space schedule",
   newEvent: "New event",
@@ -87,19 +89,31 @@ const zh: typeof en = {
   copy: "修改后重新投稿",
 };
 
-type Props = { data: ReturnType<typeof useSchedule>; admin: boolean; date: string; month: string; compact?: boolean; initialUid?: string };
-type Screen = "list" | "queue" | "form" | "reject" | "cancel";
+type Props = {
+  data: ReturnType<typeof useSchedule>;
+  admin: boolean;
+  date: string;
+  month: string;
+  compact?: boolean;
+  initialUid?: string;
+  onPublished?: (start: string, uid: string) => void;
+};
+type Screen = "catalog" | "discussion" | "list" | "queue" | "form" | "reject" | "cancel";
 
-export function Schedule({ data, admin, date, month, compact = false, initialUid }: Props) {
+export function Schedule({ data, admin, date, month, compact = false, initialUid, onPublished }: Props) {
   const { i18n } = useTranslation();
   const t = useTranslate();
   const l = i18n.language?.startsWith("zh") ? zh : en;
+  const f = labels(l === zh);
+  const [pick, setPick] = useState<Featured>();
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<Kind>("general");
   const [screen, setScreen] = useState<Screen | undefined>(initialUid ? "list" : undefined);
   const [focusUid, setFocusUid] = useState(initialUid);
   const [queueFilter, setQueueFilter] = useState<"PENDING" | "REJECTED">("PENDING");
   const [selected, setSelected] = useState<ScheduleEvent>();
   const [all, setAll] = useState(false);
-  const fieldsState = useFieldErrors<"title" | "end" | "reason">();
+  const fieldsState = useFieldErrors<"title" | "end" | "reason" | "source" | "details">();
   const { change, days, submissions } = data;
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const editing = selected?.state === "PUBLISHED";
@@ -107,6 +121,13 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
   const open = (next?: Screen, target?: ScheduleEvent) => {
     if (busy) return;
     setSelected(target);
+    setPick(undefined);
+    if (!next || (next === "list" && screen !== "discussion")) {
+      setQuery("");
+      setCategory("general");
+    }
+    fieldsState.clear("source");
+    fieldsState.clear("details");
     if (!next) setFocusUid(undefined);
     if (next === "queue" && !target)
       setQueueFilter(!submissions.length || submissions.some((e) => e.state === "PENDING") ? "PENDING" : "REJECTED");
@@ -123,7 +144,16 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
       if (input.action === "APPROVE" || input.action === "REJECT" || result.state === "PENDING") {
         setQueueFilter("PENDING");
         setScreen("queue");
+      } else if (
+        (input.action === "CREATE" || input.action === "EDIT") &&
+        onPublished &&
+        dayjs(result.startTime).format("YYYY-MM") !== month
+      ) {
+        setScreen(undefined);
+        onPublished(result.startTime, result.uid);
       } else {
+        setQuery("");
+        setCategory("general");
         setAll(true);
         setScreen("list");
       }
@@ -147,9 +177,13 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
       fieldsState.set("end", l.invalid);
       return;
     }
+    const kind = value("kind") as Kind;
+    if (value("source") && !sourceURL(value("source"))) return fieldsState.set("source", f.invalid);
+    const description = describe({ kind, notes: value("details"), ...Object.fromEntries(attributes.map((k) => [k, value(k)])) });
+    if (Array.from(description).length > 8000) return fieldsState.set("details", f.long);
     const event: Draft = {
       title: value("title"),
-      description: value("details"),
+      description,
       location: value("location"),
       weeklyCount: Number(value("weeks")),
       startTime: start.toISOString(),
@@ -158,8 +192,19 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
     };
     void save(editing && selected ? { action: "EDIT", target: selected, event } : { action: "CREATE", event });
   };
-  const start = selected ? dayjs(selected.startTime).format("YYYY-MM-DDTHH:mm") : date + "T09:00";
-  const end = selected ? dayjs(selected.endTime).format("YYYY-MM-DDTHH:mm") : date + "T10:00";
+  const start = selected
+    ? dayjs(selected.startTime).format("YYYY-MM-DDTHH:mm")
+    : pick
+      ? dayjs(pick.startTime).format("YYYY-MM-DDTHH:mm")
+      : date + "T09:00";
+  const end = selected
+    ? dayjs(selected.endTime).format("YYYY-MM-DDTHH:mm")
+    : pick
+      ? pick.endTime
+        ? dayjs(pick.endTime).format("YYYY-MM-DDTHH:mm")
+        : ""
+      : date + "T10:00";
+  const info = pick?.info ?? readFanInfo(selected?.description ?? "");
   const visible = [...days.entries()].filter(([day]) => all || day === date).sort(([a], [b]) => a.localeCompare(b));
   const review = screen === "queue";
   const seen = new Set<string>();
@@ -171,6 +216,8 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
         .flatMap(([day, items]) => items.map((item) => ({ ...item, key: day + item.event.uid + item.start })))
         .filter(({ event, start }) => {
           if (focusUid && event.uid !== focusUid) return false;
+          if (all && category !== "general" && readFanInfo(event.description).kind !== category) return false;
+          if (all && !matches([event.title, event.location, event.description].join(" "), query)) return false;
           const occurrence = event.uid + ":" + start;
           if (seen.has(occurrence)) return false;
           seen.add(occurrence);
@@ -189,6 +236,20 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
         }}
       >
         {l.schedule} · {date.slice(5)} ({days.get(date)?.length ?? 0})
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => {
+          setAll(true);
+          setFocusUid(undefined);
+          open("list");
+        }}
+      >
+        {f.browse}
+      </Button>
+      <Button variant="ghost" size="sm" onClick={() => open("catalog")}>
+        {f.catalog}
       </Button>
       <Button variant="ghost" size="sm" onClick={() => open("queue")}>
         {admin ? l.queue : l.mine} ({pending})
@@ -236,51 +297,82 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
         <Dialog.Popup closeLabel={t("common.close")}>
           <div key={screen} className="flex min-w-0 flex-col gap-3 max-h-[78dvh] overflow-y-auto overscroll-contain break-words">
             <Dialog.Title>
-              {review
-                ? admin
-                  ? l.queue
-                  : l.mine
-                : screen === "form"
-                  ? editing
-                    ? l.edit
-                    : l.newEvent
-                  : screen === "reject"
-                    ? l.reject
-                    : screen === "cancel"
-                      ? l.cancel
-                      : l.schedule}
+              {screen === "discussion"
+                ? f.discuss
+                : screen === "catalog"
+                  ? f.catalog
+                  : review
+                    ? admin
+                      ? l.queue
+                      : l.mine
+                    : screen === "form"
+                      ? editing
+                        ? l.edit
+                        : l.newEvent
+                      : screen === "reject"
+                        ? l.reject
+                        : screen === "cancel"
+                          ? l.cancel
+                          : l.schedule}
             </Dialog.Title>
             <Dialog.Description>
               {l.zone} · {zone}
             </Dialog.Description>
+            {screen === "catalog" && (
+              <FeaturedEvents
+                zh={l === zh}
+                time={time}
+                pick={(item) => {
+                  open("form");
+                  setPick(item);
+                }}
+              />
+            )}
+            {screen === "discussion" && selected && (
+              <>
+                <strong>{selected.title}</strong>
+                <Suspense fallback={<Spinner />}>
+                  <EventDiscussion space={data.parent} uid={selected.uid} title={selected.title} zh={l === zh} />
+                </Suspense>
+              </>
+            )}
             {screen === "form" && (
               <form className="flex flex-col gap-3" onSubmit={submit}>
                 <Field.Root invalid={!!fieldsState.errors.title}>
                   <Field.Label>{l.title}</Field.Label>
-                  <Input name="title" required maxLength={200} defaultValue={selected?.title} onChange={() => fieldsState.clear("title")} />
+                  <Input
+                    name="title"
+                    required
+                    maxLength={200}
+                    defaultValue={selected?.title ?? pick?.title}
+                    onChange={() => fieldsState.clear("title")}
+                  />
                   {fieldsState.errors.title && <Field.Error match>{fieldsState.errors.title}</Field.Error>}
                 </Field.Root>
                 <label>
                   {l.location}
-                  <Input name="location" maxLength={300} defaultValue={selected?.location} />
+                  <Input name="location" maxLength={300} defaultValue={selected?.location ?? pick?.location} />
                 </label>
                 <label>
                   {l.start}
                   <Input name="start" type="datetime-local" required defaultValue={start} onChange={() => fieldsState.clear("end")} />
                 </label>
+                {pick && !pick.endTime && <p className="mu-caption">{f.endHint}</p>}
                 <Field.Root invalid={!!fieldsState.errors.end}>
                   <Field.Label>{l.end}</Field.Label>
                   <Input name="end" type="datetime-local" required defaultValue={end} onChange={() => fieldsState.clear("end")} />
                   {fieldsState.errors.end && <Field.Error match>{fieldsState.errors.end}</Field.Error>}
                 </Field.Root>
+                <FanFields info={info} zh={l === zh} invalid={fieldsState.errors.source} clear={() => fieldsState.clear("source")} />
                 <label>
                   {l.weeks}
                   <Input name="weeks" type="number" required min={1} max={52} defaultValue={selected?.weeklyCount ?? 1} />
                 </label>
-                <label>
-                  {l.details}
-                  <Textarea name="details" maxLength={8000} defaultValue={selected?.description} />
-                </label>
+                <Field.Root invalid={!!fieldsState.errors.details}>
+                  <Field.Label>{l.details}</Field.Label>
+                  <Textarea name="details" maxLength={8000} defaultValue={info.notes} onChange={() => fieldsState.clear("details")} />
+                  {fieldsState.errors.details && <Field.Error match>{fieldsState.errors.details}</Field.Error>}
+                </Field.Root>
                 {editing && selected.weeklyCount > 1 && (
                   <p>
                     {l.series} {selected.timeZone}
@@ -345,8 +437,22 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                     </Button>
                   </div>
                 )}
+                {!review && all && (
+                  <>
+                    <Categories filter kind={category} onChange={setCategory} zh={l === zh} />
+                    <Input
+                      type="search"
+                      aria-label={f.search}
+                      placeholder={f.search}
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                    />
+                  </>
+                )}
                 {!data.loading && !data.error && !rows.length && (
-                  <p>{review ? l.none : all ? l.empty : focusUid ? l.unavailable : l.emptyDay}</p>
+                  <p>
+                    {review ? l.none : all ? (query || category !== "general" ? f.empty : l.empty) : focusUid ? l.unavailable : l.emptyDay}
+                  </p>
                 )}
                 {rows.map(({ event, start, end, key }) => (
                   <article key={key} className="flex flex-col gap-2 border-t border-mu-line py-3 break-words">
@@ -360,7 +466,20 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                       </p>
                     )}
                     {event.location && <p>{event.location}</p>}
-                    {event.description && <p className="whitespace-pre-wrap">{event.description}</p>}
+                    <FanDetails
+                      info={readFanInfo(event.description)}
+                      zh={l === zh}
+                      findArtist={
+                        review
+                          ? undefined
+                          : (name) => {
+                              setAll(true);
+                              setCategory("general");
+                              setFocusUid(undefined);
+                              setQuery(name);
+                            }
+                      }
+                    />
                     <p className="mu-caption text-mu-text-secondary">
                       {event.creator.replace(/^users\//, "@")} {review && (event.state === "PENDING" ? l.pending : l.rejected)}
                     </p>
@@ -369,6 +488,11 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                       <ReminderControl key={event.uid + ":" + event.reminderMinutes} event={event} reminder={data.reminder} zh={l === zh} />
                     )}
                     <div className="flex flex-wrap gap-2">
+                      {!review && (
+                        <Button variant="primary" onClick={() => open("discussion", event)}>
+                          {f.discuss}
+                        </Button>
+                      )}
                       {admin && event.state === "PENDING" && (
                         <>
                           <Button variant="primary" disabled={busy} onClick={() => void save({ action: "APPROVE", target: event })}>

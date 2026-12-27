@@ -12,6 +12,7 @@ import InsertMenu from "./InsertMenu";
 
 export const EditorToolbar: FC<EditorToolbarProps> = ({
   onSave,
+  fixedAudience,
   onCancel,
   memoName,
   creator,
@@ -125,7 +126,7 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
           space={space}
           onChange={handleVisibilityChange}
           onSpaceChange={canChooseSpace ? handleSpaceChange : undefined}
-          disabled={isSaving}
+          disabled={isSaving || !!fixedAudience}
         />
       </div>
 

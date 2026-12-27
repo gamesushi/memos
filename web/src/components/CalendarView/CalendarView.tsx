@@ -141,6 +141,16 @@ export const CalendarView = ({ month, date, pickerYear }: CalendarViewProps) => 
       month={month}
       compact={!md}
       initialUid={state?.scheduleUid}
+      onPublished={(start, uid) => {
+        const local = new Date(start);
+        const day = [local.getFullYear(), String(local.getMonth() + 1).padStart(2, "0"), String(local.getDate()).padStart(2, "0")].join(
+          "-",
+        );
+        navigate(
+          { pathname: collectionPathForLocation(buildCalendarPath(day.slice(0, 7), day), pathname), search },
+          { state: { scheduleUid: uid } },
+        );
+      }}
     />
   );
 

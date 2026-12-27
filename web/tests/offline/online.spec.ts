@@ -9,6 +9,42 @@ test.beforeEach(async ({ page }) => {
   await signIn(page);
 });
 
+test("publishes a convention and keeps discussions in the chosen space", async ({ page, request }) => {
+  const headers = await apiHeaders(page);
+  const created = await page.request.post("/api/spaces", { headers, data: { title: "Cosplay crew" } });
+  expect(created.ok()).toBe(true);
+  const { name } = await created.json();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/${name}/calendar/2027/02`);
+  await page.getByRole("button", { name: "Featured events" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("searchbox").fill("Comiket");
+  await dialog.getByRole("button", { name: "Use as draft" }).first().click();
+  await dialog.getByLabel("Group meeting time and place").fill("West entrance, 11:00");
+  await dialog.getByRole("button", { name: "Publish" }).click();
+  await expect(dialog.getByText("West entrance, 11:00")).toBeVisible();
+  await dialog.getByRole("button", { name: "Group discussion" }).click();
+  await dialog.locator(".memo-editor-root[contenteditable='true']").click();
+  await page.keyboard.type("Looking for a photographer");
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  const messages = async () => {
+    const res = await page.request.get("/api/memos", { headers, params: { filter: `space == "${name}"` } });
+    return (await res.json()).memos ?? [];
+  };
+  await expect
+    .poll(messages)
+    .toEqual([
+      expect.objectContaining({ space: name, visibility: "SPACE", content: expect.stringContaining("Looking for a photographer") }),
+    ]);
+  await expect(dialog.locator("article", { hasText: "Looking for a photographer" })).toContainText("Comiket 109 · Day 1");
+  const [post] = await messages();
+  const outside = await request.get("/api/" + post.name);
+  expect([401, 403, 404]).toContain(outside.status());
+  await page.reload();
+  await dialog.getByRole("button", { name: "Group discussion" }).click();
+  await expect(dialog.locator("article", { hasText: "Looking for a photographer" })).toBeVisible();
+});
+
 test("subscribes in the space calendar and receives a change in the inbox", async ({ page }) => {
   const headers = await apiHeaders(page);
   const created = await page.request.post("/api/spaces", { headers, data: { title: "Exam reminders" } });

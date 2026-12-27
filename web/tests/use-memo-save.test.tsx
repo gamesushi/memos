@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useMemoSave } from "@/components/MemoEditor/edit/hooks/useMemoSave";
 import * as reachability from "@/lib/offline/reachability";
 import { toast } from "@/lib/toast";
+import { Visibility } from "@/types/proto/api/memo_service_pb";
 
 const mocks = vi.hoisted(() => ({
   dispatch: vi.fn(),
@@ -35,7 +36,11 @@ vi.mock("@/components/MemoEditor/edit/state", () => ({
       setTimestamps: () => ({ type: "set-timestamps" }),
     },
     dispatch: mocks.dispatch,
-    getState: () => ({ ui: { isLoading: { saving: mocks.saving } }, timestamps: mocks.timestamps }),
+    getState: () => ({
+      metadata: { visibility: Visibility.PUBLIC },
+      ui: { isLoading: { saving: mocks.saving } },
+      timestamps: mocks.timestamps,
+    }),
   }),
 }));
 
@@ -62,6 +67,19 @@ describe("useMemoSave", () => {
     mocks.markNewMemo.mockImplementation((value: string | null | ((current: string | null) => string | null)) => {
       mocks.newMemoName = typeof value === "function" ? value(mocks.newMemoName) : value;
     });
+  });
+
+  it("keeps a discussion draft if its restored audience is public", async () => {
+    const client = new QueryClient();
+    const wrapper = ({ children }: PropsWithChildren) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const discardDraft = vi.fn();
+    const { result } = renderHook(
+      () => useMemoSave({ discardDraft, defaultSpace: "spaces/crew", discussion: { tag: "event/D1", title: "Day 1" } }),
+      { wrapper },
+    );
+    await act(async () => result.current());
+    expect(mocks.memoSave).not.toHaveBeenCalled();
+    expect(discardDraft).not.toHaveBeenCalled();
   });
 
   it("invalidates scoped attachment libraries after a memo save", async () => {

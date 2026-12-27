@@ -2,6 +2,7 @@ import { create } from "@bufbuild/protobuf";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { describe as encodeInfo, featured, matches, readFanInfo, sourceURL } from "@/components/CalendarView/fanEvents";
 import { Schedule } from "@/components/CalendarView/Schedule";
 import { groupOccurrences, useSchedule } from "@/hooks/useSchedule";
 import { ScheduleEventSchema } from "@/types/proto/api/space_service_pb";
@@ -22,6 +23,7 @@ function Panel({ admin }: { admin: boolean }) {
 }
 
 function setup(admin: boolean, published = false) {
+  vi.clearAllMocks();
   const event = create(ScheduleEventSchema, {
     uid: "exam",
     version: 2,
@@ -49,6 +51,47 @@ function setup(admin: boolean, published = false) {
 }
 
 describe("Space schedules", () => {
+  it("round trips all featured drafts and preserves plain notes and unknown metadata", () => {
+    for (const { info } of featured(true)) expect(readFanInfo(encodeInfo(info))).toEqual(info);
+    for (const notes of ["原说明\n\n#Comiket", "[Fan event: concert]\nother: artist\n\n"]) {
+      expect(encodeInfo(readFanInfo(notes))).toBe(notes);
+    }
+    expect(matches("Ｃｏｍｉｋｅｔ 109", "comiket")).toBe(true);
+    expect(matches("Comiket 109", "C109")).toBe(true);
+    expect(matches("水樹奈々", "水树奈奈")).toBe(true);
+    expect(sourceURL("javascript:alert(1)")).toBeUndefined();
+    expect(sourceURL("https://artist.example@other.example")).toBeUndefined();
+  });
+  it("prepares a performer draft for moderation without publishing on selection", async () => {
+    setup(false);
+    fireEvent.click(screen.getByRole("button", { name: "活动精选" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "水樹奈々" } });
+    const dates = screen.getAllByRole("button", { name: "填入日程草稿" });
+    expect(dates).toHaveLength(2);
+    fireEvent.click(dates[0]);
+    expect(rpc.createScheduleEvent).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("明星、声优或组合")).toHaveValue("水樹奈々");
+    fireEvent.click(screen.getByRole("button", { name: "提交审核" }));
+    await waitFor(() => expect(rpc.createScheduleEvent).toHaveBeenCalled());
+    const draft = rpc.createScheduleEvent.mock.calls[0][0].event;
+    expect(draft.startTime).toBe("2027-01-23T08:30:00.000Z");
+    expect(readFanInfo(draft.description).artists).toBe("水樹奈々");
+  });
+  it("keeps convention fields while switching forms and rejects unsafe sources", async () => {
+    setup(true);
+    fireEvent.click(screen.getByRole("button", { name: "新建日程" }));
+    const choose = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+    fireEvent.change(screen.getByLabelText("标题"), { target: { value: "摄影会" } });
+    choose("漫展 / Cosplay");
+    fireEvent.change(screen.getByLabelText("展馆、摊位或摄影区"), { target: { value: "东厅" } });
+    choose("普通");
+    choose("漫展 / Cosplay");
+    expect(screen.getByLabelText("展馆、摊位或摄影区")).toHaveValue("东厅");
+    fireEvent.change(screen.getByLabelText("来源链接（HTTPS）"), { target: { value: "http://example.org" } });
+    choose("发布");
+    expect(await screen.findByText("请使用有效的 HTTPS 链接。")).toBeVisible();
+    expect(rpc.createScheduleEvent).not.toHaveBeenCalled();
+  });
   it("saves a personal lead time without modifying the event", async () => {
     setup(false, true);
     fireEvent.click(await screen.findByRole("button", { name: /群日程.*\(1\)/ }));
