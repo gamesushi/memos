@@ -78,8 +78,14 @@
 
 数据库升至 26.12.4。三种驱动均增加 schedule_event、schedule_reminder、schedule_notice 和 schedule_push 表。升级前备份数据库，旧版程序不能直接打开已经升级的数据库。
 
+## 第四阶段试用准备（进行中）
+
+- 手机端在月历下展示所选日期的活动时间、标题和地点。点击活动可设置个人提醒。收件箱里的提醒和改期通知直接打开对应活动，取消通知只定位到日历。
+- 审核列表按待审核、已驳回筛选。通过或驳回后留在待审核列表，驳回必须填写原因。
+- 成员管理支持按用户名或显示名搜索，每次展示 30 人。搜索基于已加载的完整名单，仅减少页面渲染量，不减少网络传输。千人测试覆盖名单分页和同一时间到期的站内提醒，未模拟千台设备并发接收推送。
+
 ## 验证入口
 
 - 千人名单运行 `go test -v ./server/api -run '^TestSpaceThousandMembers$' -count=1`。
 - 服务和存储运行 `go test -v -race ./server/... ./core/...`、`go test -v ./store/...`。确认数据库容器用例实际执行。
-- 在 web 目录运行 `pnpm lint`、`pnpm test`、`pnpm build` 和 `pnpm test:offline`。试用前补做移动端交互验证。
+- 在 web 目录运行 `pnpm lint`、`pnpm test`、`pnpm build` 和 `pnpm test:offline`。试用前在实际手机上复核触控交互和系统通知权限。

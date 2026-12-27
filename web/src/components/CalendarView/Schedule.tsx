@@ -1,8 +1,10 @@
-import { Button, Dialog, Input, Textarea } from "@usememos/ui";
+import { Button, Dialog, Field, Input, Textarea } from "@usememos/ui";
 import dayjs from "dayjs";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useFieldErrors } from "@/hooks/useFieldErrors";
 import type { Draft, ScheduleChange, useSchedule } from "@/hooks/useSchedule";
+import { showErrorToast } from "@/lib/toast";
 import type { ScheduleEvent } from "@/types/proto/api/space_service_pb";
 import { useTranslate } from "@/utils/i18n";
 
@@ -16,6 +18,10 @@ const en = {
   queue: "Review",
   mine: "My submissions",
   empty: "No events this month",
+  emptyDay: "No events on this day",
+  unavailable: "This event is no longer on this day.",
+  required: "Enter a title.",
+  reasonRequired: "Explain why the submission was rejected.",
   none: "No submissions",
   title: "Title",
   location: "Location",
@@ -50,6 +56,10 @@ const zh: typeof en = {
   queue: "投稿审核",
   mine: "我的投稿",
   empty: "本月暂无日程",
+  emptyDay: "当天暂无日程",
+  unavailable: "这项日程已不在当天，查看整月可查找最新安排。",
+  required: "请填写日程标题。",
+  reasonRequired: "请填写驳回原因。",
   none: "暂无投稿",
   title: "标题",
   location: "地点",
@@ -77,17 +87,19 @@ const zh: typeof en = {
   copy: "修改后重新投稿",
 };
 
-type Props = { data: ReturnType<typeof useSchedule>; admin: boolean; date: string; month: string };
+type Props = { data: ReturnType<typeof useSchedule>; admin: boolean; date: string; month: string; compact?: boolean; initialUid?: string };
 type Screen = "list" | "queue" | "form" | "reject" | "cancel";
 
-export function Schedule({ data, admin, date, month }: Props) {
+export function Schedule({ data, admin, date, month, compact = false, initialUid }: Props) {
   const { i18n } = useTranslation();
   const t = useTranslate();
   const l = i18n.language?.startsWith("zh") ? zh : en;
-  const [screen, setScreen] = useState<Screen>();
+  const [screen, setScreen] = useState<Screen | undefined>(initialUid ? "list" : undefined);
+  const [focusUid, setFocusUid] = useState(initialUid);
+  const [queueFilter, setQueueFilter] = useState<"PENDING" | "REJECTED">("PENDING");
   const [selected, setSelected] = useState<ScheduleEvent>();
   const [all, setAll] = useState(false);
-  const [error, setError] = useState("");
+  const fieldsState = useFieldErrors<"title" | "end" | "reason">();
   const { change, days, submissions } = data;
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const editing = selected?.state === "PUBLISHED";
@@ -95,18 +107,28 @@ export function Schedule({ data, admin, date, month }: Props) {
   const open = (next?: Screen, target?: ScheduleEvent) => {
     if (busy) return;
     setSelected(target);
-    setError("");
+    if (!next) setFocusUid(undefined);
+    if (next === "queue" && !target)
+      setQueueFilter(!submissions.length || submissions.some((e) => e.state === "PENDING") ? "PENDING" : "REJECTED");
+    fieldsState.clear("title");
+    fieldsState.clear("end");
+    fieldsState.clear("reason");
     setScreen(next);
   };
   const save = async (input: ScheduleChange) => {
-    setError("");
     try {
       const result = await change.mutateAsync(input);
       setSelected(undefined);
-      setAll(true);
-      setScreen(result.state === "PENDING" || result.state === "REJECTED" ? "queue" : "list");
+      setFocusUid(undefined);
+      if (input.action === "APPROVE" || input.action === "REJECT" || result.state === "PENDING") {
+        setQueueFilter("PENDING");
+        setScreen("queue");
+      } else {
+        setAll(true);
+        setScreen("list");
+      }
     } catch {
-      setError(l.failed);
+      showErrorToast(l.failed);
     }
   };
   const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -114,13 +136,15 @@ export function Schedule({ data, admin, date, month }: Props) {
     const fields = new FormData(e.currentTarget);
     const value = (key: string) => String(fields.get(key) ?? "").trim();
     if (screen === "reject" && selected) {
+      if (!value("reason")) return fieldsState.set("reason", l.reasonRequired);
       void save({ action: "REJECT", target: selected, reviewNote: value("reason") });
       return;
     }
+    if (!value("title")) return fieldsState.set("title", l.required);
     const start = new Date(value("start")),
       end = new Date(value("end"));
     if (!(start < end)) {
-      setError(l.invalid);
+      fieldsState.set("end", l.invalid);
       return;
     }
     const event: Draft = {
@@ -140,10 +164,13 @@ export function Schedule({ data, admin, date, month }: Props) {
   const review = screen === "queue";
   const seen = new Set<string>();
   const rows = review
-    ? submissions.map((event) => ({ event, start: Date.parse(event.startTime), end: Date.parse(event.endTime), key: event.uid }))
+    ? submissions
+        .filter((e) => e.state === queueFilter)
+        .map((event) => ({ event, start: Date.parse(event.startTime), end: Date.parse(event.endTime), key: event.uid }))
     : visible
         .flatMap(([day, items]) => items.map((item) => ({ ...item, key: day + item.event.uid + item.start })))
         .filter(({ event, start }) => {
+          if (focusUid && event.uid !== focusUid) return false;
           const occurrence = event.uid + ":" + start;
           if (seen.has(occurrence)) return false;
           seen.add(occurrence);
@@ -152,7 +179,7 @@ export function Schedule({ data, admin, date, month }: Props) {
   const pending = submissions.filter((e) => e.state === "PENDING").length;
   const time = (ts: number) => new Date(ts).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" });
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <div className="flex flex-wrap items-center gap-1 max-md:mt-3">
       <Button
         variant="ghost"
         size="sm"
@@ -169,6 +196,32 @@ export function Schedule({ data, admin, date, month }: Props) {
       <Button variant="primary" size="sm" onClick={() => open("form")}>
         {admin ? l.newEvent : l.submit}
       </Button>
+      {compact && !data.loading && !data.error && (
+        <div className="mt-2 w-full min-w-0 divide-y divide-mu-line rounded-mu-md bg-mu-well/50 px-3">
+          {(days.get(date) ?? []).map(({ event, start, end }) => (
+            <Button
+              key={event.uid + ":" + start}
+              variant="ghost"
+              className="h-auto min-h-12 w-full justify-start gap-3 px-0 py-2 text-start"
+              onClick={() => {
+                setAll(false);
+                setFocusUid(event.uid);
+                open("list");
+              }}
+            >
+              <span className="mu-caption shrink-0 tabular-nums text-mu-text-secondary">
+                {dayjs(start).format("YYYY-MM-DD") === date ? dayjs(start).format("HH:mm") : dayjs(start).format("MM/DD")} –{" "}
+                {dayjs(end).format("YYYY-MM-DD") === date ? dayjs(end).format("HH:mm") : dayjs(end).format("MM/DD")}
+              </span>
+              <span className="min-w-0 flex-1 text-start">
+                <span className="block truncate mu-label">{event.title}</span>
+                {event.location && <span className="block truncate mu-caption text-mu-text-secondary">{event.location}</span>}
+              </span>
+            </Button>
+          ))}
+          {!days.get(date)?.length && <p className="py-3 mu-caption text-mu-text-secondary">{l.emptyDay}</p>}
+        </div>
+      )}
       {data.error && (
         <span role="alert" className="mu-caption text-mu-danger">
           {l.loadError}
@@ -181,7 +234,7 @@ export function Schedule({ data, admin, date, month }: Props) {
         }}
       >
         <Dialog.Popup closeLabel={t("common.close")}>
-          <div className="flex flex-col gap-3 max-h-[75dvh] overflow-y-auto">
+          <div key={screen} className="flex min-w-0 flex-col gap-3 max-h-[78dvh] overflow-y-auto overscroll-contain break-words">
             <Dialog.Title>
               {review
                 ? admin
@@ -200,25 +253,26 @@ export function Schedule({ data, admin, date, month }: Props) {
             <Dialog.Description>
               {l.zone} · {zone}
             </Dialog.Description>
-            {error && <p role="alert">{error}</p>}
             {screen === "form" && (
               <form className="flex flex-col gap-3" onSubmit={submit}>
-                <label>
-                  {l.title}
-                  <Input name="title" required maxLength={200} defaultValue={selected?.title} />
-                </label>
+                <Field.Root invalid={!!fieldsState.errors.title}>
+                  <Field.Label>{l.title}</Field.Label>
+                  <Input name="title" required maxLength={200} defaultValue={selected?.title} onChange={() => fieldsState.clear("title")} />
+                  {fieldsState.errors.title && <Field.Error match>{fieldsState.errors.title}</Field.Error>}
+                </Field.Root>
                 <label>
                   {l.location}
                   <Input name="location" maxLength={300} defaultValue={selected?.location} />
                 </label>
                 <label>
                   {l.start}
-                  <Input name="start" type="datetime-local" required defaultValue={start} />
+                  <Input name="start" type="datetime-local" required defaultValue={start} onChange={() => fieldsState.clear("end")} />
                 </label>
-                <label>
-                  {l.end}
-                  <Input name="end" type="datetime-local" required defaultValue={end} />
-                </label>
+                <Field.Root invalid={!!fieldsState.errors.end}>
+                  <Field.Label>{l.end}</Field.Label>
+                  <Input name="end" type="datetime-local" required defaultValue={end} onChange={() => fieldsState.clear("end")} />
+                  {fieldsState.errors.end && <Field.Error match>{fieldsState.errors.end}</Field.Error>}
+                </Field.Root>
                 <label>
                   {l.weeks}
                   <Input name="weeks" type="number" required min={1} max={52} defaultValue={selected?.weeklyCount ?? 1} />
@@ -240,10 +294,11 @@ export function Schedule({ data, admin, date, month }: Props) {
             {screen === "reject" && selected && (
               <form className="flex flex-col gap-3" onSubmit={submit}>
                 <strong>{selected.title}</strong>
-                <label>
-                  {l.reason}
-                  <Textarea name="reason" required maxLength={500} />
-                </label>
+                <Field.Root invalid={!!fieldsState.errors.reason}>
+                  <Field.Label>{l.reason}</Field.Label>
+                  <Textarea name="reason" required maxLength={500} onChange={() => fieldsState.clear("reason")} />
+                  {fieldsState.errors.reason && <Field.Error match>{fieldsState.errors.reason}</Field.Error>}
+                </Field.Root>
                 <Button type="submit" disabled={busy}>
                   {l.reject}
                 </Button>
@@ -261,15 +316,38 @@ export function Schedule({ data, admin, date, month }: Props) {
             )}
             {(review || screen === "list") && (
               <>
+                {review && (
+                  <div className="flex gap-2 flex-wrap">
+                    {(["PENDING", "REJECTED"] as const).map((status) => (
+                      <Button
+                        key={status}
+                        variant={queueFilter === status ? "primary" : "ghost"}
+                        aria-pressed={queueFilter === status}
+                        disabled={busy}
+                        onClick={() => setQueueFilter(status)}
+                      >
+                        {status === "PENDING" ? l.pending : l.rejected} ({status === "PENDING" ? pending : submissions.length - pending})
+                      </Button>
+                    ))}
+                  </div>
+                )}
                 {!review && (
                   <div className="flex items-center justify-between">
                     <strong>{all ? month : date}</strong>
-                    <Button variant="ghost" onClick={() => setAll(!all)}>
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        setFocusUid(undefined);
+                        setAll(!all);
+                      }}
+                    >
                       {all ? date : l.all}
                     </Button>
                   </div>
                 )}
-                {!data.loading && !data.error && !rows.length && <p>{review ? l.none : all ? l.empty : date + " · 0"}</p>}
+                {!data.loading && !data.error && !rows.length && (
+                  <p>{review ? l.none : all ? l.empty : focusUid ? l.unavailable : l.emptyDay}</p>
+                )}
                 {rows.map(({ event, start, end, key }) => (
                   <article key={key} className="flex flex-col gap-2 border-t border-mu-line py-3 break-words">
                     <strong>{event.title}</strong>

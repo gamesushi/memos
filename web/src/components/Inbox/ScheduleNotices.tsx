@@ -78,7 +78,12 @@ export function ScheduleNotices({ data, visible }: { data: ReturnType<typeof use
         };
         return (
           <div key={n.id} className="flex items-center justify-between gap-3 py-1">
-            <Link to={path} onClick={mark} className="min-w-0 flex-1 rounded-sm mu-focus">
+            <Link
+              to={path}
+              state={n.kind === "CANCELLED" ? undefined : { scheduleUid: n.eventUid }}
+              onClick={mark}
+              className="min-w-0 flex-1 rounded-sm border border-transparent mu-focus"
+            >
               <p className={n.read ? "mu-body text-mu-text-secondary" : "mu-label text-mu-text"}>
                 {label(n.kind)} · <bdi>{n.title}</bdi>
               </p>

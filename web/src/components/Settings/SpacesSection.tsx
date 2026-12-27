@@ -37,6 +37,8 @@ import { type Space, type SpaceInvitation, type SpaceMember, SpaceMember_Role } 
 import type { User } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
 
+const MEMBER_PAGE_SIZE = 30;
+
 type DetailTab = "general" | "members";
 
 const getSpacesSettingsLocation = (spaceName?: string) => ({
@@ -301,6 +303,15 @@ const SpaceDetail = ({ space, viewerName, onBack }: SpaceDetailProps) => {
   );
   const usersQuery = useUsersByUsernames(usernames);
   const usersByUsername = usersQuery.data ?? new Map<string, User | undefined>();
+  const [memberSearch, setMemberSearch] = useState("");
+  const [memberLimit, setMemberLimit] = useState(MEMBER_PAGE_SIZE);
+  const needle = memberSearch.trim().replace(/^@/, "").toLowerCase();
+  const matches = needle
+    ? members.filter((member) => {
+        const username = extractUsernameFromName(member.user);
+        return username.toLowerCase().includes(needle) || usersByUsername.get(username)?.displayName?.toLowerCase().includes(needle);
+      })
+    : members;
   const [tab, setTab] = useState<DetailTab>("general");
   const [title, setTitle] = useState(space.title);
   const [description, setDescription] = useState(space.description);
@@ -575,49 +586,75 @@ const SpaceDetail = ({ space, viewerName, onBack }: SpaceDetailProps) => {
             ) : membersQuery.isError ? (
               <ListMessage className="py-8">{t("setting.spaces.members-load-error")}</ListMessage>
             ) : (
-              <List.Root aria-labelledby="space-members-heading">
-                {members.map((member) => {
-                  const isCurrentUser = member.user === viewerName;
-                  return (
-                    <List.Item key={member.name} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                      <MemberIdentity
-                        member={member}
-                        user={usersByUsername.get(extractUsernameFromName(member.user))}
-                        isCurrentUser={isCurrentUser}
-                      />
-                      <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-                        {isAdmin && !isCurrentUser ? (
-                          <Select.Root
-                            value={String(member.role)}
-                            items={roleOptions}
-                            disabled={updateMember.isPending}
-                            onValueChange={(value) => void handleRoleChange(member, Number(value) as SpaceMember_Role)}
-                            size="sm"
-                          >
-                            <Select.Trigger
-                              className="w-[126px]"
-                              aria-label={t("setting.spaces.change-role", { username: extractUsernameFromName(member.user) })}
+              <>
+                <div className="flex items-center gap-3">
+                  <Input
+                    type="search"
+                    aria-labelledby="space-members-heading member-search-label"
+                    placeholder={t("common.search")}
+                    value={memberSearch}
+                    onChange={(e) => {
+                      setMemberSearch(e.target.value);
+                      setMemberLimit(MEMBER_PAGE_SIZE);
+                    }}
+                  />
+                  <span id="member-search-label" className="mu-visually-hidden">
+                    {t("common.search")}
+                  </span>
+                  <span aria-live="polite" className="mu-caption tabular-nums text-mu-text-secondary">
+                    {matches.length}/{members.length}
+                  </span>
+                </div>
+                {!matches.length && <ListMessage className="py-4">{t("space.icon.no-results")}</ListMessage>}
+                <List.Root aria-labelledby="space-members-heading">
+                  {matches.slice(0, memberLimit).map((member) => {
+                    const isCurrentUser = member.user === viewerName;
+                    return (
+                      <List.Item key={member.name} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                        <MemberIdentity
+                          member={member}
+                          user={usersByUsername.get(extractUsernameFromName(member.user))}
+                          isCurrentUser={isCurrentUser}
+                        />
+                        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+                          {isAdmin && !isCurrentUser ? (
+                            <Select.Root
+                              value={String(member.role)}
+                              items={roleOptions}
+                              disabled={updateMember.isPending}
+                              onValueChange={(value) => void handleRoleChange(member, Number(value) as SpaceMember_Role)}
+                              size="sm"
                             >
-                              <Select.Value />
-                            </Select.Trigger>
-                            <Select.Popup align="end">
-                              <Select.Item value={String(SpaceMember_Role.USER)}>{t("setting.spaces.space-user")}</Select.Item>
-                              <Select.Item value={String(SpaceMember_Role.ADMIN)}>{t("setting.spaces.space-admin")}</Select.Item>
-                            </Select.Popup>
-                          </Select.Root>
-                        ) : (
-                          <SpaceRoleBadge role={member.role} />
-                        )}
-                        {isAdmin && !isCurrentUser ? (
-                          <Button variant="ghost" size="sm" onClick={() => setRemoveTarget(member)}>
-                            {t("setting.spaces.remove")}
-                          </Button>
-                        ) : null}
-                      </div>
-                    </List.Item>
-                  );
-                })}
-              </List.Root>
+                              <Select.Trigger
+                                className="w-[126px]"
+                                aria-label={t("setting.spaces.change-role", { username: extractUsernameFromName(member.user) })}
+                              >
+                                <Select.Value />
+                              </Select.Trigger>
+                              <Select.Popup align="end">
+                                <Select.Item value={String(SpaceMember_Role.USER)}>{t("setting.spaces.space-user")}</Select.Item>
+                                <Select.Item value={String(SpaceMember_Role.ADMIN)}>{t("setting.spaces.space-admin")}</Select.Item>
+                              </Select.Popup>
+                            </Select.Root>
+                          ) : (
+                            <SpaceRoleBadge role={member.role} />
+                          )}
+                          {isAdmin && !isCurrentUser ? (
+                            <Button variant="ghost" size="sm" onClick={() => setRemoveTarget(member)}>
+                              {t("setting.spaces.remove")}
+                            </Button>
+                          ) : null}
+                        </div>
+                      </List.Item>
+                    );
+                  })}
+                </List.Root>
+                {matches.length > memberLimit && (
+                  <Button variant="ghost" className="w-full" onClick={() => setMemberLimit((n) => n + MEMBER_PAGE_SIZE)}>
+                    {t("memo.load-more")}
+                  </Button>
+                )}
+              </>
             )}
           </section>
 

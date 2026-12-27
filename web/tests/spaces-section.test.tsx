@@ -368,6 +368,27 @@ describe("SpacesSection", () => {
     );
   });
 
+  it("searches beyond the first page by username and display name", () => {
+    state.spaces = [adminSpace];
+    state.members = [
+      adminMember,
+      ...Array.from({ length: 99 }, (_, i) => ({ ...ordinaryMember, user: "users/guest" + i, name: "spaces/product/members/guest" + i })),
+    ];
+    state.usersByName.set("guest98", { username: "guest98", displayName: "蓝鲸" });
+    renderSection("/setting?space=spaces%2Fproduct#spaces");
+    fireEvent.click(screen.getByRole("tab", { name: /setting\.spaces\.members/ }));
+    expect(screen.queryByText("蓝鲸")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "memo.load-more" }));
+    expect(screen.getAllByText("@guest45").length).toBeGreaterThan(0);
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "@GUEST98" } });
+    expect(screen.getByText("蓝鲸")).toBeInTheDocument();
+    fireEvent.change(search, { target: { value: "蓝鲸" } });
+    expect(screen.getByText("@guest98")).toBeInTheDocument();
+    fireEvent.change(search, { target: { value: "unknown-person" } });
+    expect(screen.getByText("space.icon.no-results")).toBeInTheDocument();
+  });
+
   it("shows governance controls to Space admins and cancels the exact pending invitation", async () => {
     state.spaces = [adminSpace];
     state.members = [adminMember, ordinaryMember];

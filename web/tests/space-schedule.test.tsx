@@ -81,6 +81,12 @@ describe("Space schedules", () => {
     setup(true);
     fireEvent.click(await screen.findByRole("button", { name: "投稿审核 (1)" }));
     fireEvent.click(await screen.findByRole("button", { name: "通过并发布" }));
+    const rejected = await screen.findByRole("button", { name: "已驳回 (0)" });
+    await waitFor(() => expect(rejected).toBeEnabled());
+    fireEvent.click(rejected);
+    expect(screen.queryByText("期中考试")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "待审核 (1)" }));
+    expect(screen.getByText("期中考试")).toBeVisible();
     await waitFor(() =>
       expect(rpc.updateScheduleEvent).toHaveBeenCalledWith(
         expect.objectContaining({ parent: "spaces/campus", action: "APPROVE", uid: "exam", version: 2 }),

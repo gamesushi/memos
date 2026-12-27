@@ -18,6 +18,7 @@ test("subscribes in the space calendar and receives a change in the inbox", asyn
   const date = [start.getFullYear(), start.getMonth() + 1, start.getDate()].join("/");
   const event = {
     title: "Exam timetable",
+    location: "Lecture hall",
     startTime: start.toISOString(),
     endTime: new Date(start.getTime() + 3600000).toISOString(),
     timeZone: "UTC",
@@ -25,8 +26,12 @@ test("subscribes in the space calendar and receives a change in the inbox", asyn
   const published = await page.request.post(`/api/${name}/events`, { headers, data: event });
   expect(published.ok()).toBe(true);
   const { uid, version } = await published.json();
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(`/${name}/calendar/${date}`);
-  await page.getByRole("button", { name: /Space schedule/ }).click();
+  const preview = page.getByRole("button", { name: /Exam timetable.*Lecture hall/ });
+  await expect(preview).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await preview.click();
   await page.getByText("Set a personal reminder").click();
   await page.getByRole("button", { name: "1 hour", exact: true }).click();
   await page.getByRole("button", { name: "Save reminder" }).click();
@@ -40,6 +45,8 @@ test("subscribes in the space calendar and receives a change in the inbox", asyn
   await expect(page.getByText("Revised exam")).toBeVisible();
   await page.getByRole("button", { name: "Mark all as read" }).click();
   await expect.poll(async () => (await (await page.request.get("/api/schedule/notices", { headers })).json()).notices[0].read).toBe(true);
+  await page.getByRole("link", { name: /Revised exam/ }).click();
+  await expect(page.getByRole("dialog").getByText("Revised exam")).toBeVisible();
 });
 
 test("changes the audience only for unshared memos and explains how to retry the others", async ({ page }) => {

@@ -63,7 +63,7 @@ export const CalendarView = ({ month, date, pickerYear }: CalendarViewProps) => 
   const t = useTranslate();
   const { i18n } = useTranslation();
   const navigate = useNavigate();
-  const { pathname, search } = useLocation();
+  const { pathname, search, state } = useLocation();
   const user = useCurrentUser();
   const md = useMediaQuery("md");
   const xl = useMediaQuery("xl");
@@ -132,6 +132,18 @@ export const CalendarView = ({ month, date, pickerYear }: CalendarViewProps) => 
     />
   );
 
+  const schedulePanel = selectedSpace && user && !pickerYear && (
+    <Schedule
+      key={JSON.stringify([selectedSpace.name, month, user.name, admin, state?.scheduleUid])}
+      data={schedule}
+      admin={admin}
+      date={activeDate ?? getDefaultDate(month, today)}
+      month={month}
+      compact={!md}
+      initialUid={state?.scheduleUid}
+    />
+  );
+
   return (
     <>
       {/* From md the section is viewport-tall so the grid can fill it. From xl it pads its end
@@ -152,15 +164,7 @@ export const CalendarView = ({ month, date, pickerYear }: CalendarViewProps) => 
           closable={md}
           size={md ? "sm" : "md"}
         />
-        {selectedSpace && user && !pickerYear && (
-          <Schedule
-            key={selectedSpace.name + month + user.name + String(admin)}
-            data={schedule}
-            admin={admin}
-            date={activeDate ?? getDefaultDate(month, today)}
-            month={month}
-          />
-        )}
+        {md && schedulePanel}
         {/* Above the grid, where it is in view at every size; the open panel carries it instead. */}
         {!panelOpen && monthError}
         <MentionResolutionProvider contents={NO_CONTENTS} userNames={showAuthors ? authorNames : NO_NAMES}>
@@ -177,6 +181,7 @@ export const CalendarView = ({ month, date, pickerYear }: CalendarViewProps) => 
             showAuthors={showAuthors}
           />
         </MentionResolutionProvider>
+        {!md && schedulePanel}
         {list && !md && (
           <section aria-label={dateLabel} className="mt-4 flex w-full flex-col">
             <header className="mb-3 border-b border-mu-line/70 pb-3">
