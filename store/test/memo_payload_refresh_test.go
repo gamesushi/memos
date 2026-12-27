@@ -17,6 +17,7 @@ func TestRefreshMemoDerivedPayload(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	ts := NewTestingStore(ctx, t)
+	defer ts.Close()
 	user, err := createTestingHostUser(ctx, ts)
 	require.NoError(t, err)
 

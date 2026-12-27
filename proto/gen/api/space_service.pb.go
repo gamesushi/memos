@@ -1391,6 +1391,889 @@ func (x *DeclineSpaceInvitationRequest) GetName() string {
 	return ""
 }
 
+type ScheduleEvent struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Uid         string                 `protobuf:"bytes,1,opt,name=uid,proto3" json:"uid,omitempty"`
+	Title       string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Description string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Location    string                 `protobuf:"bytes,4,opt,name=location,proto3" json:"location,omitempty"`
+	// Start and end are RFC 3339 instants. End is exclusive.
+	StartTime string `protobuf:"bytes,5,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	EndTime   string `protobuf:"bytes,6,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
+	// IANA time zone for local recurring times.
+	TimeZone string `protobuf:"bytes,7,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
+	// Total occurrences, including the first. Zero or one means a single event.
+	WeeklyCount int32 `protobuf:"varint,8,opt,name=weekly_count,json=weeklyCount,proto3" json:"weekly_count,omitempty"`
+	// PENDING, PUBLISHED, REJECTED or CANCELLED.
+	State      string `protobuf:"bytes,9,opt,name=state,proto3" json:"state,omitempty"`
+	Version    int32  `protobuf:"varint,10,opt,name=version,proto3" json:"version,omitempty"`
+	Creator    string `protobuf:"bytes,11,opt,name=creator,proto3" json:"creator,omitempty"`
+	ReviewNote string `protobuf:"bytes,12,opt,name=review_note,json=reviewNote,proto3" json:"review_note,omitempty"`
+	// Starts overlapping the requested window, in chronological order.
+	OccurrenceStarts []string `protobuf:"bytes,13,rep,name=occurrence_starts,json=occurrenceStarts,proto3" json:"occurrence_starts,omitempty"`
+	// Only the caller's reminder. Zero means off.
+	ReminderMinutes int32 `protobuf:"varint,14,opt,name=reminder_minutes,json=reminderMinutes,proto3" json:"reminder_minutes,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ScheduleEvent) Reset() {
+	*x = ScheduleEvent{}
+	mi := &file_api_space_service_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ScheduleEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ScheduleEvent) ProtoMessage() {}
+
+func (x *ScheduleEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ScheduleEvent.ProtoReflect.Descriptor instead.
+func (*ScheduleEvent) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *ScheduleEvent) GetUid() string {
+	if x != nil {
+		return x.Uid
+	}
+	return ""
+}
+
+func (x *ScheduleEvent) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *ScheduleEvent) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *ScheduleEvent) GetLocation() string {
+	if x != nil {
+		return x.Location
+	}
+	return ""
+}
+
+func (x *ScheduleEvent) GetStartTime() string {
+	if x != nil {
+		return x.StartTime
+	}
+	return ""
+}
+
+func (x *ScheduleEvent) GetEndTime() string {
+	if x != nil {
+		return x.EndTime
+	}
+	return ""
+}
+
+func (x *ScheduleEvent) GetTimeZone() string {
+	if x != nil {
+		return x.TimeZone
+	}
+	return ""
+}
+
+func (x *ScheduleEvent) GetWeeklyCount() int32 {
+	if x != nil {
+		return x.WeeklyCount
+	}
+	return 0
+}
+
+func (x *ScheduleEvent) GetState() string {
+	if x != nil {
+		return x.State
+	}
+	return ""
+}
+
+func (x *ScheduleEvent) GetVersion() int32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *ScheduleEvent) GetCreator() string {
+	if x != nil {
+		return x.Creator
+	}
+	return ""
+}
+
+func (x *ScheduleEvent) GetReviewNote() string {
+	if x != nil {
+		return x.ReviewNote
+	}
+	return ""
+}
+
+func (x *ScheduleEvent) GetOccurrenceStarts() []string {
+	if x != nil {
+		return x.OccurrenceStarts
+	}
+	return nil
+}
+
+func (x *ScheduleEvent) GetReminderMinutes() int32 {
+	if x != nil {
+		return x.ReminderMinutes
+	}
+	return 0
+}
+
+type ListScheduleEventsRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Parent    string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	StartTime string                 `protobuf:"bytes,2,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	EndTime   string                 `protobuf:"bytes,3,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
+	// List pending and rejected submissions instead of published events.
+	Submissions   bool `protobuf:"varint,4,opt,name=submissions,proto3" json:"submissions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListScheduleEventsRequest) Reset() {
+	*x = ListScheduleEventsRequest{}
+	mi := &file_api_space_service_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListScheduleEventsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListScheduleEventsRequest) ProtoMessage() {}
+
+func (x *ListScheduleEventsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListScheduleEventsRequest.ProtoReflect.Descriptor instead.
+func (*ListScheduleEventsRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *ListScheduleEventsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListScheduleEventsRequest) GetStartTime() string {
+	if x != nil {
+		return x.StartTime
+	}
+	return ""
+}
+
+func (x *ListScheduleEventsRequest) GetEndTime() string {
+	if x != nil {
+		return x.EndTime
+	}
+	return ""
+}
+
+func (x *ListScheduleEventsRequest) GetSubmissions() bool {
+	if x != nil {
+		return x.Submissions
+	}
+	return false
+}
+
+type ListScheduleEventsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Events        []*ScheduleEvent       `protobuf:"bytes,1,rep,name=events,proto3" json:"events,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListScheduleEventsResponse) Reset() {
+	*x = ListScheduleEventsResponse{}
+	mi := &file_api_space_service_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListScheduleEventsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListScheduleEventsResponse) ProtoMessage() {}
+
+func (x *ListScheduleEventsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListScheduleEventsResponse.ProtoReflect.Descriptor instead.
+func (*ListScheduleEventsResponse) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *ListScheduleEventsResponse) GetEvents() []*ScheduleEvent {
+	if x != nil {
+		return x.Events
+	}
+	return nil
+}
+
+type CreateScheduleEventRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	Event         *ScheduleEvent         `protobuf:"bytes,2,opt,name=event,proto3" json:"event,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateScheduleEventRequest) Reset() {
+	*x = CreateScheduleEventRequest{}
+	mi := &file_api_space_service_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateScheduleEventRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateScheduleEventRequest) ProtoMessage() {}
+
+func (x *CreateScheduleEventRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateScheduleEventRequest.ProtoReflect.Descriptor instead.
+func (*CreateScheduleEventRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *CreateScheduleEventRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateScheduleEventRequest) GetEvent() *ScheduleEvent {
+	if x != nil {
+		return x.Event
+	}
+	return nil
+}
+
+type UpdateScheduleEventRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Parent  string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	Uid     string                 `protobuf:"bytes,2,opt,name=uid,proto3" json:"uid,omitempty"`
+	Version int32                  `protobuf:"varint,3,opt,name=version,proto3" json:"version,omitempty"`
+	// APPROVE, REJECT, EDIT or CANCEL.
+	Action        string         `protobuf:"bytes,4,opt,name=action,proto3" json:"action,omitempty"`
+	Event         *ScheduleEvent `protobuf:"bytes,5,opt,name=event,proto3" json:"event,omitempty"`
+	ReviewNote    string         `protobuf:"bytes,6,opt,name=review_note,json=reviewNote,proto3" json:"review_note,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateScheduleEventRequest) Reset() {
+	*x = UpdateScheduleEventRequest{}
+	mi := &file_api_space_service_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateScheduleEventRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateScheduleEventRequest) ProtoMessage() {}
+
+func (x *UpdateScheduleEventRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateScheduleEventRequest.ProtoReflect.Descriptor instead.
+func (*UpdateScheduleEventRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *UpdateScheduleEventRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *UpdateScheduleEventRequest) GetUid() string {
+	if x != nil {
+		return x.Uid
+	}
+	return ""
+}
+
+func (x *UpdateScheduleEventRequest) GetVersion() int32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *UpdateScheduleEventRequest) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *UpdateScheduleEventRequest) GetEvent() *ScheduleEvent {
+	if x != nil {
+		return x.Event
+	}
+	return nil
+}
+
+func (x *UpdateScheduleEventRequest) GetReviewNote() string {
+	if x != nil {
+		return x.ReviewNote
+	}
+	return ""
+}
+
+type SetScheduleReminderRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Parent  string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	Uid     string                 `protobuf:"bytes,2,opt,name=uid,proto3" json:"uid,omitempty"`
+	Version int32                  `protobuf:"varint,3,opt,name=version,proto3" json:"version,omitempty"`
+	// Zero disables this subscription. Positive values apply to the whole series.
+	Minutes       int32 `protobuf:"varint,4,opt,name=minutes,proto3" json:"minutes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetScheduleReminderRequest) Reset() {
+	*x = SetScheduleReminderRequest{}
+	mi := &file_api_space_service_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetScheduleReminderRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetScheduleReminderRequest) ProtoMessage() {}
+
+func (x *SetScheduleReminderRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetScheduleReminderRequest.ProtoReflect.Descriptor instead.
+func (*SetScheduleReminderRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *SetScheduleReminderRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SetScheduleReminderRequest) GetUid() string {
+	if x != nil {
+		return x.Uid
+	}
+	return ""
+}
+
+func (x *SetScheduleReminderRequest) GetVersion() int32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *SetScheduleReminderRequest) GetMinutes() int32 {
+	if x != nil {
+		return x.Minutes
+	}
+	return 0
+}
+
+type SetScheduleReminderResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetScheduleReminderResponse) Reset() {
+	*x = SetScheduleReminderResponse{}
+	mi := &file_api_space_service_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetScheduleReminderResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetScheduleReminderResponse) ProtoMessage() {}
+
+func (x *SetScheduleReminderResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetScheduleReminderResponse.ProtoReflect.Descriptor instead.
+func (*SetScheduleReminderResponse) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{29}
+}
+
+type ScheduleNotice struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Space string                 `protobuf:"bytes,2,opt,name=space,proto3" json:"space,omitempty"`
+	Title string                 `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
+	// REMINDER, CHANGED or CANCELLED.
+	Kind          string `protobuf:"bytes,4,opt,name=kind,proto3" json:"kind,omitempty"`
+	StartTime     string `protobuf:"bytes,5,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	DeliveryTime  string `protobuf:"bytes,6,opt,name=delivery_time,json=deliveryTime,proto3" json:"delivery_time,omitempty"`
+	Read          bool   `protobuf:"varint,7,opt,name=read,proto3" json:"read,omitempty"`
+	EventUid      string `protobuf:"bytes,8,opt,name=event_uid,json=eventUid,proto3" json:"event_uid,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ScheduleNotice) Reset() {
+	*x = ScheduleNotice{}
+	mi := &file_api_space_service_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ScheduleNotice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ScheduleNotice) ProtoMessage() {}
+
+func (x *ScheduleNotice) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ScheduleNotice.ProtoReflect.Descriptor instead.
+func (*ScheduleNotice) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *ScheduleNotice) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ScheduleNotice) GetSpace() string {
+	if x != nil {
+		return x.Space
+	}
+	return ""
+}
+
+func (x *ScheduleNotice) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *ScheduleNotice) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *ScheduleNotice) GetStartTime() string {
+	if x != nil {
+		return x.StartTime
+	}
+	return ""
+}
+
+func (x *ScheduleNotice) GetDeliveryTime() string {
+	if x != nil {
+		return x.DeliveryTime
+	}
+	return ""
+}
+
+func (x *ScheduleNotice) GetRead() bool {
+	if x != nil {
+		return x.Read
+	}
+	return false
+}
+
+func (x *ScheduleNotice) GetEventUid() string {
+	if x != nil {
+		return x.EventUid
+	}
+	return ""
+}
+
+type ListScheduleNoticesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListScheduleNoticesRequest) Reset() {
+	*x = ListScheduleNoticesRequest{}
+	mi := &file_api_space_service_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListScheduleNoticesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListScheduleNoticesRequest) ProtoMessage() {}
+
+func (x *ListScheduleNoticesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListScheduleNoticesRequest.ProtoReflect.Descriptor instead.
+func (*ListScheduleNoticesRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{31}
+}
+
+type ListScheduleNoticesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Notices       []*ScheduleNotice      `protobuf:"bytes,1,rep,name=notices,proto3" json:"notices,omitempty"`
+	PushPublicKey string                 `protobuf:"bytes,2,opt,name=push_public_key,json=pushPublicKey,proto3" json:"push_public_key,omitempty"`
+	PushEnabled   bool                   `protobuf:"varint,3,opt,name=push_enabled,json=pushEnabled,proto3" json:"push_enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListScheduleNoticesResponse) Reset() {
+	*x = ListScheduleNoticesResponse{}
+	mi := &file_api_space_service_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListScheduleNoticesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListScheduleNoticesResponse) ProtoMessage() {}
+
+func (x *ListScheduleNoticesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListScheduleNoticesResponse.ProtoReflect.Descriptor instead.
+func (*ListScheduleNoticesResponse) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *ListScheduleNoticesResponse) GetNotices() []*ScheduleNotice {
+	if x != nil {
+		return x.Notices
+	}
+	return nil
+}
+
+func (x *ListScheduleNoticesResponse) GetPushPublicKey() string {
+	if x != nil {
+		return x.PushPublicKey
+	}
+	return ""
+}
+
+func (x *ListScheduleNoticesResponse) GetPushEnabled() bool {
+	if x != nil {
+		return x.PushEnabled
+	}
+	return false
+}
+
+type ReadScheduleNoticesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReadScheduleNoticesRequest) Reset() {
+	*x = ReadScheduleNoticesRequest{}
+	mi := &file_api_space_service_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReadScheduleNoticesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReadScheduleNoticesRequest) ProtoMessage() {}
+
+func (x *ReadScheduleNoticesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReadScheduleNoticesRequest.ProtoReflect.Descriptor instead.
+func (*ReadScheduleNoticesRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *ReadScheduleNoticesRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
+type ReadScheduleNoticesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReadScheduleNoticesResponse) Reset() {
+	*x = ReadScheduleNoticesResponse{}
+	mi := &file_api_space_service_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReadScheduleNoticesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReadScheduleNoticesResponse) ProtoMessage() {}
+
+func (x *ReadScheduleNoticesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReadScheduleNoticesResponse.ProtoReflect.Descriptor instead.
+func (*ReadScheduleNoticesResponse) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{34}
+}
+
+type SetSchedulePushRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Empty endpoint disables this account's device.
+	Endpoint      string `protobuf:"bytes,1,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
+	Auth          string `protobuf:"bytes,2,opt,name=auth,proto3" json:"auth,omitempty"`
+	P256Dh        string `protobuf:"bytes,3,opt,name=p256dh,proto3" json:"p256dh,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetSchedulePushRequest) Reset() {
+	*x = SetSchedulePushRequest{}
+	mi := &file_api_space_service_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetSchedulePushRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetSchedulePushRequest) ProtoMessage() {}
+
+func (x *SetSchedulePushRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetSchedulePushRequest.ProtoReflect.Descriptor instead.
+func (*SetSchedulePushRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *SetSchedulePushRequest) GetEndpoint() string {
+	if x != nil {
+		return x.Endpoint
+	}
+	return ""
+}
+
+func (x *SetSchedulePushRequest) GetAuth() string {
+	if x != nil {
+		return x.Auth
+	}
+	return ""
+}
+
+func (x *SetSchedulePushRequest) GetP256Dh() string {
+	if x != nil {
+		return x.P256Dh
+	}
+	return ""
+}
+
+type SetSchedulePushResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetSchedulePushResponse) Reset() {
+	*x = SetSchedulePushResponse{}
+	mi := &file_api_space_service_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetSchedulePushResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetSchedulePushResponse) ProtoMessage() {}
+
+func (x *SetSchedulePushResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetSchedulePushResponse.ProtoReflect.Descriptor instead.
+func (*SetSchedulePushResponse) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{36}
+}
+
 // Icon is the display icon of a space.
 type Space_Icon struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1407,7 +2290,7 @@ type Space_Icon struct {
 
 func (x *Space_Icon) Reset() {
 	*x = Space_Icon{}
-	mi := &file_api_space_service_proto_msgTypes[23]
+	mi := &file_api_space_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1419,7 +2302,7 @@ func (x *Space_Icon) String() string {
 func (*Space_Icon) ProtoMessage() {}
 
 func (x *Space_Icon) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[23]
+	mi := &file_api_space_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1581,8 +2464,81 @@ const file_api_space_service_proto_rawDesc = "" +
 	"\x19memos.api/SpaceInvitationR\x04name\"V\n" +
 	"\x1dDeclineSpaceInvitationRequest\x125\n" +
 	"\x04name\x18\x01 \x01(\tB!\xe0A\x02\xfaA\x1b\n" +
-	"\x19memos.api/SpaceInvitationR\x04name2\xac\x11\n" +
-	"\fSpaceService\x12a\n" +
+	"\x19memos.api/SpaceInvitationR\x04name\"\xd5\x03\n" +
+	"\rScheduleEvent\x12\x15\n" +
+	"\x03uid\x18\x01 \x01(\tB\x03\xe0A\x03R\x03uid\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x1a\n" +
+	"\blocation\x18\x04 \x01(\tR\blocation\x12\x1d\n" +
+	"\n" +
+	"start_time\x18\x05 \x01(\tR\tstartTime\x12\x19\n" +
+	"\bend_time\x18\x06 \x01(\tR\aendTime\x12\x1b\n" +
+	"\ttime_zone\x18\a \x01(\tR\btimeZone\x12!\n" +
+	"\fweekly_count\x18\b \x01(\x05R\vweeklyCount\x12\x19\n" +
+	"\x05state\x18\t \x01(\tB\x03\xe0A\x03R\x05state\x12\x1d\n" +
+	"\aversion\x18\n" +
+	" \x01(\x05B\x03\xe0A\x03R\aversion\x12\x1d\n" +
+	"\acreator\x18\v \x01(\tB\x03\xe0A\x03R\acreator\x12$\n" +
+	"\vreview_note\x18\f \x01(\tB\x03\xe0A\x03R\n" +
+	"reviewNote\x120\n" +
+	"\x11occurrence_starts\x18\r \x03(\tB\x03\xe0A\x03R\x10occurrenceStarts\x12.\n" +
+	"\x10reminder_minutes\x18\x0e \x01(\x05B\x03\xe0A\x03R\x0freminderMinutes\"\x8f\x01\n" +
+	"\x19ListScheduleEventsRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1d\n" +
+	"\n" +
+	"start_time\x18\x02 \x01(\tR\tstartTime\x12\x19\n" +
+	"\bend_time\x18\x03 \x01(\tR\aendTime\x12 \n" +
+	"\vsubmissions\x18\x04 \x01(\bR\vsubmissions\"N\n" +
+	"\x1aListScheduleEventsResponse\x120\n" +
+	"\x06events\x18\x01 \x03(\v2\x18.memos.api.ScheduleEventR\x06events\"d\n" +
+	"\x1aCreateScheduleEventRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12.\n" +
+	"\x05event\x18\x02 \x01(\v2\x18.memos.api.ScheduleEventR\x05event\"\xc9\x01\n" +
+	"\x1aUpdateScheduleEventRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x10\n" +
+	"\x03uid\x18\x02 \x01(\tR\x03uid\x12\x18\n" +
+	"\aversion\x18\x03 \x01(\x05R\aversion\x12\x16\n" +
+	"\x06action\x18\x04 \x01(\tR\x06action\x12.\n" +
+	"\x05event\x18\x05 \x01(\v2\x18.memos.api.ScheduleEventR\x05event\x12\x1f\n" +
+	"\vreview_note\x18\x06 \x01(\tR\n" +
+	"reviewNote\"z\n" +
+	"\x1aSetScheduleReminderRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x10\n" +
+	"\x03uid\x18\x02 \x01(\tR\x03uid\x12\x18\n" +
+	"\aversion\x18\x03 \x01(\x05R\aversion\x12\x18\n" +
+	"\aminutes\x18\x04 \x01(\x05R\aminutes\"\x1d\n" +
+	"\x1bSetScheduleReminderResponse\"\xd5\x01\n" +
+	"\x0eScheduleNotice\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05space\x18\x02 \x01(\tR\x05space\x12\x14\n" +
+	"\x05title\x18\x03 \x01(\tR\x05title\x12\x12\n" +
+	"\x04kind\x18\x04 \x01(\tR\x04kind\x12\x1d\n" +
+	"\n" +
+	"start_time\x18\x05 \x01(\tR\tstartTime\x12#\n" +
+	"\rdelivery_time\x18\x06 \x01(\tR\fdeliveryTime\x12\x12\n" +
+	"\x04read\x18\a \x01(\bR\x04read\x12\x1b\n" +
+	"\tevent_uid\x18\b \x01(\tR\beventUid\"\x1c\n" +
+	"\x1aListScheduleNoticesRequest\"\x9d\x01\n" +
+	"\x1bListScheduleNoticesResponse\x123\n" +
+	"\anotices\x18\x01 \x03(\v2\x19.memos.api.ScheduleNoticeR\anotices\x12&\n" +
+	"\x0fpush_public_key\x18\x02 \x01(\tR\rpushPublicKey\x12!\n" +
+	"\fpush_enabled\x18\x03 \x01(\bR\vpushEnabled\".\n" +
+	"\x1aReadScheduleNoticesRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\"\x1d\n" +
+	"\x1bReadScheduleNoticesResponse\"`\n" +
+	"\x16SetSchedulePushRequest\x12\x1a\n" +
+	"\bendpoint\x18\x01 \x01(\tR\bendpoint\x12\x12\n" +
+	"\x04auth\x18\x02 \x01(\tR\x04auth\x12\x16\n" +
+	"\x06p256dh\x18\x03 \x01(\tR\x06p256dh\"\x19\n" +
+	"\x17SetSchedulePushResponse2\xf9\x18\n" +
+	"\fSpaceService\x12\x9b\x01\n" +
+	"\x13SetScheduleReminder\x12%.memos.api.SetScheduleReminderRequest\x1a&.memos.api.SetScheduleReminderResponse\"5\x82\xd3\xe4\x93\x02/:\x01*\"*/api/{parent=spaces/*}/events/{uid}:remind\x12\x83\x01\n" +
+	"\x13ListScheduleNotices\x12%.memos.api.ListScheduleNoticesRequest\x1a&.memos.api.ListScheduleNoticesResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/schedule/notices\x12\x8b\x01\n" +
+	"\x13ReadScheduleNotices\x12%.memos.api.ReadScheduleNoticesRequest\x1a&.memos.api.ReadScheduleNoticesResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/schedule/notices:read\x12w\n" +
+	"\x0fSetSchedulePush\x12!.memos.api.SetSchedulePushRequest\x1a\".memos.api.SetSchedulePushResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/schedule/push\x12\x88\x01\n" +
+	"\x12ListScheduleEvents\x12$.memos.api.ListScheduleEventsRequest\x1a%.memos.api.ListScheduleEventsResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/{parent=spaces/*}/events\x12\x84\x01\n" +
+	"\x13CreateScheduleEvent\x12%.memos.api.CreateScheduleEventRequest\x1a\x18.memos.api.ScheduleEvent\",\x82\xd3\xe4\x93\x02&:\x05event\"\x1d/api/{parent=spaces/*}/events\x12\x8d\x01\n" +
+	"\x13UpdateScheduleEvent\x12%.memos.api.UpdateScheduleEventRequest\x1a\x18.memos.api.ScheduleEvent\"5\x82\xd3\xe4\x93\x02/:\x01*\"*/api/{parent=spaces/*}/events/{uid}:update\x12a\n" +
 	"\n" +
 	"ListSpaces\x12\x1c.memos.api.ListSpacesRequest\x1a\x1d.memos.api.ListSpacesResponse\"\x16\xdaA\x00\x82\xd3\xe4\x93\x02\r\x12\v/api/spaces\x12]\n" +
 	"\bGetSpace\x12\x1a.memos.api.GetSpaceRequest\x1a\x10.memos.api.Space\"#\xdaA\x04name\x82\xd3\xe4\x93\x02\x16\x12\x14/api/{name=spaces/*}\x12b\n" +
@@ -1616,7 +2572,7 @@ func file_api_space_service_proto_rawDescGZIP() []byte {
 }
 
 var file_api_space_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_api_space_service_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_api_space_service_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
 var file_api_space_service_proto_goTypes = []any{
 	(SpaceMember_Role)(0),                    // 0: memos.api.SpaceMember.Role
 	(*Space)(nil),                            // 1: memos.api.Space
@@ -1642,63 +2598,95 @@ var file_api_space_service_proto_goTypes = []any{
 	(*DeleteSpaceInvitationRequest)(nil),     // 21: memos.api.DeleteSpaceInvitationRequest
 	(*AcceptSpaceInvitationRequest)(nil),     // 22: memos.api.AcceptSpaceInvitationRequest
 	(*DeclineSpaceInvitationRequest)(nil),    // 23: memos.api.DeclineSpaceInvitationRequest
-	(*Space_Icon)(nil),                       // 24: memos.api.Space.Icon
-	(*fieldmaskpb.FieldMask)(nil),            // 25: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),                    // 26: google.protobuf.Empty
+	(*ScheduleEvent)(nil),                    // 24: memos.api.ScheduleEvent
+	(*ListScheduleEventsRequest)(nil),        // 25: memos.api.ListScheduleEventsRequest
+	(*ListScheduleEventsResponse)(nil),       // 26: memos.api.ListScheduleEventsResponse
+	(*CreateScheduleEventRequest)(nil),       // 27: memos.api.CreateScheduleEventRequest
+	(*UpdateScheduleEventRequest)(nil),       // 28: memos.api.UpdateScheduleEventRequest
+	(*SetScheduleReminderRequest)(nil),       // 29: memos.api.SetScheduleReminderRequest
+	(*SetScheduleReminderResponse)(nil),      // 30: memos.api.SetScheduleReminderResponse
+	(*ScheduleNotice)(nil),                   // 31: memos.api.ScheduleNotice
+	(*ListScheduleNoticesRequest)(nil),       // 32: memos.api.ListScheduleNoticesRequest
+	(*ListScheduleNoticesResponse)(nil),      // 33: memos.api.ListScheduleNoticesResponse
+	(*ReadScheduleNoticesRequest)(nil),       // 34: memos.api.ReadScheduleNoticesRequest
+	(*ReadScheduleNoticesResponse)(nil),      // 35: memos.api.ReadScheduleNoticesResponse
+	(*SetSchedulePushRequest)(nil),           // 36: memos.api.SetSchedulePushRequest
+	(*SetSchedulePushResponse)(nil),          // 37: memos.api.SetSchedulePushResponse
+	(*Space_Icon)(nil),                       // 38: memos.api.Space.Icon
+	(*fieldmaskpb.FieldMask)(nil),            // 39: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),                    // 40: google.protobuf.Empty
 }
 var file_api_space_service_proto_depIdxs = []int32{
-	24, // 0: memos.api.Space.icon:type_name -> memos.api.Space.Icon
+	38, // 0: memos.api.Space.icon:type_name -> memos.api.Space.Icon
 	0,  // 1: memos.api.Space.current_user_role:type_name -> memos.api.SpaceMember.Role
 	1,  // 2: memos.api.ListSpacesResponse.spaces:type_name -> memos.api.Space
 	1,  // 3: memos.api.CreateSpaceRequest.space:type_name -> memos.api.Space
 	1,  // 4: memos.api.UpdateSpaceRequest.space:type_name -> memos.api.Space
-	25, // 5: memos.api.UpdateSpaceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	39, // 5: memos.api.UpdateSpaceRequest.update_mask:type_name -> google.protobuf.FieldMask
 	0,  // 6: memos.api.SpaceMember.role:type_name -> memos.api.SpaceMember.Role
 	8,  // 7: memos.api.ListSpaceMembersResponse.space_members:type_name -> memos.api.SpaceMember
 	8,  // 8: memos.api.UpdateSpaceMemberRequest.space_member:type_name -> memos.api.SpaceMember
-	25, // 9: memos.api.UpdateSpaceMemberRequest.update_mask:type_name -> google.protobuf.FieldMask
+	39, // 9: memos.api.UpdateSpaceMemberRequest.update_mask:type_name -> google.protobuf.FieldMask
 	0,  // 10: memos.api.SpaceInvitation.role:type_name -> memos.api.SpaceMember.Role
 	1,  // 11: memos.api.SpaceInvitation.space:type_name -> memos.api.Space
 	14, // 12: memos.api.ListSpaceInvitationsResponse.space_invitations:type_name -> memos.api.SpaceInvitation
 	14, // 13: memos.api.ListUserSpaceInvitationsResponse.space_invitations:type_name -> memos.api.SpaceInvitation
 	14, // 14: memos.api.CreateSpaceInvitationRequest.space_invitation:type_name -> memos.api.SpaceInvitation
-	2,  // 15: memos.api.SpaceService.ListSpaces:input_type -> memos.api.ListSpacesRequest
-	4,  // 16: memos.api.SpaceService.GetSpace:input_type -> memos.api.GetSpaceRequest
-	5,  // 17: memos.api.SpaceService.CreateSpace:input_type -> memos.api.CreateSpaceRequest
-	6,  // 18: memos.api.SpaceService.UpdateSpace:input_type -> memos.api.UpdateSpaceRequest
-	7,  // 19: memos.api.SpaceService.DeleteSpace:input_type -> memos.api.DeleteSpaceRequest
-	9,  // 20: memos.api.SpaceService.ListSpaceMembers:input_type -> memos.api.ListSpaceMembersRequest
-	11, // 21: memos.api.SpaceService.GetSpaceMember:input_type -> memos.api.GetSpaceMemberRequest
-	12, // 22: memos.api.SpaceService.UpdateSpaceMember:input_type -> memos.api.UpdateSpaceMemberRequest
-	13, // 23: memos.api.SpaceService.DeleteSpaceMember:input_type -> memos.api.DeleteSpaceMemberRequest
-	15, // 24: memos.api.SpaceService.ListSpaceInvitations:input_type -> memos.api.ListSpaceInvitationsRequest
-	17, // 25: memos.api.SpaceService.ListUserSpaceInvitations:input_type -> memos.api.ListUserSpaceInvitationsRequest
-	19, // 26: memos.api.SpaceService.GetSpaceInvitation:input_type -> memos.api.GetSpaceInvitationRequest
-	20, // 27: memos.api.SpaceService.CreateSpaceInvitation:input_type -> memos.api.CreateSpaceInvitationRequest
-	21, // 28: memos.api.SpaceService.DeleteSpaceInvitation:input_type -> memos.api.DeleteSpaceInvitationRequest
-	22, // 29: memos.api.SpaceService.AcceptSpaceInvitation:input_type -> memos.api.AcceptSpaceInvitationRequest
-	23, // 30: memos.api.SpaceService.DeclineSpaceInvitation:input_type -> memos.api.DeclineSpaceInvitationRequest
-	3,  // 31: memos.api.SpaceService.ListSpaces:output_type -> memos.api.ListSpacesResponse
-	1,  // 32: memos.api.SpaceService.GetSpace:output_type -> memos.api.Space
-	1,  // 33: memos.api.SpaceService.CreateSpace:output_type -> memos.api.Space
-	1,  // 34: memos.api.SpaceService.UpdateSpace:output_type -> memos.api.Space
-	26, // 35: memos.api.SpaceService.DeleteSpace:output_type -> google.protobuf.Empty
-	10, // 36: memos.api.SpaceService.ListSpaceMembers:output_type -> memos.api.ListSpaceMembersResponse
-	8,  // 37: memos.api.SpaceService.GetSpaceMember:output_type -> memos.api.SpaceMember
-	8,  // 38: memos.api.SpaceService.UpdateSpaceMember:output_type -> memos.api.SpaceMember
-	26, // 39: memos.api.SpaceService.DeleteSpaceMember:output_type -> google.protobuf.Empty
-	16, // 40: memos.api.SpaceService.ListSpaceInvitations:output_type -> memos.api.ListSpaceInvitationsResponse
-	18, // 41: memos.api.SpaceService.ListUserSpaceInvitations:output_type -> memos.api.ListUserSpaceInvitationsResponse
-	14, // 42: memos.api.SpaceService.GetSpaceInvitation:output_type -> memos.api.SpaceInvitation
-	14, // 43: memos.api.SpaceService.CreateSpaceInvitation:output_type -> memos.api.SpaceInvitation
-	26, // 44: memos.api.SpaceService.DeleteSpaceInvitation:output_type -> google.protobuf.Empty
-	8,  // 45: memos.api.SpaceService.AcceptSpaceInvitation:output_type -> memos.api.SpaceMember
-	26, // 46: memos.api.SpaceService.DeclineSpaceInvitation:output_type -> google.protobuf.Empty
-	31, // [31:47] is the sub-list for method output_type
-	15, // [15:31] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	24, // 15: memos.api.ListScheduleEventsResponse.events:type_name -> memos.api.ScheduleEvent
+	24, // 16: memos.api.CreateScheduleEventRequest.event:type_name -> memos.api.ScheduleEvent
+	24, // 17: memos.api.UpdateScheduleEventRequest.event:type_name -> memos.api.ScheduleEvent
+	31, // 18: memos.api.ListScheduleNoticesResponse.notices:type_name -> memos.api.ScheduleNotice
+	29, // 19: memos.api.SpaceService.SetScheduleReminder:input_type -> memos.api.SetScheduleReminderRequest
+	32, // 20: memos.api.SpaceService.ListScheduleNotices:input_type -> memos.api.ListScheduleNoticesRequest
+	34, // 21: memos.api.SpaceService.ReadScheduleNotices:input_type -> memos.api.ReadScheduleNoticesRequest
+	36, // 22: memos.api.SpaceService.SetSchedulePush:input_type -> memos.api.SetSchedulePushRequest
+	25, // 23: memos.api.SpaceService.ListScheduleEvents:input_type -> memos.api.ListScheduleEventsRequest
+	27, // 24: memos.api.SpaceService.CreateScheduleEvent:input_type -> memos.api.CreateScheduleEventRequest
+	28, // 25: memos.api.SpaceService.UpdateScheduleEvent:input_type -> memos.api.UpdateScheduleEventRequest
+	2,  // 26: memos.api.SpaceService.ListSpaces:input_type -> memos.api.ListSpacesRequest
+	4,  // 27: memos.api.SpaceService.GetSpace:input_type -> memos.api.GetSpaceRequest
+	5,  // 28: memos.api.SpaceService.CreateSpace:input_type -> memos.api.CreateSpaceRequest
+	6,  // 29: memos.api.SpaceService.UpdateSpace:input_type -> memos.api.UpdateSpaceRequest
+	7,  // 30: memos.api.SpaceService.DeleteSpace:input_type -> memos.api.DeleteSpaceRequest
+	9,  // 31: memos.api.SpaceService.ListSpaceMembers:input_type -> memos.api.ListSpaceMembersRequest
+	11, // 32: memos.api.SpaceService.GetSpaceMember:input_type -> memos.api.GetSpaceMemberRequest
+	12, // 33: memos.api.SpaceService.UpdateSpaceMember:input_type -> memos.api.UpdateSpaceMemberRequest
+	13, // 34: memos.api.SpaceService.DeleteSpaceMember:input_type -> memos.api.DeleteSpaceMemberRequest
+	15, // 35: memos.api.SpaceService.ListSpaceInvitations:input_type -> memos.api.ListSpaceInvitationsRequest
+	17, // 36: memos.api.SpaceService.ListUserSpaceInvitations:input_type -> memos.api.ListUserSpaceInvitationsRequest
+	19, // 37: memos.api.SpaceService.GetSpaceInvitation:input_type -> memos.api.GetSpaceInvitationRequest
+	20, // 38: memos.api.SpaceService.CreateSpaceInvitation:input_type -> memos.api.CreateSpaceInvitationRequest
+	21, // 39: memos.api.SpaceService.DeleteSpaceInvitation:input_type -> memos.api.DeleteSpaceInvitationRequest
+	22, // 40: memos.api.SpaceService.AcceptSpaceInvitation:input_type -> memos.api.AcceptSpaceInvitationRequest
+	23, // 41: memos.api.SpaceService.DeclineSpaceInvitation:input_type -> memos.api.DeclineSpaceInvitationRequest
+	30, // 42: memos.api.SpaceService.SetScheduleReminder:output_type -> memos.api.SetScheduleReminderResponse
+	33, // 43: memos.api.SpaceService.ListScheduleNotices:output_type -> memos.api.ListScheduleNoticesResponse
+	35, // 44: memos.api.SpaceService.ReadScheduleNotices:output_type -> memos.api.ReadScheduleNoticesResponse
+	37, // 45: memos.api.SpaceService.SetSchedulePush:output_type -> memos.api.SetSchedulePushResponse
+	26, // 46: memos.api.SpaceService.ListScheduleEvents:output_type -> memos.api.ListScheduleEventsResponse
+	24, // 47: memos.api.SpaceService.CreateScheduleEvent:output_type -> memos.api.ScheduleEvent
+	24, // 48: memos.api.SpaceService.UpdateScheduleEvent:output_type -> memos.api.ScheduleEvent
+	3,  // 49: memos.api.SpaceService.ListSpaces:output_type -> memos.api.ListSpacesResponse
+	1,  // 50: memos.api.SpaceService.GetSpace:output_type -> memos.api.Space
+	1,  // 51: memos.api.SpaceService.CreateSpace:output_type -> memos.api.Space
+	1,  // 52: memos.api.SpaceService.UpdateSpace:output_type -> memos.api.Space
+	40, // 53: memos.api.SpaceService.DeleteSpace:output_type -> google.protobuf.Empty
+	10, // 54: memos.api.SpaceService.ListSpaceMembers:output_type -> memos.api.ListSpaceMembersResponse
+	8,  // 55: memos.api.SpaceService.GetSpaceMember:output_type -> memos.api.SpaceMember
+	8,  // 56: memos.api.SpaceService.UpdateSpaceMember:output_type -> memos.api.SpaceMember
+	40, // 57: memos.api.SpaceService.DeleteSpaceMember:output_type -> google.protobuf.Empty
+	16, // 58: memos.api.SpaceService.ListSpaceInvitations:output_type -> memos.api.ListSpaceInvitationsResponse
+	18, // 59: memos.api.SpaceService.ListUserSpaceInvitations:output_type -> memos.api.ListUserSpaceInvitationsResponse
+	14, // 60: memos.api.SpaceService.GetSpaceInvitation:output_type -> memos.api.SpaceInvitation
+	14, // 61: memos.api.SpaceService.CreateSpaceInvitation:output_type -> memos.api.SpaceInvitation
+	40, // 62: memos.api.SpaceService.DeleteSpaceInvitation:output_type -> google.protobuf.Empty
+	8,  // 63: memos.api.SpaceService.AcceptSpaceInvitation:output_type -> memos.api.SpaceMember
+	40, // 64: memos.api.SpaceService.DeclineSpaceInvitation:output_type -> google.protobuf.Empty
+	42, // [42:65] is the sub-list for method output_type
+	19, // [19:42] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_api_space_service_proto_init() }
@@ -1706,7 +2694,7 @@ func file_api_space_service_proto_init() {
 	if File_api_space_service_proto != nil {
 		return
 	}
-	file_api_space_service_proto_msgTypes[23].OneofWrappers = []any{
+	file_api_space_service_proto_msgTypes[37].OneofWrappers = []any{
 		(*Space_Icon_Emoji)(nil),
 		(*Space_Icon_Lucide)(nil),
 	}
@@ -1716,7 +2704,7 @@ func file_api_space_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_space_service_proto_rawDesc), len(file_api_space_service_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   24,
+			NumMessages:   38,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

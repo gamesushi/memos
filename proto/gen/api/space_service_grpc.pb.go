@@ -20,6 +20,13 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	SpaceService_SetScheduleReminder_FullMethodName      = "/memos.api.SpaceService/SetScheduleReminder"
+	SpaceService_ListScheduleNotices_FullMethodName      = "/memos.api.SpaceService/ListScheduleNotices"
+	SpaceService_ReadScheduleNotices_FullMethodName      = "/memos.api.SpaceService/ReadScheduleNotices"
+	SpaceService_SetSchedulePush_FullMethodName          = "/memos.api.SpaceService/SetSchedulePush"
+	SpaceService_ListScheduleEvents_FullMethodName       = "/memos.api.SpaceService/ListScheduleEvents"
+	SpaceService_CreateScheduleEvent_FullMethodName      = "/memos.api.SpaceService/CreateScheduleEvent"
+	SpaceService_UpdateScheduleEvent_FullMethodName      = "/memos.api.SpaceService/UpdateScheduleEvent"
 	SpaceService_ListSpaces_FullMethodName               = "/memos.api.SpaceService/ListSpaces"
 	SpaceService_GetSpace_FullMethodName                 = "/memos.api.SpaceService/GetSpace"
 	SpaceService_CreateSpace_FullMethodName              = "/memos.api.SpaceService/CreateSpace"
@@ -44,6 +51,16 @@ const (
 //
 // SpaceService manages collaborative spaces, their members and their invitations.
 type SpaceServiceClient interface {
+	SetScheduleReminder(ctx context.Context, in *SetScheduleReminderRequest, opts ...grpc.CallOption) (*SetScheduleReminderResponse, error)
+	ListScheduleNotices(ctx context.Context, in *ListScheduleNoticesRequest, opts ...grpc.CallOption) (*ListScheduleNoticesResponse, error)
+	ReadScheduleNotices(ctx context.Context, in *ReadScheduleNoticesRequest, opts ...grpc.CallOption) (*ReadScheduleNoticesResponse, error)
+	SetSchedulePush(ctx context.Context, in *SetSchedulePushRequest, opts ...grpc.CallOption) (*SetSchedulePushResponse, error)
+	// ListScheduleEvents lists published events or submissions visible to the caller.
+	ListScheduleEvents(ctx context.Context, in *ListScheduleEventsRequest, opts ...grpc.CallOption) (*ListScheduleEventsResponse, error)
+	// CreateScheduleEvent publishes for administrators and submits for members.
+	CreateScheduleEvent(ctx context.Context, in *CreateScheduleEventRequest, opts ...grpc.CallOption) (*ScheduleEvent, error)
+	// UpdateScheduleEvent applies one versioned administrator action.
+	UpdateScheduleEvent(ctx context.Context, in *UpdateScheduleEventRequest, opts ...grpc.CallOption) (*ScheduleEvent, error)
 	// ListSpaces lists the spaces of which the authenticated caller is a member.
 	ListSpaces(ctx context.Context, in *ListSpacesRequest, opts ...grpc.CallOption) (*ListSpacesResponse, error)
 	// GetSpace gets a space of which the authenticated caller is a member.
@@ -102,6 +119,76 @@ type spaceServiceClient struct {
 
 func NewSpaceServiceClient(cc grpc.ClientConnInterface) SpaceServiceClient {
 	return &spaceServiceClient{cc}
+}
+
+func (c *spaceServiceClient) SetScheduleReminder(ctx context.Context, in *SetScheduleReminderRequest, opts ...grpc.CallOption) (*SetScheduleReminderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetScheduleReminderResponse)
+	err := c.cc.Invoke(ctx, SpaceService_SetScheduleReminder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) ListScheduleNotices(ctx context.Context, in *ListScheduleNoticesRequest, opts ...grpc.CallOption) (*ListScheduleNoticesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListScheduleNoticesResponse)
+	err := c.cc.Invoke(ctx, SpaceService_ListScheduleNotices_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) ReadScheduleNotices(ctx context.Context, in *ReadScheduleNoticesRequest, opts ...grpc.CallOption) (*ReadScheduleNoticesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReadScheduleNoticesResponse)
+	err := c.cc.Invoke(ctx, SpaceService_ReadScheduleNotices_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) SetSchedulePush(ctx context.Context, in *SetSchedulePushRequest, opts ...grpc.CallOption) (*SetSchedulePushResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetSchedulePushResponse)
+	err := c.cc.Invoke(ctx, SpaceService_SetSchedulePush_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) ListScheduleEvents(ctx context.Context, in *ListScheduleEventsRequest, opts ...grpc.CallOption) (*ListScheduleEventsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListScheduleEventsResponse)
+	err := c.cc.Invoke(ctx, SpaceService_ListScheduleEvents_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) CreateScheduleEvent(ctx context.Context, in *CreateScheduleEventRequest, opts ...grpc.CallOption) (*ScheduleEvent, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ScheduleEvent)
+	err := c.cc.Invoke(ctx, SpaceService_CreateScheduleEvent_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) UpdateScheduleEvent(ctx context.Context, in *UpdateScheduleEventRequest, opts ...grpc.CallOption) (*ScheduleEvent, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ScheduleEvent)
+	err := c.cc.Invoke(ctx, SpaceService_UpdateScheduleEvent_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *spaceServiceClient) ListSpaces(ctx context.Context, in *ListSpacesRequest, opts ...grpc.CallOption) (*ListSpacesResponse, error) {
@@ -270,6 +357,16 @@ func (c *spaceServiceClient) DeclineSpaceInvitation(ctx context.Context, in *Dec
 //
 // SpaceService manages collaborative spaces, their members and their invitations.
 type SpaceServiceServer interface {
+	SetScheduleReminder(context.Context, *SetScheduleReminderRequest) (*SetScheduleReminderResponse, error)
+	ListScheduleNotices(context.Context, *ListScheduleNoticesRequest) (*ListScheduleNoticesResponse, error)
+	ReadScheduleNotices(context.Context, *ReadScheduleNoticesRequest) (*ReadScheduleNoticesResponse, error)
+	SetSchedulePush(context.Context, *SetSchedulePushRequest) (*SetSchedulePushResponse, error)
+	// ListScheduleEvents lists published events or submissions visible to the caller.
+	ListScheduleEvents(context.Context, *ListScheduleEventsRequest) (*ListScheduleEventsResponse, error)
+	// CreateScheduleEvent publishes for administrators and submits for members.
+	CreateScheduleEvent(context.Context, *CreateScheduleEventRequest) (*ScheduleEvent, error)
+	// UpdateScheduleEvent applies one versioned administrator action.
+	UpdateScheduleEvent(context.Context, *UpdateScheduleEventRequest) (*ScheduleEvent, error)
 	// ListSpaces lists the spaces of which the authenticated caller is a member.
 	ListSpaces(context.Context, *ListSpacesRequest) (*ListSpacesResponse, error)
 	// GetSpace gets a space of which the authenticated caller is a member.
@@ -330,6 +427,27 @@ type SpaceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedSpaceServiceServer struct{}
 
+func (UnimplementedSpaceServiceServer) SetScheduleReminder(context.Context, *SetScheduleReminderRequest) (*SetScheduleReminderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetScheduleReminder not implemented")
+}
+func (UnimplementedSpaceServiceServer) ListScheduleNotices(context.Context, *ListScheduleNoticesRequest) (*ListScheduleNoticesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListScheduleNotices not implemented")
+}
+func (UnimplementedSpaceServiceServer) ReadScheduleNotices(context.Context, *ReadScheduleNoticesRequest) (*ReadScheduleNoticesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReadScheduleNotices not implemented")
+}
+func (UnimplementedSpaceServiceServer) SetSchedulePush(context.Context, *SetSchedulePushRequest) (*SetSchedulePushResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetSchedulePush not implemented")
+}
+func (UnimplementedSpaceServiceServer) ListScheduleEvents(context.Context, *ListScheduleEventsRequest) (*ListScheduleEventsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListScheduleEvents not implemented")
+}
+func (UnimplementedSpaceServiceServer) CreateScheduleEvent(context.Context, *CreateScheduleEventRequest) (*ScheduleEvent, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateScheduleEvent not implemented")
+}
+func (UnimplementedSpaceServiceServer) UpdateScheduleEvent(context.Context, *UpdateScheduleEventRequest) (*ScheduleEvent, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateScheduleEvent not implemented")
+}
 func (UnimplementedSpaceServiceServer) ListSpaces(context.Context, *ListSpacesRequest) (*ListSpacesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListSpaces not implemented")
 }
@@ -397,6 +515,132 @@ func RegisterSpaceServiceServer(s grpc.ServiceRegistrar, srv SpaceServiceServer)
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&SpaceService_ServiceDesc, srv)
+}
+
+func _SpaceService_SetScheduleReminder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetScheduleReminderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).SetScheduleReminder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_SetScheduleReminder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).SetScheduleReminder(ctx, req.(*SetScheduleReminderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_ListScheduleNotices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListScheduleNoticesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).ListScheduleNotices(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_ListScheduleNotices_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).ListScheduleNotices(ctx, req.(*ListScheduleNoticesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_ReadScheduleNotices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReadScheduleNoticesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).ReadScheduleNotices(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_ReadScheduleNotices_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).ReadScheduleNotices(ctx, req.(*ReadScheduleNoticesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_SetSchedulePush_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetSchedulePushRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).SetSchedulePush(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_SetSchedulePush_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).SetSchedulePush(ctx, req.(*SetSchedulePushRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_ListScheduleEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListScheduleEventsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).ListScheduleEvents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_ListScheduleEvents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).ListScheduleEvents(ctx, req.(*ListScheduleEventsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_CreateScheduleEvent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateScheduleEventRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).CreateScheduleEvent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_CreateScheduleEvent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).CreateScheduleEvent(ctx, req.(*CreateScheduleEventRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_UpdateScheduleEvent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateScheduleEventRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).UpdateScheduleEvent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_UpdateScheduleEvent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).UpdateScheduleEvent(ctx, req.(*UpdateScheduleEventRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _SpaceService_ListSpaces_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -694,6 +938,34 @@ var SpaceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "memos.api.SpaceService",
 	HandlerType: (*SpaceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "SetScheduleReminder",
+			Handler:    _SpaceService_SetScheduleReminder_Handler,
+		},
+		{
+			MethodName: "ListScheduleNotices",
+			Handler:    _SpaceService_ListScheduleNotices_Handler,
+		},
+		{
+			MethodName: "ReadScheduleNotices",
+			Handler:    _SpaceService_ReadScheduleNotices_Handler,
+		},
+		{
+			MethodName: "SetSchedulePush",
+			Handler:    _SpaceService_SetSchedulePush_Handler,
+		},
+		{
+			MethodName: "ListScheduleEvents",
+			Handler:    _SpaceService_ListScheduleEvents_Handler,
+		},
+		{
+			MethodName: "CreateScheduleEvent",
+			Handler:    _SpaceService_CreateScheduleEvent_Handler,
+		},
+		{
+			MethodName: "UpdateScheduleEvent",
+			Handler:    _SpaceService_UpdateScheduleEvent_Handler,
+		},
 		{
 			MethodName: "ListSpaces",
 			Handler:    _SpaceService_ListSpaces_Handler,

@@ -30,6 +30,7 @@ export interface CalendarGridProps {
   showRows: boolean;
   /** No single creator is selected, so previews carry their author. */
   showAuthors: boolean;
+  scheduleDays?: ReadonlyMap<string, { event: { title: string } }[]>;
 }
 
 const KEY_DELTAS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -DAYS_IN_WEEK, ArrowDown: DAYS_IN_WEEK };
@@ -52,6 +53,7 @@ export const CalendarGrid = ({
   selectedDate,
   showRows,
   showAuthors,
+  scheduleDays,
 }: CalendarGridProps) => {
   const direction = useDirection();
   const { generalSetting } = useInstance();
@@ -126,6 +128,7 @@ export const CalendarGrid = ({
             key={day.date}
             day={day}
             summary={model[day.date]}
+            eventTitle={scheduleDays?.get(day.date)?.[0]?.event.title}
             maxCount={maxCount}
             layout={layout}
             pending={pending}

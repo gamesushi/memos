@@ -15,6 +15,7 @@ import (
 	"github.com/pkg/errors"
 
 	"github.com/usememos/memos/core/memopayload"
+	"github.com/usememos/memos/core/schedule"
 	"github.com/usememos/memos/internal/clientip"
 	"github.com/usememos/memos/internal/httphandler"
 	"github.com/usememos/memos/internal/profile"
@@ -170,6 +171,7 @@ func (s *Server) Start() error {
 func (s *Server) startBackgroundJobs() {
 	ctx, cancel := context.WithCancel(context.Background())
 	s.backgroundCancel = cancel
+	s.backgroundJobs.Go(func() { schedule.RunPush(ctx, s.Store, schedule.LoadPushConfig()) })
 	s.backgroundJobs.Go(func() {
 		s.apiService.MemoEmbedding.Run(ctx)
 	})

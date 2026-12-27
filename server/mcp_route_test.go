@@ -23,6 +23,7 @@ import (
 func TestMCPToolPathArgumentsStayOnTheToolRoute(t *testing.T) {
 	ctx := context.Background()
 	stores := teststore.NewTestingStore(ctx, t)
+	t.Cleanup(func() { stores.Close() })
 	s, err := NewServer(ctx, &profile.Profile{Data: t.TempDir()}, stores)
 	require.NoError(t, err)
 	t.Cleanup(func() { s.apiService.CloseUploads(); s.apiService.SSEHub.Close() })

@@ -14,15 +14,18 @@ import { useFilteredMemoStats } from "@/hooks/useFilteredMemoStats";
 import useMediaQuery from "@/hooks/useMediaQuery";
 import { useMemoFilters } from "@/hooks/useMemoFilters";
 import { useReachability } from "@/hooks/useReachability";
+import { useSchedule } from "@/hooks/useSchedule";
 import { formatDayLabel, formatMonthLabel, getToday } from "@/lib/calendar-utils";
 import { combineCELFilters } from "@/lib/cel-filter";
 import { collectionPathForLocation } from "@/router/routes";
 import type { Memo } from "@/types/proto/api/memo_service_pb";
+import { SpaceMember_Role } from "@/types/proto/api/space_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { PREVIEW_MIN_CELL_WIDTH } from "./CalendarDayCell";
 import { CalendarGrid } from "./CalendarGrid";
 import { CalendarHeader } from "./CalendarHeader";
 import { buildCalendarPath, getDefaultDate } from "./paths";
+import { Schedule } from "./Schedule";
 import { useMonthMemos } from "./useMonthMemos";
 
 const NO_MEMOS: Memo[] = [];
@@ -66,7 +69,9 @@ export const CalendarView = ({ month, date, pickerYear }: CalendarViewProps) => 
   const xl = useMediaQuery("xl");
   const { isInitialized: authInitialized, isUserSettingsInitialized } = useAuth();
   const { isInitialized: instanceInitialized } = useInstance();
-  const { creatorUsername, memoFilter } = useSpaceContext();
+  const { creatorUsername, memoFilter, selectedSpace } = useSpaceContext();
+  const admin = selectedSpace?.currentUserRole === SpaceMember_Role.ADMIN;
+  const schedule = useSchedule(user?.name ?? "", selectedSpace?.name ?? "", month, admin);
   const viewFilter = useMemoFilters({ includeMemoViews: true, includePinned: false });
   const filter = combineCELFilters(memoFilter, viewFilter);
   const stats = useFilteredMemoStats({ context: "collection", filter, enabled: authInitialized && instanceInitialized });
@@ -147,10 +152,20 @@ export const CalendarView = ({ month, date, pickerYear }: CalendarViewProps) => 
           closable={md}
           size={md ? "sm" : "md"}
         />
+        {selectedSpace && user && !pickerYear && (
+          <Schedule
+            key={selectedSpace.name + month + user.name + String(admin)}
+            data={schedule}
+            admin={admin}
+            date={activeDate ?? getDefaultDate(month, today)}
+            month={month}
+          />
+        )}
         {/* Above the grid, where it is in view at every size; the open panel carries it instead. */}
         {!panelOpen && monthError}
         <MentionResolutionProvider contents={NO_CONTENTS} userNames={showAuthors ? authorNames : NO_NAMES}>
           <CalendarGrid
+            scheduleDays={schedule.days}
             month={month}
             monthLabel={monthLabel}
             today={today}

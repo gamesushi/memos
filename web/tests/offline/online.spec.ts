@@ -9,6 +9,39 @@ test.beforeEach(async ({ page }) => {
   await signIn(page);
 });
 
+test("subscribes in the space calendar and receives a change in the inbox", async ({ page }) => {
+  const headers = await apiHeaders(page);
+  const created = await page.request.post("/api/spaces", { headers, data: { title: "Exam reminders" } });
+  expect(created.ok()).toBe(true);
+  const { name } = await created.json();
+  const start = new Date(Date.now() + 48 * 3600000);
+  const date = [start.getFullYear(), start.getMonth() + 1, start.getDate()].join("/");
+  const event = {
+    title: "Exam timetable",
+    startTime: start.toISOString(),
+    endTime: new Date(start.getTime() + 3600000).toISOString(),
+    timeZone: "UTC",
+  };
+  const published = await page.request.post(`/api/${name}/events`, { headers, data: event });
+  expect(published.ok()).toBe(true);
+  const { uid, version } = await published.json();
+  await page.goto(`/${name}/calendar/${date}`);
+  await page.getByRole("button", { name: /Space schedule/ }).click();
+  await page.getByText("Set a personal reminder").click();
+  await page.getByRole("button", { name: "1 hour", exact: true }).click();
+  await page.getByRole("button", { name: "Save reminder" }).click();
+  await expect(page.getByText("Remind me 60 min before")).toBeVisible();
+  const changed = await page.request.post(`/api/${name}/events/${uid}:update`, {
+    headers,
+    data: { version, action: "EDIT", event: { ...event, title: "Revised exam" } },
+  });
+  expect(changed.ok()).toBe(true);
+  await page.goto("/inbox");
+  await expect(page.getByText("Revised exam")).toBeVisible();
+  await page.getByRole("button", { name: "Mark all as read" }).click();
+  await expect.poll(async () => (await (await page.request.get("/api/schedule/notices", { headers })).json()).notices[0].read).toBe(true);
+});
+
 test("changes the audience only for unshared memos and explains how to retry the others", async ({ page }) => {
   const headers = await apiHeaders(page);
   const space = await page.request.post("/api/spaces", { headers, data: { title: "Design" } });

@@ -485,6 +485,12 @@ func (d *DB) DeleteSpaceMember(ctx context.Context, delete *store.DeleteSpaceMem
 			return store.ErrLastSpaceAdmin
 		}
 	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM schedule_notice WHERE user_id=? AND event_uid IN (SELECT uid FROM schedule_event WHERE space_id=?)", delete.UserID, delete.SpaceID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM schedule_reminder WHERE space_id=? AND user_id=?", delete.SpaceID, delete.UserID); err != nil {
+		return err
+	}
 	if _, err := tx.ExecContext(ctx, "DELETE FROM space_member WHERE space_id = ? AND user_id = ? AND status = ?", delete.SpaceID, delete.UserID, store.SpaceMemberStatusActive); err != nil {
 		return err
 	}

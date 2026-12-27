@@ -371,6 +371,11 @@ func deleteMemosTx(ctx context.Context, tx dbExecutor, memoIDs []int32) error {
 }
 
 func deleteUserRowTx(ctx context.Context, tx dbExecutor, userID int32) error {
+	for _, q := range []string{"DELETE FROM schedule_notice WHERE user_id=?", "DELETE FROM schedule_reminder WHERE user_id=?", "DELETE FROM schedule_push WHERE user_id=?"} {
+		if _, err := tx.ExecContext(ctx, q, userID); err != nil {
+			return err
+		}
+	}
 	_, err := tx.ExecContext(ctx, `DELETE FROM user WHERE id = `+deleteUserPlaceholder(1), userID)
 	return err
 }

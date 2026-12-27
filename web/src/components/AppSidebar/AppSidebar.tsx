@@ -159,20 +159,22 @@ const AttachmentsSidebarContent = () => {
 const InboxSidebarContent = () => {
   const t = useTranslate();
   const { inboxFilter, setInboxFilter, setMobileOpen } = useAppSidebar();
-  const { data: notifications = [] } = useNotifications();
+  const { data: notifications = [], schedule } = useNotifications();
+  const total = schedule?.notices.length ?? 0;
+  const unread = schedule?.unread.length ?? 0;
   const rows: Array<{ value: InboxFilter; icon: LucideIcon; label: string; count: number }> = [
-    { value: "all", icon: ListIcon, label: t("common.all"), count: notifications.length },
+    { value: "all", icon: ListIcon, label: t("common.all"), count: total + notifications.length },
     {
       value: "unread",
       icon: BellIcon,
       label: t("inbox.unread"),
-      count: notifications.filter((item) => item.status === UserNotification_Status.UNREAD).length,
+      count: unread + notifications.filter((item) => item.status === UserNotification_Status.UNREAD).length,
     },
     {
       value: "archived",
       icon: CheckCheckIcon,
       label: t("inbox.read"),
-      count: notifications.filter((item) => item.status === UserNotification_Status.ARCHIVED).length,
+      count: total - unread + notifications.filter((item) => item.status === UserNotification_Status.ARCHIVED).length,
     },
   ];
   return (

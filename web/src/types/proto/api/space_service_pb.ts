@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file api/space_service.proto.
  */
 export const file_api_space_service: GenFile = /*@__PURE__*/
-  fileDesc("ChdhcGkvc3BhY2Vfc2VydmljZS5wcm90bxIJbWVtb3MuYXBpIrMCCgVTcGFjZRIRCgRuYW1lGAEgASgJQgPgQQgSEgoFdGl0bGUYAiABKAlCA+BBAhIYCgtkZXNjcmlwdGlvbhgDIAEoCUID4EEBEigKBGljb24YBCABKAsyFS5tZW1vcy5hcGkuU3BhY2UuSWNvbkID4EEBEjsKEWN1cnJlbnRfdXNlcl9yb2xlGAUgASgOMhsubWVtb3MuYXBpLlNwYWNlTWVtYmVyLlJvbGVCA+BBAxIZCgxtZW1iZXJfY291bnQYBiABKAVCA+BBAxoyCgRJY29uEg8KBWVtb2ppGAEgASgJSAASEAoGbHVjaWRlGAIgASgJSABCBwoFdmFsdWU6M+pBMAoPbWVtb3MuYXBpL1NwYWNlEg5zcGFjZXMve3NwYWNlfSoGc3BhY2VzMgVzcGFjZSJEChFMaXN0U3BhY2VzUmVxdWVzdBIWCglwYWdlX3NpemUYASABKAVCA+BBARIXCgpwYWdlX3Rva2VuGAIgASgJQgPgQQEiTwoSTGlzdFNwYWNlc1Jlc3BvbnNlEiAKBnNwYWNlcxgBIAMoCzIQLm1lbW9zLmFwaS5TcGFjZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiOAoPR2V0U3BhY2VSZXF1ZXN0EiUKBG5hbWUYASABKAlCF+BBAvpBEQoPbWVtb3MuYXBpL1NwYWNlIlEKEkNyZWF0ZVNwYWNlUmVxdWVzdBIkCgVzcGFjZRgBIAEoCzIQLm1lbW9zLmFwaS5TcGFjZUID4EECEhUKCHNwYWNlX2lkGAIgASgJQgPgQQEicAoSVXBkYXRlU3BhY2VSZXF1ZXN0EiQKBXNwYWNlGAEgASgLMhAubWVtb3MuYXBpLlNwYWNlQgPgQQISNAoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrQgPgQQIiOwoSRGVsZXRlU3BhY2VSZXF1ZXN0EiUKBG5hbWUYASABKAlCF+BBAvpBEQoPbWVtb3MuYXBpL1NwYWNlIoECCgtTcGFjZU1lbWJlchIRCgRuYW1lGAEgASgJQgPgQQgSJAoEdXNlchgCIAEoCUIW4EEC+kEQCg5tZW1vcy5hcGkvVXNlchIuCgRyb2xlGAMgASgOMhsubWVtb3MuYXBpLlNwYWNlTWVtYmVyLlJvbGVCA+BBAiIxCgRSb2xlEhQKEFJPTEVfVU5TUEVDSUZJRUQQABIJCgVBRE1JThABEggKBFVTRVIQAjpW6kFTChVtZW1vcy5hcGkvU3BhY2VNZW1iZXISH3NwYWNlcy97c3BhY2V9L21lbWJlcnMve21lbWJlcn0qDHNwYWNlTWVtYmVyczILc3BhY2VNZW1iZXIieQoXTGlzdFNwYWNlTWVtYmVyc1JlcXVlc3QSLQoGcGFyZW50GAEgASgJQh3gQQL6QRcSFW1lbW9zLmFwaS9TcGFjZU1lbWJlchIWCglwYWdlX3NpemUYAiABKAVCA+BBARIXCgpwYWdlX3Rva2VuGAMgASgJQgPgQQEiYgoYTGlzdFNwYWNlTWVtYmVyc1Jlc3BvbnNlEi0KDXNwYWNlX21lbWJlcnMYASADKAsyFi5tZW1vcy5hcGkuU3BhY2VNZW1iZXISFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIkQKFUdldFNwYWNlTWVtYmVyUmVxdWVzdBIrCgRuYW1lGAEgASgJQh3gQQL6QRcKFW1lbW9zLmFwaS9TcGFjZU1lbWJlciKDAQoYVXBkYXRlU3BhY2VNZW1iZXJSZXF1ZXN0EjEKDHNwYWNlX21lbWJlchgBIAEoCzIWLm1lbW9zLmFwaS5TcGFjZU1lbWJlckID4EECEjQKC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFza0ID4EECIkcKGERlbGV0ZVNwYWNlTWVtYmVyUmVxdWVzdBIrCgRuYW1lGAEgASgJQh3gQQL6QRcKFW1lbW9zLmFwaS9TcGFjZU1lbWJlciKPAgoPU3BhY2VJbnZpdGF0aW9uEhEKBG5hbWUYASABKAlCA+BBCBInCgdpbnZpdGVlGAIgASgJQhbgQQL6QRAKDm1lbW9zLmFwaS9Vc2VyEi4KBHJvbGUYAyABKA4yGy5tZW1vcy5hcGkuU3BhY2VNZW1iZXIuUm9sZUID4EECEiQKBXNwYWNlGAQgASgLMhAubWVtb3MuYXBpLlNwYWNlQgPgQQM6aupBZwoZbWVtb3MuYXBpL1NwYWNlSW52aXRhdGlvbhInc3BhY2VzL3tzcGFjZX0vaW52aXRhdGlvbnMve2ludml0YXRpb259KhBzcGFjZUludml0YXRpb25zMg9zcGFjZUludml0YXRpb24igQEKG0xpc3RTcGFjZUludml0YXRpb25zUmVxdWVzdBIxCgZwYXJlbnQYASABKAlCIeBBAvpBGxIZbWVtb3MuYXBpL1NwYWNlSW52aXRhdGlvbhIWCglwYWdlX3NpemUYAiABKAVCA+BBARIXCgpwYWdlX3Rva2VuGAMgASgJQgPgQQEibgocTGlzdFNwYWNlSW52aXRhdGlvbnNSZXNwb25zZRI1ChFzcGFjZV9pbnZpdGF0aW9ucxgBIAMoCzIaLm1lbW9zLmFwaS5TcGFjZUludml0YXRpb24SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJInoKH0xpc3RVc2VyU3BhY2VJbnZpdGF0aW9uc1JlcXVlc3QSJgoGcGFyZW50GAEgASgJQhbgQQL6QRAKDm1lbW9zLmFwaS9Vc2VyEhYKCXBhZ2Vfc2l6ZRgCIAEoBUID4EEBEhcKCnBhZ2VfdG9rZW4YAyABKAlCA+BBASJyCiBMaXN0VXNlclNwYWNlSW52aXRhdGlvbnNSZXNwb25zZRI1ChFzcGFjZV9pbnZpdGF0aW9ucxgBIAMoCzIaLm1lbW9zLmFwaS5TcGFjZUludml0YXRpb24SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIkwKGUdldFNwYWNlSW52aXRhdGlvblJlcXVlc3QSLwoEbmFtZRgBIAEoCUIh4EEC+kEbChltZW1vcy5hcGkvU3BhY2VJbnZpdGF0aW9uIowBChxDcmVhdGVTcGFjZUludml0YXRpb25SZXF1ZXN0EjEKBnBhcmVudBgBIAEoCUIh4EEC+kEbEhltZW1vcy5hcGkvU3BhY2VJbnZpdGF0aW9uEjkKEHNwYWNlX2ludml0YXRpb24YAiABKAsyGi5tZW1vcy5hcGkuU3BhY2VJbnZpdGF0aW9uQgPgQQIiTwocRGVsZXRlU3BhY2VJbnZpdGF0aW9uUmVxdWVzdBIvCgRuYW1lGAEgASgJQiHgQQL6QRsKGW1lbW9zLmFwaS9TcGFjZUludml0YXRpb24iTwocQWNjZXB0U3BhY2VJbnZpdGF0aW9uUmVxdWVzdBIvCgRuYW1lGAEgASgJQiHgQQL6QRsKGW1lbW9zLmFwaS9TcGFjZUludml0YXRpb24iUAodRGVjbGluZVNwYWNlSW52aXRhdGlvblJlcXVlc3QSLwoEbmFtZRgBIAEoCUIh4EEC+kEbChltZW1vcy5hcGkvU3BhY2VJbnZpdGF0aW9uMqwRCgxTcGFjZVNlcnZpY2USYQoKTGlzdFNwYWNlcxIcLm1lbW9zLmFwaS5MaXN0U3BhY2VzUmVxdWVzdBodLm1lbW9zLmFwaS5MaXN0U3BhY2VzUmVzcG9uc2UiFtpBAILT5JMCDRILL2FwaS9zcGFjZXMSXQoIR2V0U3BhY2USGi5tZW1vcy5hcGkuR2V0U3BhY2VSZXF1ZXN0GhAubWVtb3MuYXBpLlNwYWNlIiPaQQRuYW1lgtPkkwIWEhQvYXBpL3tuYW1lPXNwYWNlcy8qfRJiCgtDcmVhdGVTcGFjZRIdLm1lbW9zLmFwaS5DcmVhdGVTcGFjZVJlcXVlc3QaEC5tZW1vcy5hcGkuU3BhY2UiItpBBXNwYWNlgtPkkwIUOgVzcGFjZSILL2FwaS9zcGFjZXMSfQoLVXBkYXRlU3BhY2USHS5tZW1vcy5hcGkuVXBkYXRlU3BhY2VSZXF1ZXN0GhAubWVtb3MuYXBpLlNwYWNlIj3aQRFzcGFjZSx1cGRhdGVfbWFza4LT5JMCIzoFc3BhY2UyGi9hcGkve3NwYWNlLm5hbWU9c3BhY2VzLyp9EmkKC0RlbGV0ZVNwYWNlEh0ubWVtb3MuYXBpLkRlbGV0ZVNwYWNlUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIj2kEEbmFtZYLT5JMCFioUL2FwaS97bmFtZT1zcGFjZXMvKn0SjAEKEExpc3RTcGFjZU1lbWJlcnMSIi5tZW1vcy5hcGkuTGlzdFNwYWNlTWVtYmVyc1JlcXVlc3QaIy5tZW1vcy5hcGkuTGlzdFNwYWNlTWVtYmVyc1Jlc3BvbnNlIi/aQQZwYXJlbnSC0+STAiASHi9hcGkve3BhcmVudD1zcGFjZXMvKn0vbWVtYmVycxJ5Cg5HZXRTcGFjZU1lbWJlchIgLm1lbW9zLmFwaS5HZXRTcGFjZU1lbWJlclJlcXVlc3QaFi5tZW1vcy5hcGkuU3BhY2VNZW1iZXIiLdpBBG5hbWWC0+STAiASHi9hcGkve25hbWU9c3BhY2VzLyovbWVtYmVycy8qfRKuAQoRVXBkYXRlU3BhY2VNZW1iZXISIy5tZW1vcy5hcGkuVXBkYXRlU3BhY2VNZW1iZXJSZXF1ZXN0GhYubWVtb3MuYXBpLlNwYWNlTWVtYmVyIlzaQRhzcGFjZV9tZW1iZXIsdXBkYXRlX21hc2uC0+STAjs6DHNwYWNlX21lbWJlcjIrL2FwaS97c3BhY2VfbWVtYmVyLm5hbWU9c3BhY2VzLyovbWVtYmVycy8qfRJ/ChFEZWxldGVTcGFjZU1lbWJlchIjLm1lbW9zLmFwaS5EZWxldGVTcGFjZU1lbWJlclJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkiLdpBBG5hbWWC0+STAiAqHi9hcGkve25hbWU9c3BhY2VzLyovbWVtYmVycy8qfRKcAQoUTGlzdFNwYWNlSW52aXRhdGlvbnMSJi5tZW1vcy5hcGkuTGlzdFNwYWNlSW52aXRhdGlvbnNSZXF1ZXN0GicubWVtb3MuYXBpLkxpc3RTcGFjZUludml0YXRpb25zUmVzcG9uc2UiM9pBBnBhcmVudILT5JMCJBIiL2FwaS97cGFyZW50PXNwYWNlcy8qfS9pbnZpdGF0aW9ucxKsAQoYTGlzdFVzZXJTcGFjZUludml0YXRpb25zEioubWVtb3MuYXBpLkxpc3RVc2VyU3BhY2VJbnZpdGF0aW9uc1JlcXVlc3QaKy5tZW1vcy5hcGkuTGlzdFVzZXJTcGFjZUludml0YXRpb25zUmVzcG9uc2UiN9pBBnBhcmVudILT5JMCKBImL2FwaS97cGFyZW50PXVzZXJzLyp9L3NwYWNlSW52aXRhdGlvbnMSiQEKEkdldFNwYWNlSW52aXRhdGlvbhIkLm1lbW9zLmFwaS5HZXRTcGFjZUludml0YXRpb25SZXF1ZXN0GhoubWVtb3MuYXBpLlNwYWNlSW52aXRhdGlvbiIx2kEEbmFtZYLT5JMCJBIiL2FwaS97bmFtZT1zcGFjZXMvKi9pbnZpdGF0aW9ucy8qfRK0AQoVQ3JlYXRlU3BhY2VJbnZpdGF0aW9uEicubWVtb3MuYXBpLkNyZWF0ZVNwYWNlSW52aXRhdGlvblJlcXVlc3QaGi5tZW1vcy5hcGkuU3BhY2VJbnZpdGF0aW9uIlbaQRdwYXJlbnQsc3BhY2VfaW52aXRhdGlvboLT5JMCNjoQc3BhY2VfaW52aXRhdGlvbiIiL2FwaS97cGFyZW50PXNwYWNlcy8qfS9pbnZpdGF0aW9ucxKLAQoVRGVsZXRlU3BhY2VJbnZpdGF0aW9uEicubWVtb3MuYXBpLkRlbGV0ZVNwYWNlSW52aXRhdGlvblJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkiMdpBBG5hbWWC0+STAiQqIi9hcGkve25hbWU9c3BhY2VzLyovaW52aXRhdGlvbnMvKn0SlQEKFUFjY2VwdFNwYWNlSW52aXRhdGlvbhInLm1lbW9zLmFwaS5BY2NlcHRTcGFjZUludml0YXRpb25SZXF1ZXN0GhYubWVtb3MuYXBpLlNwYWNlTWVtYmVyIjvaQQRuYW1lgtPkkwIuOgEqIikvYXBpL3tuYW1lPXNwYWNlcy8qL2ludml0YXRpb25zLyp9OmFjY2VwdBKYAQoWRGVjbGluZVNwYWNlSW52aXRhdGlvbhIoLm1lbW9zLmFwaS5EZWNsaW5lU3BhY2VJbnZpdGF0aW9uUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSI82kEEbmFtZYLT5JMCLzoBKiIqL2FwaS97bmFtZT1zcGFjZXMvKi9pbnZpdGF0aW9ucy8qfTpkZWNsaW5lQpABCg1jb20ubWVtb3MuYXBpQhFTcGFjZVNlcnZpY2VQcm90b1ABWidnaXRodWIuY29tL3VzZW1lbW9zL21lbW9zL3Byb3RvL2dlbi9hcGmiAgNNQViqAglNZW1vcy5BcGnKAglNZW1vc1xBcGniAhVNZW1vc1xBcGlcR1BCTWV0YWRhdGHqAgpNZW1vczo6QXBpYgZwcm90bzM", [file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_field_mask]);
+  fileDesc("ChdhcGkvc3BhY2Vfc2VydmljZS5wcm90bxIJbWVtb3MuYXBpIrMCCgVTcGFjZRIRCgRuYW1lGAEgASgJQgPgQQgSEgoFdGl0bGUYAiABKAlCA+BBAhIYCgtkZXNjcmlwdGlvbhgDIAEoCUID4EEBEigKBGljb24YBCABKAsyFS5tZW1vcy5hcGkuU3BhY2UuSWNvbkID4EEBEjsKEWN1cnJlbnRfdXNlcl9yb2xlGAUgASgOMhsubWVtb3MuYXBpLlNwYWNlTWVtYmVyLlJvbGVCA+BBAxIZCgxtZW1iZXJfY291bnQYBiABKAVCA+BBAxoyCgRJY29uEg8KBWVtb2ppGAEgASgJSAASEAoGbHVjaWRlGAIgASgJSABCBwoFdmFsdWU6M+pBMAoPbWVtb3MuYXBpL1NwYWNlEg5zcGFjZXMve3NwYWNlfSoGc3BhY2VzMgVzcGFjZSJEChFMaXN0U3BhY2VzUmVxdWVzdBIWCglwYWdlX3NpemUYASABKAVCA+BBARIXCgpwYWdlX3Rva2VuGAIgASgJQgPgQQEiTwoSTGlzdFNwYWNlc1Jlc3BvbnNlEiAKBnNwYWNlcxgBIAMoCzIQLm1lbW9zLmFwaS5TcGFjZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiOAoPR2V0U3BhY2VSZXF1ZXN0EiUKBG5hbWUYASABKAlCF+BBAvpBEQoPbWVtb3MuYXBpL1NwYWNlIlEKEkNyZWF0ZVNwYWNlUmVxdWVzdBIkCgVzcGFjZRgBIAEoCzIQLm1lbW9zLmFwaS5TcGFjZUID4EECEhUKCHNwYWNlX2lkGAIgASgJQgPgQQEicAoSVXBkYXRlU3BhY2VSZXF1ZXN0EiQKBXNwYWNlGAEgASgLMhAubWVtb3MuYXBpLlNwYWNlQgPgQQISNAoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrQgPgQQIiOwoSRGVsZXRlU3BhY2VSZXF1ZXN0EiUKBG5hbWUYASABKAlCF+BBAvpBEQoPbWVtb3MuYXBpL1NwYWNlIoECCgtTcGFjZU1lbWJlchIRCgRuYW1lGAEgASgJQgPgQQgSJAoEdXNlchgCIAEoCUIW4EEC+kEQCg5tZW1vcy5hcGkvVXNlchIuCgRyb2xlGAMgASgOMhsubWVtb3MuYXBpLlNwYWNlTWVtYmVyLlJvbGVCA+BBAiIxCgRSb2xlEhQKEFJPTEVfVU5TUEVDSUZJRUQQABIJCgVBRE1JThABEggKBFVTRVIQAjpW6kFTChVtZW1vcy5hcGkvU3BhY2VNZW1iZXISH3NwYWNlcy97c3BhY2V9L21lbWJlcnMve21lbWJlcn0qDHNwYWNlTWVtYmVyczILc3BhY2VNZW1iZXIieQoXTGlzdFNwYWNlTWVtYmVyc1JlcXVlc3QSLQoGcGFyZW50GAEgASgJQh3gQQL6QRcSFW1lbW9zLmFwaS9TcGFjZU1lbWJlchIWCglwYWdlX3NpemUYAiABKAVCA+BBARIXCgpwYWdlX3Rva2VuGAMgASgJQgPgQQEiYgoYTGlzdFNwYWNlTWVtYmVyc1Jlc3BvbnNlEi0KDXNwYWNlX21lbWJlcnMYASADKAsyFi5tZW1vcy5hcGkuU3BhY2VNZW1iZXISFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIkQKFUdldFNwYWNlTWVtYmVyUmVxdWVzdBIrCgRuYW1lGAEgASgJQh3gQQL6QRcKFW1lbW9zLmFwaS9TcGFjZU1lbWJlciKDAQoYVXBkYXRlU3BhY2VNZW1iZXJSZXF1ZXN0EjEKDHNwYWNlX21lbWJlchgBIAEoCzIWLm1lbW9zLmFwaS5TcGFjZU1lbWJlckID4EECEjQKC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFza0ID4EECIkcKGERlbGV0ZVNwYWNlTWVtYmVyUmVxdWVzdBIrCgRuYW1lGAEgASgJQh3gQQL6QRcKFW1lbW9zLmFwaS9TcGFjZU1lbWJlciKPAgoPU3BhY2VJbnZpdGF0aW9uEhEKBG5hbWUYASABKAlCA+BBCBInCgdpbnZpdGVlGAIgASgJQhbgQQL6QRAKDm1lbW9zLmFwaS9Vc2VyEi4KBHJvbGUYAyABKA4yGy5tZW1vcy5hcGkuU3BhY2VNZW1iZXIuUm9sZUID4EECEiQKBXNwYWNlGAQgASgLMhAubWVtb3MuYXBpLlNwYWNlQgPgQQM6aupBZwoZbWVtb3MuYXBpL1NwYWNlSW52aXRhdGlvbhInc3BhY2VzL3tzcGFjZX0vaW52aXRhdGlvbnMve2ludml0YXRpb259KhBzcGFjZUludml0YXRpb25zMg9zcGFjZUludml0YXRpb24igQEKG0xpc3RTcGFjZUludml0YXRpb25zUmVxdWVzdBIxCgZwYXJlbnQYASABKAlCIeBBAvpBGxIZbWVtb3MuYXBpL1NwYWNlSW52aXRhdGlvbhIWCglwYWdlX3NpemUYAiABKAVCA+BBARIXCgpwYWdlX3Rva2VuGAMgASgJQgPgQQEibgocTGlzdFNwYWNlSW52aXRhdGlvbnNSZXNwb25zZRI1ChFzcGFjZV9pbnZpdGF0aW9ucxgBIAMoCzIaLm1lbW9zLmFwaS5TcGFjZUludml0YXRpb24SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJInoKH0xpc3RVc2VyU3BhY2VJbnZpdGF0aW9uc1JlcXVlc3QSJgoGcGFyZW50GAEgASgJQhbgQQL6QRAKDm1lbW9zLmFwaS9Vc2VyEhYKCXBhZ2Vfc2l6ZRgCIAEoBUID4EEBEhcKCnBhZ2VfdG9rZW4YAyABKAlCA+BBASJyCiBMaXN0VXNlclNwYWNlSW52aXRhdGlvbnNSZXNwb25zZRI1ChFzcGFjZV9pbnZpdGF0aW9ucxgBIAMoCzIaLm1lbW9zLmFwaS5TcGFjZUludml0YXRpb24SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIkwKGUdldFNwYWNlSW52aXRhdGlvblJlcXVlc3QSLwoEbmFtZRgBIAEoCUIh4EEC+kEbChltZW1vcy5hcGkvU3BhY2VJbnZpdGF0aW9uIowBChxDcmVhdGVTcGFjZUludml0YXRpb25SZXF1ZXN0EjEKBnBhcmVudBgBIAEoCUIh4EEC+kEbEhltZW1vcy5hcGkvU3BhY2VJbnZpdGF0aW9uEjkKEHNwYWNlX2ludml0YXRpb24YAiABKAsyGi5tZW1vcy5hcGkuU3BhY2VJbnZpdGF0aW9uQgPgQQIiTwocRGVsZXRlU3BhY2VJbnZpdGF0aW9uUmVxdWVzdBIvCgRuYW1lGAEgASgJQiHgQQL6QRsKGW1lbW9zLmFwaS9TcGFjZUludml0YXRpb24iTwocQWNjZXB0U3BhY2VJbnZpdGF0aW9uUmVxdWVzdBIvCgRuYW1lGAEgASgJQiHgQQL6QRsKGW1lbW9zLmFwaS9TcGFjZUludml0YXRpb24iUAodRGVjbGluZVNwYWNlSW52aXRhdGlvblJlcXVlc3QSLwoEbmFtZRgBIAEoCUIh4EEC+kEbChltZW1vcy5hcGkvU3BhY2VJbnZpdGF0aW9uIr8CCg1TY2hlZHVsZUV2ZW50EhAKA3VpZBgBIAEoCUID4EEDEg0KBXRpdGxlGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEhAKCGxvY2F0aW9uGAQgASgJEhIKCnN0YXJ0X3RpbWUYBSABKAkSEAoIZW5kX3RpbWUYBiABKAkSEQoJdGltZV96b25lGAcgASgJEhQKDHdlZWtseV9jb3VudBgIIAEoBRISCgVzdGF0ZRgJIAEoCUID4EEDEhQKB3ZlcnNpb24YCiABKAVCA+BBAxIUCgdjcmVhdG9yGAsgASgJQgPgQQMSGAoLcmV2aWV3X25vdGUYDCABKAlCA+BBAxIeChFvY2N1cnJlbmNlX3N0YXJ0cxgNIAMoCUID4EEDEh0KEHJlbWluZGVyX21pbnV0ZXMYDiABKAVCA+BBAyJmChlMaXN0U2NoZWR1bGVFdmVudHNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRISCgpzdGFydF90aW1lGAIgASgJEhAKCGVuZF90aW1lGAMgASgJEhMKC3N1Ym1pc3Npb25zGAQgASgIIkYKGkxpc3RTY2hlZHVsZUV2ZW50c1Jlc3BvbnNlEigKBmV2ZW50cxgBIAMoCzIYLm1lbW9zLmFwaS5TY2hlZHVsZUV2ZW50IlUKGkNyZWF0ZVNjaGVkdWxlRXZlbnRSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRInCgVldmVudBgCIAEoCzIYLm1lbW9zLmFwaS5TY2hlZHVsZUV2ZW50IpgBChpVcGRhdGVTY2hlZHVsZUV2ZW50UmVxdWVzdBIOCgZwYXJlbnQYASABKAkSCwoDdWlkGAIgASgJEg8KB3ZlcnNpb24YAyABKAUSDgoGYWN0aW9uGAQgASgJEicKBWV2ZW50GAUgASgLMhgubWVtb3MuYXBpLlNjaGVkdWxlRXZlbnQSEwoLcmV2aWV3X25vdGUYBiABKAkiWwoaU2V0U2NoZWR1bGVSZW1pbmRlclJlcXVlc3QSDgoGcGFyZW50GAEgASgJEgsKA3VpZBgCIAEoCRIPCgd2ZXJzaW9uGAMgASgFEg8KB21pbnV0ZXMYBCABKAUiHQobU2V0U2NoZWR1bGVSZW1pbmRlclJlc3BvbnNlIpQBCg5TY2hlZHVsZU5vdGljZRIKCgJpZBgBIAEoCRINCgVzcGFjZRgCIAEoCRINCgV0aXRsZRgDIAEoCRIMCgRraW5kGAQgASgJEhIKCnN0YXJ0X3RpbWUYBSABKAkSFQoNZGVsaXZlcnlfdGltZRgGIAEoCRIMCgRyZWFkGAcgASgIEhEKCWV2ZW50X3VpZBgIIAEoCSIcChpMaXN0U2NoZWR1bGVOb3RpY2VzUmVxdWVzdCJ4ChtMaXN0U2NoZWR1bGVOb3RpY2VzUmVzcG9uc2USKgoHbm90aWNlcxgBIAMoCzIZLm1lbW9zLmFwaS5TY2hlZHVsZU5vdGljZRIXCg9wdXNoX3B1YmxpY19rZXkYAiABKAkSFAoMcHVzaF9lbmFibGVkGAMgASgIIikKGlJlYWRTY2hlZHVsZU5vdGljZXNSZXF1ZXN0EgsKA2lkcxgBIAMoCSIdChtSZWFkU2NoZWR1bGVOb3RpY2VzUmVzcG9uc2UiSAoWU2V0U2NoZWR1bGVQdXNoUmVxdWVzdBIQCghlbmRwb2ludBgBIAEoCRIMCgRhdXRoGAIgASgJEg4KBnAyNTZkaBgDIAEoCSIZChdTZXRTY2hlZHVsZVB1c2hSZXNwb25zZTL5GAoMU3BhY2VTZXJ2aWNlEpsBChNTZXRTY2hlZHVsZVJlbWluZGVyEiUubWVtb3MuYXBpLlNldFNjaGVkdWxlUmVtaW5kZXJSZXF1ZXN0GiYubWVtb3MuYXBpLlNldFNjaGVkdWxlUmVtaW5kZXJSZXNwb25zZSI1gtPkkwIvOgEqIiovYXBpL3twYXJlbnQ9c3BhY2VzLyp9L2V2ZW50cy97dWlkfTpyZW1pbmQSgwEKE0xpc3RTY2hlZHVsZU5vdGljZXMSJS5tZW1vcy5hcGkuTGlzdFNjaGVkdWxlTm90aWNlc1JlcXVlc3QaJi5tZW1vcy5hcGkuTGlzdFNjaGVkdWxlTm90aWNlc1Jlc3BvbnNlIh2C0+STAhcSFS9hcGkvc2NoZWR1bGUvbm90aWNlcxKLAQoTUmVhZFNjaGVkdWxlTm90aWNlcxIlLm1lbW9zLmFwaS5SZWFkU2NoZWR1bGVOb3RpY2VzUmVxdWVzdBomLm1lbW9zLmFwaS5SZWFkU2NoZWR1bGVOb3RpY2VzUmVzcG9uc2UiJYLT5JMCHzoBKiIaL2FwaS9zY2hlZHVsZS9ub3RpY2VzOnJlYWQSdwoPU2V0U2NoZWR1bGVQdXNoEiEubWVtb3MuYXBpLlNldFNjaGVkdWxlUHVzaFJlcXVlc3QaIi5tZW1vcy5hcGkuU2V0U2NoZWR1bGVQdXNoUmVzcG9uc2UiHYLT5JMCFzoBKiISL2FwaS9zY2hlZHVsZS9wdXNoEogBChJMaXN0U2NoZWR1bGVFdmVudHMSJC5tZW1vcy5hcGkuTGlzdFNjaGVkdWxlRXZlbnRzUmVxdWVzdBolLm1lbW9zLmFwaS5MaXN0U2NoZWR1bGVFdmVudHNSZXNwb25zZSIlgtPkkwIfEh0vYXBpL3twYXJlbnQ9c3BhY2VzLyp9L2V2ZW50cxKEAQoTQ3JlYXRlU2NoZWR1bGVFdmVudBIlLm1lbW9zLmFwaS5DcmVhdGVTY2hlZHVsZUV2ZW50UmVxdWVzdBoYLm1lbW9zLmFwaS5TY2hlZHVsZUV2ZW50IiyC0+STAiY6BWV2ZW50Ih0vYXBpL3twYXJlbnQ9c3BhY2VzLyp9L2V2ZW50cxKNAQoTVXBkYXRlU2NoZWR1bGVFdmVudBIlLm1lbW9zLmFwaS5VcGRhdGVTY2hlZHVsZUV2ZW50UmVxdWVzdBoYLm1lbW9zLmFwaS5TY2hlZHVsZUV2ZW50IjWC0+STAi86ASoiKi9hcGkve3BhcmVudD1zcGFjZXMvKn0vZXZlbnRzL3t1aWR9OnVwZGF0ZRJhCgpMaXN0U3BhY2VzEhwubWVtb3MuYXBpLkxpc3RTcGFjZXNSZXF1ZXN0Gh0ubWVtb3MuYXBpLkxpc3RTcGFjZXNSZXNwb25zZSIW2kEAgtPkkwINEgsvYXBpL3NwYWNlcxJdCghHZXRTcGFjZRIaLm1lbW9zLmFwaS5HZXRTcGFjZVJlcXVlc3QaEC5tZW1vcy5hcGkuU3BhY2UiI9pBBG5hbWWC0+STAhYSFC9hcGkve25hbWU9c3BhY2VzLyp9EmIKC0NyZWF0ZVNwYWNlEh0ubWVtb3MuYXBpLkNyZWF0ZVNwYWNlUmVxdWVzdBoQLm1lbW9zLmFwaS5TcGFjZSIi2kEFc3BhY2WC0+STAhQ6BXNwYWNlIgsvYXBpL3NwYWNlcxJ9CgtVcGRhdGVTcGFjZRIdLm1lbW9zLmFwaS5VcGRhdGVTcGFjZVJlcXVlc3QaEC5tZW1vcy5hcGkuU3BhY2UiPdpBEXNwYWNlLHVwZGF0ZV9tYXNrgtPkkwIjOgVzcGFjZTIaL2FwaS97c3BhY2UubmFtZT1zcGFjZXMvKn0SaQoLRGVsZXRlU3BhY2USHS5tZW1vcy5hcGkuRGVsZXRlU3BhY2VSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5IiPaQQRuYW1lgtPkkwIWKhQvYXBpL3tuYW1lPXNwYWNlcy8qfRKMAQoQTGlzdFNwYWNlTWVtYmVycxIiLm1lbW9zLmFwaS5MaXN0U3BhY2VNZW1iZXJzUmVxdWVzdBojLm1lbW9zLmFwaS5MaXN0U3BhY2VNZW1iZXJzUmVzcG9uc2UiL9pBBnBhcmVudILT5JMCIBIeL2FwaS97cGFyZW50PXNwYWNlcy8qfS9tZW1iZXJzEnkKDkdldFNwYWNlTWVtYmVyEiAubWVtb3MuYXBpLkdldFNwYWNlTWVtYmVyUmVxdWVzdBoWLm1lbW9zLmFwaS5TcGFjZU1lbWJlciIt2kEEbmFtZYLT5JMCIBIeL2FwaS97bmFtZT1zcGFjZXMvKi9tZW1iZXJzLyp9Eq4BChFVcGRhdGVTcGFjZU1lbWJlchIjLm1lbW9zLmFwaS5VcGRhdGVTcGFjZU1lbWJlclJlcXVlc3QaFi5tZW1vcy5hcGkuU3BhY2VNZW1iZXIiXNpBGHNwYWNlX21lbWJlcix1cGRhdGVfbWFza4LT5JMCOzoMc3BhY2VfbWVtYmVyMisvYXBpL3tzcGFjZV9tZW1iZXIubmFtZT1zcGFjZXMvKi9tZW1iZXJzLyp9En8KEURlbGV0ZVNwYWNlTWVtYmVyEiMubWVtb3MuYXBpLkRlbGV0ZVNwYWNlTWVtYmVyUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIt2kEEbmFtZYLT5JMCICoeL2FwaS97bmFtZT1zcGFjZXMvKi9tZW1iZXJzLyp9EpwBChRMaXN0U3BhY2VJbnZpdGF0aW9ucxImLm1lbW9zLmFwaS5MaXN0U3BhY2VJbnZpdGF0aW9uc1JlcXVlc3QaJy5tZW1vcy5hcGkuTGlzdFNwYWNlSW52aXRhdGlvbnNSZXNwb25zZSIz2kEGcGFyZW50gtPkkwIkEiIvYXBpL3twYXJlbnQ9c3BhY2VzLyp9L2ludml0YXRpb25zEqwBChhMaXN0VXNlclNwYWNlSW52aXRhdGlvbnMSKi5tZW1vcy5hcGkuTGlzdFVzZXJTcGFjZUludml0YXRpb25zUmVxdWVzdBorLm1lbW9zLmFwaS5MaXN0VXNlclNwYWNlSW52aXRhdGlvbnNSZXNwb25zZSI32kEGcGFyZW50gtPkkwIoEiYvYXBpL3twYXJlbnQ9dXNlcnMvKn0vc3BhY2VJbnZpdGF0aW9ucxKJAQoSR2V0U3BhY2VJbnZpdGF0aW9uEiQubWVtb3MuYXBpLkdldFNwYWNlSW52aXRhdGlvblJlcXVlc3QaGi5tZW1vcy5hcGkuU3BhY2VJbnZpdGF0aW9uIjHaQQRuYW1lgtPkkwIkEiIvYXBpL3tuYW1lPXNwYWNlcy8qL2ludml0YXRpb25zLyp9ErQBChVDcmVhdGVTcGFjZUludml0YXRpb24SJy5tZW1vcy5hcGkuQ3JlYXRlU3BhY2VJbnZpdGF0aW9uUmVxdWVzdBoaLm1lbW9zLmFwaS5TcGFjZUludml0YXRpb24iVtpBF3BhcmVudCxzcGFjZV9pbnZpdGF0aW9ugtPkkwI2OhBzcGFjZV9pbnZpdGF0aW9uIiIvYXBpL3twYXJlbnQ9c3BhY2VzLyp9L2ludml0YXRpb25zEosBChVEZWxldGVTcGFjZUludml0YXRpb24SJy5tZW1vcy5hcGkuRGVsZXRlU3BhY2VJbnZpdGF0aW9uUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIx2kEEbmFtZYLT5JMCJCoiL2FwaS97bmFtZT1zcGFjZXMvKi9pbnZpdGF0aW9ucy8qfRKVAQoVQWNjZXB0U3BhY2VJbnZpdGF0aW9uEicubWVtb3MuYXBpLkFjY2VwdFNwYWNlSW52aXRhdGlvblJlcXVlc3QaFi5tZW1vcy5hcGkuU3BhY2VNZW1iZXIiO9pBBG5hbWWC0+STAi46ASoiKS9hcGkve25hbWU9c3BhY2VzLyovaW52aXRhdGlvbnMvKn06YWNjZXB0EpgBChZEZWNsaW5lU3BhY2VJbnZpdGF0aW9uEigubWVtb3MuYXBpLkRlY2xpbmVTcGFjZUludml0YXRpb25SZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5IjzaQQRuYW1lgtPkkwIvOgEqIiovYXBpL3tuYW1lPXNwYWNlcy8qL2ludml0YXRpb25zLyp9OmRlY2xpbmVCkAEKDWNvbS5tZW1vcy5hcGlCEVNwYWNlU2VydmljZVByb3RvUAFaJ2dpdGh1Yi5jb20vdXNlbWVtb3MvbWVtb3MvcHJvdG8vZ2VuL2FwaaICA01BWKoCCU1lbW9zLkFwacoCCU1lbW9zXEFwaeICFU1lbW9zXEFwaVxHUEJNZXRhZGF0YeoCCk1lbW9zOjpBcGliBnByb3RvMw", [file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_field_mask]);
 
 /**
  * Space is a collaboration boundary for placed memos.
@@ -778,11 +778,497 @@ export const DeclineSpaceInvitationRequestSchema: GenMessage<DeclineSpaceInvitat
   messageDesc(file_api_space_service, 22);
 
 /**
+ * @generated from message memos.api.ScheduleEvent
+ */
+export type ScheduleEvent = Message<"memos.api.ScheduleEvent"> & {
+  /**
+   * @generated from field: string uid = 1;
+   */
+  uid: string;
+
+  /**
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string description = 3;
+   */
+  description: string;
+
+  /**
+   * @generated from field: string location = 4;
+   */
+  location: string;
+
+  /**
+   * Start and end are RFC 3339 instants. End is exclusive.
+   *
+   * @generated from field: string start_time = 5;
+   */
+  startTime: string;
+
+  /**
+   * @generated from field: string end_time = 6;
+   */
+  endTime: string;
+
+  /**
+   * IANA time zone for local recurring times.
+   *
+   * @generated from field: string time_zone = 7;
+   */
+  timeZone: string;
+
+  /**
+   * Total occurrences, including the first. Zero or one means a single event.
+   *
+   * @generated from field: int32 weekly_count = 8;
+   */
+  weeklyCount: number;
+
+  /**
+   * PENDING, PUBLISHED, REJECTED or CANCELLED.
+   *
+   * @generated from field: string state = 9;
+   */
+  state: string;
+
+  /**
+   * @generated from field: int32 version = 10;
+   */
+  version: number;
+
+  /**
+   * @generated from field: string creator = 11;
+   */
+  creator: string;
+
+  /**
+   * @generated from field: string review_note = 12;
+   */
+  reviewNote: string;
+
+  /**
+   * Starts overlapping the requested window, in chronological order.
+   *
+   * @generated from field: repeated string occurrence_starts = 13;
+   */
+  occurrenceStarts: string[];
+
+  /**
+   * Only the caller's reminder. Zero means off.
+   *
+   * @generated from field: int32 reminder_minutes = 14;
+   */
+  reminderMinutes: number;
+};
+
+/**
+ * Describes the message memos.api.ScheduleEvent.
+ * Use `create(ScheduleEventSchema)` to create a new message.
+ */
+export const ScheduleEventSchema: GenMessage<ScheduleEvent> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 23);
+
+/**
+ * @generated from message memos.api.ListScheduleEventsRequest
+ */
+export type ListScheduleEventsRequest = Message<"memos.api.ListScheduleEventsRequest"> & {
+  /**
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * @generated from field: string start_time = 2;
+   */
+  startTime: string;
+
+  /**
+   * @generated from field: string end_time = 3;
+   */
+  endTime: string;
+
+  /**
+   * List pending and rejected submissions instead of published events.
+   *
+   * @generated from field: bool submissions = 4;
+   */
+  submissions: boolean;
+};
+
+/**
+ * Describes the message memos.api.ListScheduleEventsRequest.
+ * Use `create(ListScheduleEventsRequestSchema)` to create a new message.
+ */
+export const ListScheduleEventsRequestSchema: GenMessage<ListScheduleEventsRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 24);
+
+/**
+ * @generated from message memos.api.ListScheduleEventsResponse
+ */
+export type ListScheduleEventsResponse = Message<"memos.api.ListScheduleEventsResponse"> & {
+  /**
+   * @generated from field: repeated memos.api.ScheduleEvent events = 1;
+   */
+  events: ScheduleEvent[];
+};
+
+/**
+ * Describes the message memos.api.ListScheduleEventsResponse.
+ * Use `create(ListScheduleEventsResponseSchema)` to create a new message.
+ */
+export const ListScheduleEventsResponseSchema: GenMessage<ListScheduleEventsResponse> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 25);
+
+/**
+ * @generated from message memos.api.CreateScheduleEventRequest
+ */
+export type CreateScheduleEventRequest = Message<"memos.api.CreateScheduleEventRequest"> & {
+  /**
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * @generated from field: memos.api.ScheduleEvent event = 2;
+   */
+  event?: ScheduleEvent | undefined;
+};
+
+/**
+ * Describes the message memos.api.CreateScheduleEventRequest.
+ * Use `create(CreateScheduleEventRequestSchema)` to create a new message.
+ */
+export const CreateScheduleEventRequestSchema: GenMessage<CreateScheduleEventRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 26);
+
+/**
+ * @generated from message memos.api.UpdateScheduleEventRequest
+ */
+export type UpdateScheduleEventRequest = Message<"memos.api.UpdateScheduleEventRequest"> & {
+  /**
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * @generated from field: string uid = 2;
+   */
+  uid: string;
+
+  /**
+   * @generated from field: int32 version = 3;
+   */
+  version: number;
+
+  /**
+   * APPROVE, REJECT, EDIT or CANCEL.
+   *
+   * @generated from field: string action = 4;
+   */
+  action: string;
+
+  /**
+   * @generated from field: memos.api.ScheduleEvent event = 5;
+   */
+  event?: ScheduleEvent | undefined;
+
+  /**
+   * @generated from field: string review_note = 6;
+   */
+  reviewNote: string;
+};
+
+/**
+ * Describes the message memos.api.UpdateScheduleEventRequest.
+ * Use `create(UpdateScheduleEventRequestSchema)` to create a new message.
+ */
+export const UpdateScheduleEventRequestSchema: GenMessage<UpdateScheduleEventRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 27);
+
+/**
+ * @generated from message memos.api.SetScheduleReminderRequest
+ */
+export type SetScheduleReminderRequest = Message<"memos.api.SetScheduleReminderRequest"> & {
+  /**
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * @generated from field: string uid = 2;
+   */
+  uid: string;
+
+  /**
+   * @generated from field: int32 version = 3;
+   */
+  version: number;
+
+  /**
+   * Zero disables this subscription. Positive values apply to the whole series.
+   *
+   * @generated from field: int32 minutes = 4;
+   */
+  minutes: number;
+};
+
+/**
+ * Describes the message memos.api.SetScheduleReminderRequest.
+ * Use `create(SetScheduleReminderRequestSchema)` to create a new message.
+ */
+export const SetScheduleReminderRequestSchema: GenMessage<SetScheduleReminderRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 28);
+
+/**
+ * @generated from message memos.api.SetScheduleReminderResponse
+ */
+export type SetScheduleReminderResponse = Message<"memos.api.SetScheduleReminderResponse"> & {
+};
+
+/**
+ * Describes the message memos.api.SetScheduleReminderResponse.
+ * Use `create(SetScheduleReminderResponseSchema)` to create a new message.
+ */
+export const SetScheduleReminderResponseSchema: GenMessage<SetScheduleReminderResponse> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 29);
+
+/**
+ * @generated from message memos.api.ScheduleNotice
+ */
+export type ScheduleNotice = Message<"memos.api.ScheduleNotice"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string space = 2;
+   */
+  space: string;
+
+  /**
+   * @generated from field: string title = 3;
+   */
+  title: string;
+
+  /**
+   * REMINDER, CHANGED or CANCELLED.
+   *
+   * @generated from field: string kind = 4;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string start_time = 5;
+   */
+  startTime: string;
+
+  /**
+   * @generated from field: string delivery_time = 6;
+   */
+  deliveryTime: string;
+
+  /**
+   * @generated from field: bool read = 7;
+   */
+  read: boolean;
+
+  /**
+   * @generated from field: string event_uid = 8;
+   */
+  eventUid: string;
+};
+
+/**
+ * Describes the message memos.api.ScheduleNotice.
+ * Use `create(ScheduleNoticeSchema)` to create a new message.
+ */
+export const ScheduleNoticeSchema: GenMessage<ScheduleNotice> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 30);
+
+/**
+ * @generated from message memos.api.ListScheduleNoticesRequest
+ */
+export type ListScheduleNoticesRequest = Message<"memos.api.ListScheduleNoticesRequest"> & {
+};
+
+/**
+ * Describes the message memos.api.ListScheduleNoticesRequest.
+ * Use `create(ListScheduleNoticesRequestSchema)` to create a new message.
+ */
+export const ListScheduleNoticesRequestSchema: GenMessage<ListScheduleNoticesRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 31);
+
+/**
+ * @generated from message memos.api.ListScheduleNoticesResponse
+ */
+export type ListScheduleNoticesResponse = Message<"memos.api.ListScheduleNoticesResponse"> & {
+  /**
+   * @generated from field: repeated memos.api.ScheduleNotice notices = 1;
+   */
+  notices: ScheduleNotice[];
+
+  /**
+   * @generated from field: string push_public_key = 2;
+   */
+  pushPublicKey: string;
+
+  /**
+   * @generated from field: bool push_enabled = 3;
+   */
+  pushEnabled: boolean;
+};
+
+/**
+ * Describes the message memos.api.ListScheduleNoticesResponse.
+ * Use `create(ListScheduleNoticesResponseSchema)` to create a new message.
+ */
+export const ListScheduleNoticesResponseSchema: GenMessage<ListScheduleNoticesResponse> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 32);
+
+/**
+ * @generated from message memos.api.ReadScheduleNoticesRequest
+ */
+export type ReadScheduleNoticesRequest = Message<"memos.api.ReadScheduleNoticesRequest"> & {
+  /**
+   * @generated from field: repeated string ids = 1;
+   */
+  ids: string[];
+};
+
+/**
+ * Describes the message memos.api.ReadScheduleNoticesRequest.
+ * Use `create(ReadScheduleNoticesRequestSchema)` to create a new message.
+ */
+export const ReadScheduleNoticesRequestSchema: GenMessage<ReadScheduleNoticesRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 33);
+
+/**
+ * @generated from message memos.api.ReadScheduleNoticesResponse
+ */
+export type ReadScheduleNoticesResponse = Message<"memos.api.ReadScheduleNoticesResponse"> & {
+};
+
+/**
+ * Describes the message memos.api.ReadScheduleNoticesResponse.
+ * Use `create(ReadScheduleNoticesResponseSchema)` to create a new message.
+ */
+export const ReadScheduleNoticesResponseSchema: GenMessage<ReadScheduleNoticesResponse> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 34);
+
+/**
+ * @generated from message memos.api.SetSchedulePushRequest
+ */
+export type SetSchedulePushRequest = Message<"memos.api.SetSchedulePushRequest"> & {
+  /**
+   * Empty endpoint disables this account's device.
+   *
+   * @generated from field: string endpoint = 1;
+   */
+  endpoint: string;
+
+  /**
+   * @generated from field: string auth = 2;
+   */
+  auth: string;
+
+  /**
+   * @generated from field: string p256dh = 3;
+   */
+  p256dh: string;
+};
+
+/**
+ * Describes the message memos.api.SetSchedulePushRequest.
+ * Use `create(SetSchedulePushRequestSchema)` to create a new message.
+ */
+export const SetSchedulePushRequestSchema: GenMessage<SetSchedulePushRequest> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 35);
+
+/**
+ * @generated from message memos.api.SetSchedulePushResponse
+ */
+export type SetSchedulePushResponse = Message<"memos.api.SetSchedulePushResponse"> & {
+};
+
+/**
+ * Describes the message memos.api.SetSchedulePushResponse.
+ * Use `create(SetSchedulePushResponseSchema)` to create a new message.
+ */
+export const SetSchedulePushResponseSchema: GenMessage<SetSchedulePushResponse> = /*@__PURE__*/
+  messageDesc(file_api_space_service, 36);
+
+/**
  * SpaceService manages collaborative spaces, their members and their invitations.
  *
  * @generated from service memos.api.SpaceService
  */
 export const SpaceService: GenService<{
+  /**
+   * @generated from rpc memos.api.SpaceService.SetScheduleReminder
+   */
+  setScheduleReminder: {
+    methodKind: "unary";
+    input: typeof SetScheduleReminderRequestSchema;
+    output: typeof SetScheduleReminderResponseSchema;
+  },
+  /**
+   * @generated from rpc memos.api.SpaceService.ListScheduleNotices
+   */
+  listScheduleNotices: {
+    methodKind: "unary";
+    input: typeof ListScheduleNoticesRequestSchema;
+    output: typeof ListScheduleNoticesResponseSchema;
+  },
+  /**
+   * @generated from rpc memos.api.SpaceService.ReadScheduleNotices
+   */
+  readScheduleNotices: {
+    methodKind: "unary";
+    input: typeof ReadScheduleNoticesRequestSchema;
+    output: typeof ReadScheduleNoticesResponseSchema;
+  },
+  /**
+   * @generated from rpc memos.api.SpaceService.SetSchedulePush
+   */
+  setSchedulePush: {
+    methodKind: "unary";
+    input: typeof SetSchedulePushRequestSchema;
+    output: typeof SetSchedulePushResponseSchema;
+  },
+  /**
+   * ListScheduleEvents lists published events or submissions visible to the caller.
+   *
+   * @generated from rpc memos.api.SpaceService.ListScheduleEvents
+   */
+  listScheduleEvents: {
+    methodKind: "unary";
+    input: typeof ListScheduleEventsRequestSchema;
+    output: typeof ListScheduleEventsResponseSchema;
+  },
+  /**
+   * CreateScheduleEvent publishes for administrators and submits for members.
+   *
+   * @generated from rpc memos.api.SpaceService.CreateScheduleEvent
+   */
+  createScheduleEvent: {
+    methodKind: "unary";
+    input: typeof CreateScheduleEventRequestSchema;
+    output: typeof ScheduleEventSchema;
+  },
+  /**
+   * UpdateScheduleEvent applies one versioned administrator action.
+   *
+   * @generated from rpc memos.api.SpaceService.UpdateScheduleEvent
+   */
+  updateScheduleEvent: {
+    methodKind: "unary";
+    input: typeof UpdateScheduleEventRequestSchema;
+    output: typeof ScheduleEventSchema;
+  },
   /**
    * ListSpaces lists the spaces of which the authenticated caller is a member.
    *

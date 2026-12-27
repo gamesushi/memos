@@ -3,6 +3,7 @@ import { FieldMaskSchema } from "@bufbuild/protobuf/wkt";
 import { type QueryClient, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { userServiceClient } from "@/connect";
 import useCurrentUser from "@/hooks/useCurrentUser";
+import { useScheduleNotices } from "@/hooks/useScheduleNotices";
 import { buildUserSettingName, userNamePrefix } from "@/lib/resource-names";
 import { mergeTagCounts } from "@/lib/tag";
 import {
@@ -120,8 +121,8 @@ export function useMemoViews(parent?: string) {
 
 export function useNotifications() {
   const currentUser = useCurrentUser();
-
-  return useQuery({
+  const schedule = useScheduleNotices(currentUser?.name);
+  const query = useQuery({
     queryKey: userKeys.notifications(),
     queryFn: async () => {
       if (!currentUser?.name) {
@@ -133,6 +134,7 @@ export function useNotifications() {
     enabled: !!currentUser?.name,
     staleTime: 1000 * 30, // 30 seconds - notifications should update frequently
   });
+  return { ...query, schedule };
 }
 
 const updateCachedNotifications = (queryClient: QueryClient, update: (notifications: UserNotification[]) => UserNotification[]) => {

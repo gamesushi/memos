@@ -5,6 +5,12 @@ const USERNAME = "offline";
 const PASSWORD = "offline-suite-Password-1";
 
 export async function signIn(target: Page) {
+  // The initial login form redirects to setup after the instance profile arrives.
+  const needsSetup = await target.evaluate(async () => {
+    const profile = await fetch("/api/instance/profile");
+    return profile.ok && (await profile.json()).needsSetup;
+  });
+  if (needsSetup) await target.waitForURL("**/auth/signup**");
   await target.getByRole("textbox", { name: "Username" }).fill(USERNAME);
   await target.getByRole("textbox", { name: "Password" }).fill(PASSWORD);
   await target.locator("button[type='submit']").click();

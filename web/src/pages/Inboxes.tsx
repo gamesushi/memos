@@ -5,6 +5,7 @@ import { CheckCheckIcon, TriangleAlertIcon } from "lucide-react";
 import InboxRow from "@/components/Inbox/InboxRow";
 import MemoCommentRow from "@/components/Inbox/MemoCommentRow";
 import MemoMentionRow from "@/components/Inbox/MemoMentionRow";
+import { ScheduleNotices } from "@/components/Inbox/ScheduleNotices";
 import SpaceInvitationRow from "@/components/Inbox/SpaceInvitationRow";
 import Placeholder from "@/components/Placeholder";
 import { useAppSidebar } from "@/contexts/AppSidebarContext";
@@ -29,7 +30,7 @@ const NotificationRow = ({ notification }: { notification: UserNotification }) =
 const Inboxes = () => {
   const t = useTranslate();
   const { inboxFilter: filter } = useAppSidebar();
-  const { data: fetchedNotifications = [], isPending, isError, isFetching, refetch } = useNotifications();
+  const { data: fetchedNotifications = [], schedule, isPending, isError, isFetching, refetch } = useNotifications();
   const archiveNotifications = useArchiveNotifications();
 
   const allNotifications = sortBy(fetchedNotifications, (notification) => {
@@ -43,7 +44,10 @@ const Inboxes = () => {
         ? allNotifications.filter((notification) => notification.status === UserNotification_Status.ARCHIVED)
         : allNotifications;
 
+  const visible = schedule?.notices.filter((n) => (filter === "unread" ? !n.read : filter === "archived" ? n.read : true)) ?? [];
   const markAllRead = () => {
+    if (schedule?.unread.length) schedule.read.mutate(schedule.unread.map((n) => n.id));
+    if (!unread.length) return;
     archiveNotifications
       .mutateAsync(unread.map((notification) => notification.name))
       .catch((error) => handleError(error, showErrorToast, { context: "Mark notifications as read" }));
@@ -59,8 +63,8 @@ const Inboxes = () => {
               variant="ghost"
               size="sm"
               icon={<CheckCheckIcon />}
-              disabled={unread.length === 0}
-              loading={archiveNotifications.isPending}
+              disabled={unread.length === 0 && !schedule?.unread.length}
+              loading={archiveNotifications.isPending || schedule?.read.isPending}
               onClick={markAllRead}
             >
               {t("inbox.mark-all-read")}
@@ -68,6 +72,7 @@ const Inboxes = () => {
           </div>
         </div>
 
+        {schedule && <ScheduleNotices data={schedule} visible={visible} />}
         {isPending ? null : isError && notifications.length === 0 ? (
           <div className="py-10 text-center">
             <p role="alert" className="mu-body text-mu-text-secondary">
@@ -77,7 +82,7 @@ const Inboxes = () => {
               {t("common.retry")}
             </Button>
           </div>
-        ) : notifications.length === 0 ? (
+        ) : notifications.length === 0 && visible.length > 0 ? null : notifications.length === 0 ? (
           <Placeholder
             scene="inbox"
             message={filter === "unread" ? t("inbox.no-unread") : filter === "archived" ? t("inbox.no-read") : t("inbox.no-notifications")}

@@ -97,6 +97,8 @@ const removeSpaceFromViewerCache = (queryClient: QueryClient, viewerName: string
 };
 
 const invalidateMembershipSensitiveQueries = (queryClient: QueryClient) => {
+  void queryClient.invalidateQueries({ queryKey: ["schedule"] });
+  void queryClient.invalidateQueries({ queryKey: ["schedule-notices"] });
   void queryClient.invalidateQueries({ queryKey: memoKeys.all });
   void queryClient.invalidateQueries({ queryKey: attachmentKeys.lists() });
   void queryClient.invalidateQueries({ queryKey: userKeys.stats() });

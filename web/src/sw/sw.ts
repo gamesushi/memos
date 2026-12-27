@@ -25,7 +25,14 @@ interface MessageEventLike extends ExtendableEventLike {
 interface WorkerScope {
   location: Location;
   skipWaiting(): Promise<void>;
-  clients: { claim(): Promise<void>; matchAll(options: { includeUncontrolled: boolean }): Promise<{ id: string }[]> };
+  registration: { showNotification(title: string, options: NotificationOptions): Promise<void> };
+  addEventListener(type: "push", listener: (event: ExtendableEventLike & { data?: { text(): string } }) => void): void;
+  addEventListener(type: "notificationclick", listener: (event: ExtendableEventLike & { notification: Notification }) => void): void;
+  clients: {
+    openWindow(url: string): Promise<unknown>;
+    claim(): Promise<void>;
+    matchAll(options: { includeUncontrolled: boolean }): Promise<{ id: string }[]>;
+  };
   addEventListener(type: "install" | "activate", listener: (event: ExtendableEventLike) => void): void;
   addEventListener(type: "fetch", listener: (event: FetchEventLike) => void): void;
   addEventListener(type: "message", listener: (event: MessageEventLike) => void): void;
@@ -33,6 +40,24 @@ interface WorkerScope {
 
 const worker = self as unknown as WorkerScope;
 const manifest = __MEMOS_SW_MANIFEST__;
+
+// Push payloads contain a deduplication tag only. The inbox rechecks space membership.
+worker.addEventListener("push", (event) => {
+  const tag = event.data?.text() ?? "";
+  if (!/^schedule-\d+$/.test(tag)) return;
+  const zh = self.navigator.language?.startsWith("zh");
+  event.waitUntil(
+    worker.registration.showNotification("Memos", {
+      body: zh ? "有新的日程消息，请查看收件箱。" : "A schedule update is waiting in your inbox.",
+      tag,
+    }),
+  );
+});
+worker.addEventListener("notificationclick", (event) => {
+  if (!event.notification.tag.startsWith("schedule-")) return;
+  event.notification.close();
+  event.waitUntil(worker.clients.openWindow(new URL("/inbox", worker.location.origin).href));
+});
 
 const SHELL_PREFIX = "memos-shell-";
 const SHELL_CACHE = `${SHELL_PREFIX}${manifest.version}`;

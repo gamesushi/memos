@@ -34,6 +34,27 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// SpaceServiceSetScheduleReminderProcedure is the fully-qualified name of the SpaceService's
+	// SetScheduleReminder RPC.
+	SpaceServiceSetScheduleReminderProcedure = "/memos.api.SpaceService/SetScheduleReminder"
+	// SpaceServiceListScheduleNoticesProcedure is the fully-qualified name of the SpaceService's
+	// ListScheduleNotices RPC.
+	SpaceServiceListScheduleNoticesProcedure = "/memos.api.SpaceService/ListScheduleNotices"
+	// SpaceServiceReadScheduleNoticesProcedure is the fully-qualified name of the SpaceService's
+	// ReadScheduleNotices RPC.
+	SpaceServiceReadScheduleNoticesProcedure = "/memos.api.SpaceService/ReadScheduleNotices"
+	// SpaceServiceSetSchedulePushProcedure is the fully-qualified name of the SpaceService's
+	// SetSchedulePush RPC.
+	SpaceServiceSetSchedulePushProcedure = "/memos.api.SpaceService/SetSchedulePush"
+	// SpaceServiceListScheduleEventsProcedure is the fully-qualified name of the SpaceService's
+	// ListScheduleEvents RPC.
+	SpaceServiceListScheduleEventsProcedure = "/memos.api.SpaceService/ListScheduleEvents"
+	// SpaceServiceCreateScheduleEventProcedure is the fully-qualified name of the SpaceService's
+	// CreateScheduleEvent RPC.
+	SpaceServiceCreateScheduleEventProcedure = "/memos.api.SpaceService/CreateScheduleEvent"
+	// SpaceServiceUpdateScheduleEventProcedure is the fully-qualified name of the SpaceService's
+	// UpdateScheduleEvent RPC.
+	SpaceServiceUpdateScheduleEventProcedure = "/memos.api.SpaceService/UpdateScheduleEvent"
 	// SpaceServiceListSpacesProcedure is the fully-qualified name of the SpaceService's ListSpaces RPC.
 	SpaceServiceListSpacesProcedure = "/memos.api.SpaceService/ListSpaces"
 	// SpaceServiceGetSpaceProcedure is the fully-qualified name of the SpaceService's GetSpace RPC.
@@ -84,6 +105,16 @@ const (
 
 // SpaceServiceClient is a client for the memos.api.SpaceService service.
 type SpaceServiceClient interface {
+	SetScheduleReminder(context.Context, *connect.Request[api.SetScheduleReminderRequest]) (*connect.Response[api.SetScheduleReminderResponse], error)
+	ListScheduleNotices(context.Context, *connect.Request[api.ListScheduleNoticesRequest]) (*connect.Response[api.ListScheduleNoticesResponse], error)
+	ReadScheduleNotices(context.Context, *connect.Request[api.ReadScheduleNoticesRequest]) (*connect.Response[api.ReadScheduleNoticesResponse], error)
+	SetSchedulePush(context.Context, *connect.Request[api.SetSchedulePushRequest]) (*connect.Response[api.SetSchedulePushResponse], error)
+	// ListScheduleEvents lists published events or submissions visible to the caller.
+	ListScheduleEvents(context.Context, *connect.Request[api.ListScheduleEventsRequest]) (*connect.Response[api.ListScheduleEventsResponse], error)
+	// CreateScheduleEvent publishes for administrators and submits for members.
+	CreateScheduleEvent(context.Context, *connect.Request[api.CreateScheduleEventRequest]) (*connect.Response[api.ScheduleEvent], error)
+	// UpdateScheduleEvent applies one versioned administrator action.
+	UpdateScheduleEvent(context.Context, *connect.Request[api.UpdateScheduleEventRequest]) (*connect.Response[api.ScheduleEvent], error)
 	// ListSpaces lists the spaces of which the authenticated caller is a member.
 	ListSpaces(context.Context, *connect.Request[api.ListSpacesRequest]) (*connect.Response[api.ListSpacesResponse], error)
 	// GetSpace gets a space of which the authenticated caller is a member.
@@ -147,6 +178,48 @@ func NewSpaceServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 	baseURL = strings.TrimRight(baseURL, "/")
 	spaceServiceMethods := api.File_api_space_service_proto.Services().ByName("SpaceService").Methods()
 	return &spaceServiceClient{
+		setScheduleReminder: connect.NewClient[api.SetScheduleReminderRequest, api.SetScheduleReminderResponse](
+			httpClient,
+			baseURL+SpaceServiceSetScheduleReminderProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("SetScheduleReminder")),
+			connect.WithClientOptions(opts...),
+		),
+		listScheduleNotices: connect.NewClient[api.ListScheduleNoticesRequest, api.ListScheduleNoticesResponse](
+			httpClient,
+			baseURL+SpaceServiceListScheduleNoticesProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("ListScheduleNotices")),
+			connect.WithClientOptions(opts...),
+		),
+		readScheduleNotices: connect.NewClient[api.ReadScheduleNoticesRequest, api.ReadScheduleNoticesResponse](
+			httpClient,
+			baseURL+SpaceServiceReadScheduleNoticesProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("ReadScheduleNotices")),
+			connect.WithClientOptions(opts...),
+		),
+		setSchedulePush: connect.NewClient[api.SetSchedulePushRequest, api.SetSchedulePushResponse](
+			httpClient,
+			baseURL+SpaceServiceSetSchedulePushProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("SetSchedulePush")),
+			connect.WithClientOptions(opts...),
+		),
+		listScheduleEvents: connect.NewClient[api.ListScheduleEventsRequest, api.ListScheduleEventsResponse](
+			httpClient,
+			baseURL+SpaceServiceListScheduleEventsProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("ListScheduleEvents")),
+			connect.WithClientOptions(opts...),
+		),
+		createScheduleEvent: connect.NewClient[api.CreateScheduleEventRequest, api.ScheduleEvent](
+			httpClient,
+			baseURL+SpaceServiceCreateScheduleEventProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("CreateScheduleEvent")),
+			connect.WithClientOptions(opts...),
+		),
+		updateScheduleEvent: connect.NewClient[api.UpdateScheduleEventRequest, api.ScheduleEvent](
+			httpClient,
+			baseURL+SpaceServiceUpdateScheduleEventProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("UpdateScheduleEvent")),
+			connect.WithClientOptions(opts...),
+		),
 		listSpaces: connect.NewClient[api.ListSpacesRequest, api.ListSpacesResponse](
 			httpClient,
 			baseURL+SpaceServiceListSpacesProcedure,
@@ -248,6 +321,13 @@ func NewSpaceServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 
 // spaceServiceClient implements SpaceServiceClient.
 type spaceServiceClient struct {
+	setScheduleReminder      *connect.Client[api.SetScheduleReminderRequest, api.SetScheduleReminderResponse]
+	listScheduleNotices      *connect.Client[api.ListScheduleNoticesRequest, api.ListScheduleNoticesResponse]
+	readScheduleNotices      *connect.Client[api.ReadScheduleNoticesRequest, api.ReadScheduleNoticesResponse]
+	setSchedulePush          *connect.Client[api.SetSchedulePushRequest, api.SetSchedulePushResponse]
+	listScheduleEvents       *connect.Client[api.ListScheduleEventsRequest, api.ListScheduleEventsResponse]
+	createScheduleEvent      *connect.Client[api.CreateScheduleEventRequest, api.ScheduleEvent]
+	updateScheduleEvent      *connect.Client[api.UpdateScheduleEventRequest, api.ScheduleEvent]
 	listSpaces               *connect.Client[api.ListSpacesRequest, api.ListSpacesResponse]
 	getSpace                 *connect.Client[api.GetSpaceRequest, api.Space]
 	createSpace              *connect.Client[api.CreateSpaceRequest, api.Space]
@@ -264,6 +344,41 @@ type spaceServiceClient struct {
 	deleteSpaceInvitation    *connect.Client[api.DeleteSpaceInvitationRequest, emptypb.Empty]
 	acceptSpaceInvitation    *connect.Client[api.AcceptSpaceInvitationRequest, api.SpaceMember]
 	declineSpaceInvitation   *connect.Client[api.DeclineSpaceInvitationRequest, emptypb.Empty]
+}
+
+// SetScheduleReminder calls memos.api.SpaceService.SetScheduleReminder.
+func (c *spaceServiceClient) SetScheduleReminder(ctx context.Context, req *connect.Request[api.SetScheduleReminderRequest]) (*connect.Response[api.SetScheduleReminderResponse], error) {
+	return c.setScheduleReminder.CallUnary(ctx, req)
+}
+
+// ListScheduleNotices calls memos.api.SpaceService.ListScheduleNotices.
+func (c *spaceServiceClient) ListScheduleNotices(ctx context.Context, req *connect.Request[api.ListScheduleNoticesRequest]) (*connect.Response[api.ListScheduleNoticesResponse], error) {
+	return c.listScheduleNotices.CallUnary(ctx, req)
+}
+
+// ReadScheduleNotices calls memos.api.SpaceService.ReadScheduleNotices.
+func (c *spaceServiceClient) ReadScheduleNotices(ctx context.Context, req *connect.Request[api.ReadScheduleNoticesRequest]) (*connect.Response[api.ReadScheduleNoticesResponse], error) {
+	return c.readScheduleNotices.CallUnary(ctx, req)
+}
+
+// SetSchedulePush calls memos.api.SpaceService.SetSchedulePush.
+func (c *spaceServiceClient) SetSchedulePush(ctx context.Context, req *connect.Request[api.SetSchedulePushRequest]) (*connect.Response[api.SetSchedulePushResponse], error) {
+	return c.setSchedulePush.CallUnary(ctx, req)
+}
+
+// ListScheduleEvents calls memos.api.SpaceService.ListScheduleEvents.
+func (c *spaceServiceClient) ListScheduleEvents(ctx context.Context, req *connect.Request[api.ListScheduleEventsRequest]) (*connect.Response[api.ListScheduleEventsResponse], error) {
+	return c.listScheduleEvents.CallUnary(ctx, req)
+}
+
+// CreateScheduleEvent calls memos.api.SpaceService.CreateScheduleEvent.
+func (c *spaceServiceClient) CreateScheduleEvent(ctx context.Context, req *connect.Request[api.CreateScheduleEventRequest]) (*connect.Response[api.ScheduleEvent], error) {
+	return c.createScheduleEvent.CallUnary(ctx, req)
+}
+
+// UpdateScheduleEvent calls memos.api.SpaceService.UpdateScheduleEvent.
+func (c *spaceServiceClient) UpdateScheduleEvent(ctx context.Context, req *connect.Request[api.UpdateScheduleEventRequest]) (*connect.Response[api.ScheduleEvent], error) {
+	return c.updateScheduleEvent.CallUnary(ctx, req)
 }
 
 // ListSpaces calls memos.api.SpaceService.ListSpaces.
@@ -348,6 +463,16 @@ func (c *spaceServiceClient) DeclineSpaceInvitation(ctx context.Context, req *co
 
 // SpaceServiceHandler is an implementation of the memos.api.SpaceService service.
 type SpaceServiceHandler interface {
+	SetScheduleReminder(context.Context, *connect.Request[api.SetScheduleReminderRequest]) (*connect.Response[api.SetScheduleReminderResponse], error)
+	ListScheduleNotices(context.Context, *connect.Request[api.ListScheduleNoticesRequest]) (*connect.Response[api.ListScheduleNoticesResponse], error)
+	ReadScheduleNotices(context.Context, *connect.Request[api.ReadScheduleNoticesRequest]) (*connect.Response[api.ReadScheduleNoticesResponse], error)
+	SetSchedulePush(context.Context, *connect.Request[api.SetSchedulePushRequest]) (*connect.Response[api.SetSchedulePushResponse], error)
+	// ListScheduleEvents lists published events or submissions visible to the caller.
+	ListScheduleEvents(context.Context, *connect.Request[api.ListScheduleEventsRequest]) (*connect.Response[api.ListScheduleEventsResponse], error)
+	// CreateScheduleEvent publishes for administrators and submits for members.
+	CreateScheduleEvent(context.Context, *connect.Request[api.CreateScheduleEventRequest]) (*connect.Response[api.ScheduleEvent], error)
+	// UpdateScheduleEvent applies one versioned administrator action.
+	UpdateScheduleEvent(context.Context, *connect.Request[api.UpdateScheduleEventRequest]) (*connect.Response[api.ScheduleEvent], error)
 	// ListSpaces lists the spaces of which the authenticated caller is a member.
 	ListSpaces(context.Context, *connect.Request[api.ListSpacesRequest]) (*connect.Response[api.ListSpacesResponse], error)
 	// GetSpace gets a space of which the authenticated caller is a member.
@@ -407,6 +532,48 @@ type SpaceServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	spaceServiceMethods := api.File_api_space_service_proto.Services().ByName("SpaceService").Methods()
+	spaceServiceSetScheduleReminderHandler := connect.NewUnaryHandler(
+		SpaceServiceSetScheduleReminderProcedure,
+		svc.SetScheduleReminder,
+		connect.WithSchema(spaceServiceMethods.ByName("SetScheduleReminder")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceListScheduleNoticesHandler := connect.NewUnaryHandler(
+		SpaceServiceListScheduleNoticesProcedure,
+		svc.ListScheduleNotices,
+		connect.WithSchema(spaceServiceMethods.ByName("ListScheduleNotices")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceReadScheduleNoticesHandler := connect.NewUnaryHandler(
+		SpaceServiceReadScheduleNoticesProcedure,
+		svc.ReadScheduleNotices,
+		connect.WithSchema(spaceServiceMethods.ByName("ReadScheduleNotices")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceSetSchedulePushHandler := connect.NewUnaryHandler(
+		SpaceServiceSetSchedulePushProcedure,
+		svc.SetSchedulePush,
+		connect.WithSchema(spaceServiceMethods.ByName("SetSchedulePush")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceListScheduleEventsHandler := connect.NewUnaryHandler(
+		SpaceServiceListScheduleEventsProcedure,
+		svc.ListScheduleEvents,
+		connect.WithSchema(spaceServiceMethods.ByName("ListScheduleEvents")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceCreateScheduleEventHandler := connect.NewUnaryHandler(
+		SpaceServiceCreateScheduleEventProcedure,
+		svc.CreateScheduleEvent,
+		connect.WithSchema(spaceServiceMethods.ByName("CreateScheduleEvent")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceUpdateScheduleEventHandler := connect.NewUnaryHandler(
+		SpaceServiceUpdateScheduleEventProcedure,
+		svc.UpdateScheduleEvent,
+		connect.WithSchema(spaceServiceMethods.ByName("UpdateScheduleEvent")),
+		connect.WithHandlerOptions(opts...),
+	)
 	spaceServiceListSpacesHandler := connect.NewUnaryHandler(
 		SpaceServiceListSpacesProcedure,
 		svc.ListSpaces,
@@ -505,6 +672,20 @@ func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOpti
 	)
 	return "/memos.api.SpaceService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case SpaceServiceSetScheduleReminderProcedure:
+			spaceServiceSetScheduleReminderHandler.ServeHTTP(w, r)
+		case SpaceServiceListScheduleNoticesProcedure:
+			spaceServiceListScheduleNoticesHandler.ServeHTTP(w, r)
+		case SpaceServiceReadScheduleNoticesProcedure:
+			spaceServiceReadScheduleNoticesHandler.ServeHTTP(w, r)
+		case SpaceServiceSetSchedulePushProcedure:
+			spaceServiceSetSchedulePushHandler.ServeHTTP(w, r)
+		case SpaceServiceListScheduleEventsProcedure:
+			spaceServiceListScheduleEventsHandler.ServeHTTP(w, r)
+		case SpaceServiceCreateScheduleEventProcedure:
+			spaceServiceCreateScheduleEventHandler.ServeHTTP(w, r)
+		case SpaceServiceUpdateScheduleEventProcedure:
+			spaceServiceUpdateScheduleEventHandler.ServeHTTP(w, r)
 		case SpaceServiceListSpacesProcedure:
 			spaceServiceListSpacesHandler.ServeHTTP(w, r)
 		case SpaceServiceGetSpaceProcedure:
@@ -545,6 +726,34 @@ func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOpti
 
 // UnimplementedSpaceServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSpaceServiceHandler struct{}
+
+func (UnimplementedSpaceServiceHandler) SetScheduleReminder(context.Context, *connect.Request[api.SetScheduleReminderRequest]) (*connect.Response[api.SetScheduleReminderResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.SetScheduleReminder is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) ListScheduleNotices(context.Context, *connect.Request[api.ListScheduleNoticesRequest]) (*connect.Response[api.ListScheduleNoticesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.ListScheduleNotices is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) ReadScheduleNotices(context.Context, *connect.Request[api.ReadScheduleNoticesRequest]) (*connect.Response[api.ReadScheduleNoticesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.ReadScheduleNotices is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) SetSchedulePush(context.Context, *connect.Request[api.SetSchedulePushRequest]) (*connect.Response[api.SetSchedulePushResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.SetSchedulePush is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) ListScheduleEvents(context.Context, *connect.Request[api.ListScheduleEventsRequest]) (*connect.Response[api.ListScheduleEventsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.ListScheduleEvents is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) CreateScheduleEvent(context.Context, *connect.Request[api.CreateScheduleEventRequest]) (*connect.Response[api.ScheduleEvent], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.CreateScheduleEvent is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) UpdateScheduleEvent(context.Context, *connect.Request[api.UpdateScheduleEventRequest]) (*connect.Response[api.ScheduleEvent], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.UpdateScheduleEvent is not implemented"))
+}
 
 func (UnimplementedSpaceServiceHandler) ListSpaces(context.Context, *connect.Request[api.ListSpacesRequest]) (*connect.Response[api.ListSpacesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.ListSpaces is not implemented"))

@@ -91,6 +91,7 @@ func TestFrontendContentType(t *testing.T) {
 func TestFrontendService_StaticCacheHeaders(t *testing.T) {
 	ctx := context.Background()
 	testStore := teststore.NewTestingStore(ctx, t)
+	t.Cleanup(func() { testStore.Close() })
 
 	e := http.NewServeMux()
 	NewFrontendService(&profile.Profile{}, testStore).Serve(ctx, e, http.HandlerFunc(httphandler.NotFound))
@@ -142,6 +143,7 @@ func TestFrontendService_StaticCacheHeaders(t *testing.T) {
 func TestFrontendService_MissingAssetsAreNotCached(t *testing.T) {
 	ctx := context.Background()
 	testStore := teststore.NewTestingStore(ctx, t)
+	t.Cleanup(func() { testStore.Close() })
 
 	e := http.NewServeMux()
 	NewFrontendService(&profile.Profile{}, testStore).Serve(ctx, e, http.HandlerFunc(httphandler.NotFound))
@@ -168,6 +170,7 @@ func TestFrontendService_MissingAssetsAreNotCached(t *testing.T) {
 func TestFrontendService_HiddenPathsDoNotFallbackToIndex(t *testing.T) {
 	ctx := context.Background()
 	testStore := teststore.NewTestingStore(ctx, t)
+	t.Cleanup(func() { testStore.Close() })
 
 	e := http.NewServeMux()
 	NewFrontendService(&profile.Profile{}, testStore).Serve(ctx, e, http.HandlerFunc(httphandler.NotFound))
@@ -201,6 +204,7 @@ func TestFrontendService_HiddenPathsDoNotFallbackToIndex(t *testing.T) {
 func TestFrontendService_LegacyProfileUsernamesWithDotsServeApp(t *testing.T) {
 	ctx := context.Background()
 	testStore := teststore.NewTestingStore(ctx, t)
+	t.Cleanup(func() { testStore.Close() })
 
 	e := http.NewServeMux()
 	NewFrontendService(&profile.Profile{}, testStore).Serve(ctx, e, http.HandlerFunc(httphandler.NotFound))
@@ -239,6 +243,7 @@ func TestFrontendService_LegacyProfileUsernamesWithDotsServeApp(t *testing.T) {
 func TestFrontendService_DiscoveryRoutesSkipFrontendCacheHeaders(t *testing.T) {
 	ctx := context.Background()
 	testStore := teststore.NewTestingStore(ctx, t)
+	t.Cleanup(func() { testStore.Close() })
 
 	e := http.NewServeMux()
 	NewFrontendService(&profile.Profile{}, testStore).Serve(ctx, e, http.HandlerFunc(httphandler.NotFound))
@@ -271,6 +276,7 @@ func TestFrontendService_DiscoveryRoutesSkipFrontendCacheHeaders(t *testing.T) {
 func TestFrontendService_SkipsDynamicRoutes(t *testing.T) {
 	ctx := context.Background()
 	testStore := teststore.NewTestingStore(ctx, t)
+	t.Cleanup(func() { testStore.Close() })
 
 	e := http.NewServeMux()
 	NewFrontendService(&profile.Profile{}, testStore).Serve(ctx, e, http.HandlerFunc(httphandler.NotFound))
@@ -289,6 +295,7 @@ func TestFrontendService_SkipsDynamicRoutes(t *testing.T) {
 func TestFrontendService_RobotsTXT(t *testing.T) {
 	ctx := context.Background()
 	testStore := teststore.NewTestingStore(ctx, t)
+	t.Cleanup(func() { testStore.Close() })
 	setFrontendAccessMode(ctx, t, testStore, storepb.InstanceAccessMode_INSTANCE_ACCESS_MODE_PUBLIC)
 	profile := &profile.Profile{
 		InstanceURL: "https://demo.usememos.com/",
@@ -309,6 +316,7 @@ func TestFrontendService_RobotsTXT(t *testing.T) {
 func TestFrontendService_SitemapXML(t *testing.T) {
 	ctx := context.Background()
 	testStore := teststore.NewTestingStore(ctx, t)
+	t.Cleanup(func() { testStore.Close() })
 	setFrontendAccessMode(ctx, t, testStore, storepb.InstanceAccessMode_INSTANCE_ACCESS_MODE_PUBLIC)
 	profile := &profile.Profile{
 		InstanceURL: "https://demo.usememos.com",
@@ -354,6 +362,7 @@ func TestFrontendService_SitemapXML(t *testing.T) {
 func TestFrontendService_SitemapRoutesRequireInstanceURL(t *testing.T) {
 	ctx := context.Background()
 	testStore := teststore.NewTestingStore(ctx, t)
+	t.Cleanup(func() { testStore.Close() })
 	setFrontendAccessMode(ctx, t, testStore, storepb.InstanceAccessMode_INSTANCE_ACCESS_MODE_PUBLIC)
 
 	e := http.NewServeMux()
@@ -371,6 +380,7 @@ func TestFrontendService_SitemapRoutesRequireInstanceURL(t *testing.T) {
 func TestFrontendService_SitemapRoutesRequirePublicAccess(t *testing.T) {
 	ctx := context.Background()
 	testStore := teststore.NewTestingStore(ctx, t)
+	t.Cleanup(func() { testStore.Close() })
 	setFrontendAccessMode(ctx, t, testStore, storepb.InstanceAccessMode_INSTANCE_ACCESS_MODE_PRIVATE)
 
 	e := http.NewServeMux()

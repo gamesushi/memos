@@ -1484,6 +1484,72 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/schedule/notices:
+        get:
+            tags:
+                - SpaceService
+            operationId: SpaceService_ListScheduleNotices
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListScheduleNoticesResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/schedule/notices:read:
+        post:
+            tags:
+                - SpaceService
+            operationId: SpaceService_ReadScheduleNotices
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ReadScheduleNoticesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ReadScheduleNoticesResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/schedule/push:
+        post:
+            tags:
+                - SpaceService
+            operationId: SpaceService_SetSchedulePush
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SetSchedulePushRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SetSchedulePushResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/shares/{shareToken}/memo:
         get:
             tags:
@@ -1666,6 +1732,161 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Space'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/events:
+        get:
+            tags:
+                - SpaceService
+            description: ListScheduleEvents lists published events or submissions visible to the caller.
+            operationId: SpaceService_ListScheduleEvents
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+                - name: startTime
+                  in: query
+                  schema:
+                    type: string
+                - name: endTime
+                  in: query
+                  schema:
+                    type: string
+                - name: submissions
+                  in: query
+                  description: List pending and rejected submissions instead of published events.
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListScheduleEventsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - SpaceService
+            description: CreateScheduleEvent publishes for administrators and submits for members.
+            operationId: SpaceService_CreateScheduleEvent
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ScheduleEvent'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ScheduleEvent'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/events/{event}:remind:
+        post:
+            tags:
+                - SpaceService
+            operationId: SpaceService_SetScheduleReminder
+            parameters:
+                - name: uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+                - name: event
+                  in: path
+                  description: The event id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SetScheduleReminderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SetScheduleReminderResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/events/{event}:update:
+        post:
+            tags:
+                - SpaceService
+            description: UpdateScheduleEvent applies one versioned administrator action.
+            operationId: SpaceService_UpdateScheduleEvent
+            parameters:
+                - name: uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+                - name: event
+                  in: path
+                  description: The event id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateScheduleEventRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ScheduleEvent'
                 default:
                     description: Default error response
                     content:
@@ -4673,6 +4894,24 @@ components:
                     type: string
                     description: A token to retrieve the next page. Empty when there are no more pages.
             description: Response message for UserService.ListPersonalAccessTokens.
+        ListScheduleEventsResponse:
+            type: object
+            properties:
+                events:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ScheduleEvent'
+        ListScheduleNoticesResponse:
+            type: object
+            properties:
+                notices:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ScheduleNotice'
+                pushPublicKey:
+                    type: string
+                pushEnabled:
+                    type: boolean
         ListSpaceInvitationsResponse:
             type: object
             properties:
@@ -5277,6 +5516,16 @@ components:
                     description: Output only. The creation time.
                     format: date-time
             description: Reaction is a reaction a user leaves on a memo.
+        ReadScheduleNoticesRequest:
+            type: object
+            properties:
+                ids:
+                    type: array
+                    items:
+                        type: string
+        ReadScheduleNoticesResponse:
+            type: object
+            properties: {}
         RefreshTokenRequest:
             type: object
             properties: {}
@@ -5348,6 +5597,75 @@ components:
             type: object
             properties: {}
             description: Response message for UserService.ReorderSpaces.
+        ScheduleEvent:
+            type: object
+            properties:
+                uid:
+                    readOnly: true
+                    type: string
+                title:
+                    type: string
+                description:
+                    type: string
+                location:
+                    type: string
+                startTime:
+                    type: string
+                    description: Start and end are RFC 3339 instants. End is exclusive.
+                endTime:
+                    type: string
+                timeZone:
+                    type: string
+                    description: IANA time zone for local recurring times.
+                weeklyCount:
+                    type: integer
+                    description: Total occurrences, including the first. Zero or one means a single event.
+                    format: int32
+                state:
+                    readOnly: true
+                    type: string
+                    description: PENDING, PUBLISHED, REJECTED or CANCELLED.
+                version:
+                    readOnly: true
+                    type: integer
+                    format: int32
+                creator:
+                    readOnly: true
+                    type: string
+                reviewNote:
+                    readOnly: true
+                    type: string
+                occurrenceStarts:
+                    readOnly: true
+                    type: array
+                    items:
+                        type: string
+                    description: Starts overlapping the requested window, in chronological order.
+                reminderMinutes:
+                    readOnly: true
+                    type: integer
+                    description: Only the caller's reminder. Zero means off.
+                    format: int32
+        ScheduleNotice:
+            type: object
+            properties:
+                id:
+                    type: string
+                space:
+                    type: string
+                title:
+                    type: string
+                kind:
+                    type: string
+                    description: REMINDER, CHANGED or CANCELLED.
+                startTime:
+                    type: string
+                deliveryTime:
+                    type: string
+                read:
+                    type: boolean
+                eventUid:
+                    type: string
         SemanticSearchMemosResponse:
             type: object
             properties:
@@ -5394,6 +5712,36 @@ components:
                         $ref: '#/components/schemas/MemoRelation'
                     description: Required. The complete set of relations for the memo.
             description: Request message for MemoService.SetMemoRelations.
+        SetSchedulePushRequest:
+            type: object
+            properties:
+                endpoint:
+                    type: string
+                    description: Empty endpoint disables this account's device.
+                auth:
+                    type: string
+                p256dh:
+                    type: string
+        SetSchedulePushResponse:
+            type: object
+            properties: {}
+        SetScheduleReminderRequest:
+            type: object
+            properties:
+                parent:
+                    type: string
+                uid:
+                    type: string
+                version:
+                    type: integer
+                    format: int32
+                minutes:
+                    type: integer
+                    description: Zero disables this subscription. Positive values apply to the whole series.
+                    format: int32
+        SetScheduleReminderResponse:
+            type: object
+            properties: {}
         SignInRequest:
             type: object
             properties:
@@ -5730,6 +6078,23 @@ components:
                     type: string
                     description: Optional. The MIME type of the audio. If empty, the service detects it from the content.
             description: TranscriptionAudio is the audio input for a transcription.
+        UpdateScheduleEventRequest:
+            type: object
+            properties:
+                parent:
+                    type: string
+                uid:
+                    type: string
+                version:
+                    type: integer
+                    format: int32
+                action:
+                    type: string
+                    description: APPROVE, REJECT, EDIT or CANCEL.
+                event:
+                    $ref: '#/components/schemas/ScheduleEvent'
+                reviewNote:
+                    type: string
         UploadAttachmentRequest:
             required:
                 - writeOffset

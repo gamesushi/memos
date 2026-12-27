@@ -95,6 +95,7 @@ export interface CalendarDayCellProps {
   timeBasis: MemoTimeBasis;
   /** Several creators share the grid, so each row leads with its author's avatar. */
   showAuthor: boolean;
+  eventTitle?: string;
   tabIndex: number;
   isLastColumn: boolean;
   isLastRow: boolean;
@@ -204,7 +205,20 @@ const DayMark = ({
  * to the foreground under the pointer.
  */
 export const CalendarDayCell = memo(
-  ({ day, summary, maxCount, layout, pending, timeBasis, showAuthor, tabIndex, isLastColumn, isLastRow, corner }: CalendarDayCellProps) => {
+  ({
+    day,
+    summary,
+    eventTitle,
+    maxCount,
+    layout,
+    pending,
+    timeBasis,
+    showAuthor,
+    tabIndex,
+    isLastColumn,
+    isLastRow,
+    corner,
+  }: CalendarDayCellProps) => {
     const t = useTranslate();
     const { i18n } = useTranslation();
     // Read aloud as a date, not as the ISO key the grid navigates by.
@@ -239,7 +253,7 @@ export const CalendarDayCell = memo(
         to={buildCalendarPath(getMonthOfDate(day.date), day.date)}
         data-calendar-date={day.date}
         tabIndex={tabIndex}
-        aria-label={getTooltipText(count, dateLabel, t, timeBasis)}
+        aria-label={[getTooltipText(count, dateLabel, t, timeBasis), eventTitle].filter(Boolean).join(", ")}
         aria-current={day.isSelected ? "page" : undefined}
         className={cn(
           "group/day relative flex min-h-14 min-w-0 flex-col overflow-hidden px-1.5 py-2 text-start no-underline transition-colors sm:px-3 sm:min-h-20 md:min-h-[5.5rem]",
@@ -258,6 +272,7 @@ export const CalendarDayCell = memo(
         {/* The date starts on the text axis like every line below it. */}
         <span className="flex h-6 shrink-0 items-center">
           {day.isSelected && day.isToday ? <span className={OPEN_TODAY_HALO}>{numeral}</span> : numeral}
+          {eventTitle && <span aria-hidden="true" title={eventTitle} className="ms-1 size-2 shrink-0 rounded-full bg-mu-primary" />}
         </span>
 
         {showSkeleton && layout.textLines > 0 && (

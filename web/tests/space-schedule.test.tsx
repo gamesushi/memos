@@ -1,0 +1,90 @@
+import { create } from "@bufbuild/protobuf";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { Schedule } from "@/components/CalendarView/Schedule";
+import { groupOccurrences, useSchedule } from "@/hooks/useSchedule";
+import { ScheduleEventSchema } from "@/types/proto/api/space_service_pb";
+
+const rpc = vi.hoisted(() => ({
+  listScheduleEvents: vi.fn(),
+  setScheduleReminder: vi.fn(),
+  createScheduleEvent: vi.fn(),
+  updateScheduleEvent: vi.fn(),
+}));
+vi.mock("@/connect", () => ({ spaceServiceClient: rpc }));
+vi.mock("@/utils/i18n", () => ({ useTranslate: () => (key: string) => key }));
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "zh-Hans" } }) }));
+
+function Panel({ admin }: { admin: boolean }) {
+  const data = useSchedule("users/alice", "spaces/campus", "2027-03", admin);
+  return <Schedule data={data} admin={admin} date="2027-03-02" month="2027-03" />;
+}
+
+function setup(admin: boolean, published = false) {
+  const event = create(ScheduleEventSchema, {
+    uid: "exam",
+    version: 2,
+    title: "期中考试",
+    creator: "users/bob",
+    state: "PENDING",
+    startTime: "2027-03-02T10:00:00Z",
+    endTime: "2027-03-02T12:00:00Z",
+    weeklyCount: 1,
+  });
+  rpc.listScheduleEvents.mockImplementation(async ({ submissions }) => ({
+    events: submissions
+      ? [event]
+      : published
+        ? [{ ...event, state: "PUBLISHED", occurrenceStarts: [new Date(2027, 2, 2, 10).toISOString()] }]
+        : [],
+  }));
+  rpc.createScheduleEvent.mockResolvedValue(event);
+  rpc.updateScheduleEvent.mockResolvedValue({ ...event, state: "PUBLISHED" });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Panel admin={admin} />
+    </QueryClientProvider>,
+  );
+}
+
+describe("Space schedules", () => {
+  it("saves a personal lead time without modifying the event", async () => {
+    setup(false, true);
+    fireEvent.click(await screen.findByRole("button", { name: /群日程.*\(1\)/ }));
+    fireEvent.click(await screen.findByText("设置个人提醒"));
+    fireEvent.click(screen.getByRole("button", { name: "1 小时" }));
+    fireEvent.click(screen.getByRole("button", { name: "保存提醒" }));
+    await waitFor(() =>
+      expect(rpc.setScheduleReminder).toHaveBeenCalledWith({ parent: "spaces/campus", uid: "exam", version: 2, minutes: 60 }),
+    );
+  });
+  it("clips cross-month entries at exclusive midnight", () => {
+    const start = new Date(2027, 1, 28, 22).toISOString();
+    const event = create(ScheduleEventSchema, { startTime: start, endTime: new Date(2027, 2, 2).toISOString(), occurrenceStarts: [start] });
+    expect([...groupOccurrences([event], "2027-03").keys()]).toEqual(["2027-03-01"]);
+  });
+  it("submits a member draft without sending a state", async () => {
+    setup(false);
+    fireEvent.click(screen.getByRole("button", { name: "提交审核" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(screen.getByLabelText("标题"), { target: { value: "集合" } });
+    const form = dialog.querySelector("form");
+    expect(form).not.toBeNull();
+    if (form) fireEvent.submit(form);
+    await waitFor(() => expect(rpc.createScheduleEvent).toHaveBeenCalled());
+    expect(rpc.createScheduleEvent.mock.calls[0][0].event).toMatchObject({ title: "集合", weeklyCount: 1 });
+    expect(rpc.createScheduleEvent.mock.calls[0][0].event).not.toHaveProperty("state");
+    expect(screen.queryByRole("button", { name: "通过并发布" })).toBeNull();
+  });
+  it("approves the reviewed version in the selected space", async () => {
+    setup(true);
+    fireEvent.click(await screen.findByRole("button", { name: "投稿审核 (1)" }));
+    fireEvent.click(await screen.findByRole("button", { name: "通过并发布" }));
+    await waitFor(() =>
+      expect(rpc.updateScheduleEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ parent: "spaces/campus", action: "APPROVE", uid: "exam", version: 2 }),
+      ),
+    );
+  });
+});

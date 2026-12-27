@@ -9,6 +9,8 @@ import { defineConfig } from "@playwright/test";
 const WEB_ROOT = resolve(__dirname, "../..");
 const REPO_ROOT = resolve(WEB_ROOT, "..");
 const DATA_DIR = resolve(WEB_ROOT, "node_modules/.cache/memos-offline-data");
+const instanceDir = process.platform === "win32" ? `${DATA_DIR}-${process.pid}-${Date.now()}` : DATA_DIR;
+const prepareInstance = process.platform === "win32" ? `mkdir "${instanceDir}"` : `rm -rf "${DATA_DIR}" && mkdir -p "${DATA_DIR}"`;
 export const WEB_PORT = 3075;
 export const API_PORT = 3076;
 /**
@@ -47,7 +49,7 @@ export default defineConfig({
       // A fresh instance every run, so the first test can create its admin. One user drives the
       // whole suite in under a minute, which is more than the 600 requests a person is allowed
       // in that time; the rate-limit test supplies the server's refusal itself.
-      command: `rm -rf "${DATA_DIR}" && mkdir -p "${DATA_DIR}" && go run -buildvcs=true ./cmd/memos --port ${API_PORT} --data "${DATA_DIR}" --rate-limit=false`,
+      command: `${prepareInstance} && go run -buildvcs=true ./cmd/memos --port ${API_PORT} --data "${instanceDir}" --rate-limit=false`,
       url: `http://localhost:${API_PORT}/healthz`,
       reuseExistingServer: false,
       timeout: 240_000,

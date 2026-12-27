@@ -13,6 +13,52 @@ option go_package = "gen/api";
 
 // SpaceService manages collaborative spaces, their members and their invitations.
 service SpaceService {
+  rpc SetScheduleReminder(SetScheduleReminderRequest) returns (SetScheduleReminderResponse) {
+    option (google.api.http) = {
+      post: "/api/{parent=spaces/*}/events/{uid}:remind"
+      body: "*"
+    };
+  }
+
+  rpc ListScheduleNotices(ListScheduleNoticesRequest) returns (ListScheduleNoticesResponse) {
+    option (google.api.http) = {get: "/api/schedule/notices"};
+  }
+
+  rpc ReadScheduleNotices(ReadScheduleNoticesRequest) returns (ReadScheduleNoticesResponse) {
+    option (google.api.http) = {
+      post: "/api/schedule/notices:read"
+      body: "*"
+    };
+  }
+
+  rpc SetSchedulePush(SetSchedulePushRequest) returns (SetSchedulePushResponse) {
+    option (google.api.http) = {
+      post: "/api/schedule/push"
+      body: "*"
+    };
+  }
+
+  // ListScheduleEvents lists published events or submissions visible to the caller.
+  rpc ListScheduleEvents(ListScheduleEventsRequest) returns (ListScheduleEventsResponse) {
+    option (google.api.http) = {get: "/api/{parent=spaces/*}/events"};
+  }
+
+  // CreateScheduleEvent publishes for administrators and submits for members.
+  rpc CreateScheduleEvent(CreateScheduleEventRequest) returns (ScheduleEvent) {
+    option (google.api.http) = {
+      post: "/api/{parent=spaces/*}/events"
+      body: "event"
+    };
+  }
+
+  // UpdateScheduleEvent applies one versioned administrator action.
+  rpc UpdateScheduleEvent(UpdateScheduleEventRequest) returns (ScheduleEvent) {
+    option (google.api.http) = {
+      post: "/api/{parent=spaces/*}/events/{uid}:update"
+      body: "*"
+    };
+  }
+
   // ListSpaces lists the spaces of which the authenticated caller is a member.
   rpc ListSpaces(ListSpacesRequest) returns (ListSpacesResponse) {
     option (google.api.http) = {get: "/api/spaces"};
@@ -474,3 +520,98 @@ message DeclineSpaceInvitationRequest {
     (google.api.resource_reference) = {type: "memos.api/SpaceInvitation"}
   ];
 }
+
+message ScheduleEvent {
+  string uid = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  string title = 2;
+  string description = 3;
+  string location = 4;
+  // Start and end are RFC 3339 instants. End is exclusive.
+  string start_time = 5;
+  string end_time = 6;
+  // IANA time zone for local recurring times.
+  string time_zone = 7;
+  // Total occurrences, including the first. Zero or one means a single event.
+  int32 weekly_count = 8;
+  // PENDING, PUBLISHED, REJECTED or CANCELLED.
+  string state = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+  int32 version = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
+  string creator = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
+  string review_note = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Starts overlapping the requested window, in chronological order.
+  repeated string occurrence_starts = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Only the caller's reminder. Zero means off.
+  int32 reminder_minutes = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+message ListScheduleEventsRequest {
+  string parent = 1;
+  string start_time = 2;
+  string end_time = 3;
+  // List pending and rejected submissions instead of published events.
+  bool submissions = 4;
+}
+
+message ListScheduleEventsResponse {
+  repeated ScheduleEvent events = 1;
+}
+
+message CreateScheduleEventRequest {
+  string parent = 1;
+  ScheduleEvent event = 2;
+}
+
+message UpdateScheduleEventRequest {
+  string parent = 1;
+  string uid = 2;
+  int32 version = 3;
+  // APPROVE, REJECT, EDIT or CANCEL.
+  string action = 4;
+  ScheduleEvent event = 5;
+  string review_note = 6;
+}
+
+message SetScheduleReminderRequest {
+  string parent = 1;
+  string uid = 2;
+  int32 version = 3;
+  // Zero disables this subscription. Positive values apply to the whole series.
+  int32 minutes = 4;
+}
+
+message SetScheduleReminderResponse {}
+
+message ScheduleNotice {
+  string id = 1;
+  string space = 2;
+  string title = 3;
+  // REMINDER, CHANGED or CANCELLED.
+  string kind = 4;
+  string start_time = 5;
+  string delivery_time = 6;
+  bool read = 7;
+  string event_uid = 8;
+}
+
+message ListScheduleNoticesRequest {}
+
+message ListScheduleNoticesResponse {
+  repeated ScheduleNotice notices = 1;
+  string push_public_key = 2;
+  bool push_enabled = 3;
+}
+
+message ReadScheduleNoticesRequest {
+  repeated string ids = 1;
+}
+
+message ReadScheduleNoticesResponse {}
+
+message SetSchedulePushRequest {
+  // Empty endpoint disables this account's device.
+  string endpoint = 1;
+  string auth = 2;
+  string p256dh = 3;
+}
+
+message SetSchedulePushResponse {}

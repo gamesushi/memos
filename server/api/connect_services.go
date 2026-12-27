@@ -543,6 +543,61 @@ func (s *ConnectServiceHandler) BatchGetLinkMetadata(ctx context.Context, req *c
 }
 
 // SpaceService
+func (s *ConnectServiceHandler) SetScheduleReminder(ctx context.Context, req *connect.Request[apipb.SetScheduleReminderRequest]) (*connect.Response[apipb.SetScheduleReminderResponse], error) {
+	resp, err := s.APIService.SetScheduleReminder(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListScheduleNotices(ctx context.Context, req *connect.Request[apipb.ListScheduleNoticesRequest]) (*connect.Response[apipb.ListScheduleNoticesResponse], error) {
+	resp, err := s.APIService.ListScheduleNotices(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ReadScheduleNotices(ctx context.Context, req *connect.Request[apipb.ReadScheduleNoticesRequest]) (*connect.Response[apipb.ReadScheduleNoticesResponse], error) {
+	resp, err := s.APIService.ReadScheduleNotices(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) SetSchedulePush(ctx context.Context, req *connect.Request[apipb.SetSchedulePushRequest]) (*connect.Response[apipb.SetSchedulePushResponse], error) {
+	resp, err := s.APIService.SetSchedulePush(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListScheduleEvents(ctx context.Context, req *connect.Request[apipb.ListScheduleEventsRequest]) (*connect.Response[apipb.ListScheduleEventsResponse], error) {
+	resp, err := s.APIService.ListScheduleEvents(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateScheduleEvent(ctx context.Context, req *connect.Request[apipb.CreateScheduleEventRequest]) (*connect.Response[apipb.ScheduleEvent], error) {
+	resp, err := s.APIService.CreateScheduleEvent(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateScheduleEvent(ctx context.Context, req *connect.Request[apipb.UpdateScheduleEventRequest]) (*connect.Response[apipb.ScheduleEvent], error) {
+	resp, err := s.APIService.UpdateScheduleEvent(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
 
 func (s *ConnectServiceHandler) CreateSpace(ctx context.Context, req *connect.Request[apipb.CreateSpaceRequest]) (*connect.Response[apipb.Space], error) {
 	resp, err := s.APIService.CreateSpace(ctx, req.Msg)
