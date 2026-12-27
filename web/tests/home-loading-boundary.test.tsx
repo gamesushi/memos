@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/pages/Home";
 
@@ -133,7 +134,12 @@ describe("<Home>", () => {
 
   it("filters the feed and sets new memo placement to the selected Space", () => {
     state.selectedSpaceName = "spaces/product";
-    render(<Home />);
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("link")).toHaveAttribute("href", expect.stringMatching(/^\/spaces\/product\/calendar\//));
 
     expect(state.listProps).toMatchObject({ contextFilter: 'space == "spaces/product"' });
     expect(state.editorProps).toMatchObject({

@@ -1,4 +1,8 @@
+import { buttonClasses } from "@usememos/ui";
 import { useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import { buildCalendarPath } from "@/components/CalendarView/paths";
 import { MemoEditor } from "@/components/MemoEditor";
 import { deriveDefaultCreateTimeFromFilters } from "@/components/MemoEditor/edit/utils/deriveDefaultCreateTime";
 import MemoView from "@/components/MemoView";
@@ -12,6 +16,8 @@ import { useSpaceContext } from "@/contexts/SpaceContext";
 import { useMemoFilters, useMemoSorting } from "@/hooks";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useMemoSuggestions } from "@/hooks/useMemoSuggestions";
+import { getToday } from "@/lib/calendar-utils";
+import { buildCollectionPath } from "@/router/routes";
 import { State } from "@/types/proto/api/common_pb";
 import { Memo } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
@@ -20,6 +26,8 @@ const Home = () => {
   const user = useCurrentUser();
   const suggestions = useMemoSuggestions();
   const t = useTranslate();
+  const { i18n } = useTranslation();
+  const zh = i18n.language?.startsWith("zh");
   const { isUserSettingsInitialized } = useAuth();
   const { claimHomeAutoFocus } = useGlobalMemoEditor();
   const { filters } = useMemoFilterContext();
@@ -85,14 +93,33 @@ const Home = () => {
             if (!isUserSettingsInitialized || !canComposeInScope) return null;
 
             return (
-              <MemoEditor
-                // Each Space keeps its own timeline draft; the editor restarts when the Space changes.
-                draft={{ scope: "home", space: selectedSpaceName, createTime: defaultCreateTime }}
-                autoFocus={claimHomeAutoFocus}
-                className={useGrid ? undefined : "mb-2"}
-                placeholder={t("editor.any-thoughts")}
-                suggestions={suggestions}
-              />
+              <>
+                {selectedSpaceName && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3 p-3 rounded-mu-md bg-mu-well/50">
+                    <div>
+                      <strong className="mu-label">{zh ? "本群活动" : "Space events"}</strong>
+                      <p className="mu-caption text-mu-text-secondary">
+                        {zh ? "近期演出、热门漫展与我的计划" : "Shows, conventions and my plans"}
+                      </p>
+                    </div>
+                    <Link
+                      className={buttonClasses({ size: "sm", variant: "neutral" })}
+                      to={buildCollectionPath(buildCalendarPath(getToday().slice(0, 7)), selectedSpaceName)}
+                      state={{ discover: true }}
+                    >
+                      {zh ? "活动发现" : "Discover events"}
+                    </Link>
+                  </div>
+                )}
+                <MemoEditor
+                  // Each Space keeps its own timeline draft; the editor restarts when the Space changes.
+                  draft={{ scope: "home", space: selectedSpaceName, createTime: defaultCreateTime }}
+                  autoFocus={claimHomeAutoFocus}
+                  className={useGrid ? undefined : "mb-2"}
+                  placeholder={t("editor.any-thoughts")}
+                  suggestions={suggestions}
+                />
+              </>
             );
           }}
         />

@@ -543,6 +543,22 @@ func (s *ConnectServiceHandler) BatchGetLinkMetadata(ctx context.Context, req *c
 }
 
 // SpaceService
+func (s *ConnectServiceHandler) GetFanPlans(ctx context.Context, req *connect.Request[apipb.GetFanPlansRequest]) (*connect.Response[apipb.GetFanPlansResponse], error) {
+	resp, err := s.APIService.GetFanPlans(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) SetFanPlan(ctx context.Context, req *connect.Request[apipb.SetFanPlanRequest]) (*connect.Response[apipb.SetFanPlanResponse], error) {
+	resp, err := s.APIService.SetFanPlan(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (s *ConnectServiceHandler) SetScheduleReminder(ctx context.Context, req *connect.Request[apipb.SetScheduleReminderRequest]) (*connect.Response[apipb.SetScheduleReminderResponse], error) {
 	resp, err := s.APIService.SetScheduleReminder(ctx, req.Msg)
 	if err != nil {

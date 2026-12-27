@@ -13,6 +13,19 @@ option go_package = "gen/api";
 
 // SpaceService manages collaborative spaces, their members and their invitations.
 service SpaceService {
+  // GetFanPlans reads only the current member's follows and attendance decisions.
+  rpc GetFanPlans(GetFanPlansRequest) returns (GetFanPlansResponse) {
+    option (google.api.http) = {get: "/api/{parent=spaces/*}/fanPlans"};
+  }
+
+  // SetFanPlan changes one private preference for an active member.
+  rpc SetFanPlan(SetFanPlanRequest) returns (SetFanPlanResponse) {
+    option (google.api.http) = {
+      post: "/api/{parent=spaces/*}/fanPlans"
+      body: "*"
+    };
+  }
+
   rpc SetScheduleReminder(SetScheduleReminderRequest) returns (SetScheduleReminderResponse) {
     option (google.api.http) = {
       post: "/api/{parent=spaces/*}/events/{uid}:remind"
@@ -615,3 +628,24 @@ message SetSchedulePushRequest {
 }
 
 message SetSchedulePushResponse {}
+
+message GetFanPlansRequest {
+  string parent = 1;
+}
+
+message GetFanPlansResponse {
+  repeated string artists = 1;
+  map<string, string> attendance = 2;
+}
+
+message SetFanPlanRequest {
+  string parent = 1;
+  oneof target {
+    string artist = 2;
+    string event_uid = 3;
+  }
+  // FOLLOW for artists, INTERESTED, TICKETED or GOING for events. Empty removes the preference.
+  string choice = 4;
+}
+
+message SetFanPlanResponse {}

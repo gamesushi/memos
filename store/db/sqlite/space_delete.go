@@ -32,8 +32,10 @@ func (d *DB) DeleteSpace(ctx context.Context, delete *store.DeleteSpace) (*store
 	if _, err := tx.ExecContext(ctx, "DELETE FROM schedule_notice WHERE event_uid IN (SELECT uid FROM schedule_event WHERE space_id=?)", delete.ID); err != nil {
 		return nil, err
 	}
-	if _, err := tx.ExecContext(ctx, "DELETE FROM schedule_reminder WHERE space_id=?", delete.ID); err != nil {
-		return nil, err
+	for _, q := range []string{"DELETE FROM schedule_reminder WHERE space_id=?", "DELETE FROM schedule_follow WHERE space_id=?", "DELETE FROM schedule_attendance WHERE space_id=?"} {
+		if _, err := tx.ExecContext(ctx, q, delete.ID); err != nil {
+			return nil, err
+		}
 	}
 	if _, err := tx.ExecContext(ctx, "DELETE FROM schedule_event WHERE space_id = ?", delete.ID); err != nil {
 		return nil, errors.Wrap(err, "failed to delete space events")

@@ -99,7 +99,7 @@ export function FanDetails({ info, zh, findArtist }: { info: FanInfo; zh: boolea
                             key={name}
                             size="sm"
                             className="max-w-full"
-                            title={zh ? "查看本月相关日程" : "Find related events this month"}
+                            title={zh ? "查看主页和近期活动" : "See profile and upcoming events"}
                             onClick={() => findArtist(name)}
                           >
                             <span className="truncate">{name}</span>

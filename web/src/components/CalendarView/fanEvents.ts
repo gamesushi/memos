@@ -157,7 +157,7 @@ export function featured(zh: boolean): Featured[] {
 }
 export const matches = (text: string, query: string) => normalizeSearch(text).includes(normalizeSearch(query));
 
-const normalizeSearch = (value: string) =>
+export const normalizeSearch = (value: string) =>
   value
     .trim()
     .normalize("NFKC")

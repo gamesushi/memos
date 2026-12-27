@@ -51,6 +51,7 @@ export interface InitialEditorStateOptions {
   memo?: Memo;
   /** The persisted draft's key, for a new memo or comment. */
   draftKey: string;
+  initialContent?: string;
   draft?: EditorDraft;
   initialFocusMode?: boolean;
   defaultVisibility?: Visibility;
@@ -74,6 +75,7 @@ export function initialEditorState({
   memo,
   draftKey,
   draft = cacheService.loadDraft(draftKey),
+  initialContent,
   initialFocusMode = false,
   defaultVisibility,
   defaultCreateTime,
@@ -119,7 +121,7 @@ export function initialEditorState({
   return {
     ...base,
     ...restored,
-    content: draft.content,
+    content: draft.content || initialContent || "",
     metadata: {
       ...base.metadata,
       relations: draft.relations ?? base.metadata.relations,

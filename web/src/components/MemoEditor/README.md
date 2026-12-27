@@ -13,6 +13,8 @@ Both modes show the memo through the same binding of [`@usememos/editor`](https:
 <MemoEditor draft={{ scope: "home", space, createTime }} />         // new memo
 ```
 
+Use `draft.initialContent` to seed the Markdown for an invitation. A restored draft with text takes precedence. Give each template its own scope so switching between them keeps the separate drafts.
+
 For a new Space discussion, pass `discussion={{ tag, title }}` with a fixed `draft.space` and a separate draft scope per discussion. This disables audience changes during composition. Saving adds the stable tag and a plain title to the posted content before the outbox size check. The draft itself contains only the author's contribution.
 
 ## Layers

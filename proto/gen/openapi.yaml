@@ -1893,6 +1893,63 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/fanPlans:
+        get:
+            tags:
+                - SpaceService
+            description: GetFanPlans reads only the current member's follows and attendance decisions.
+            operationId: SpaceService_GetFanPlans
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GetFanPlansResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - SpaceService
+            description: SetFanPlan changes one private preference for an active member.
+            operationId: SpaceService_SetFanPlan
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SetFanPlanRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SetFanPlanResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/spaces/{space}/invitations:
         get:
             tags:
@@ -4110,6 +4167,17 @@ components:
                         - $ref: '#/components/schemas/User'
                     description: The authenticated user.
             description: Response message for AuthService.GetCurrentUser.
+        GetFanPlansResponse:
+            type: object
+            properties:
+                artists:
+                    type: array
+                    items:
+                        type: string
+                attendance:
+                    type: object
+                    additionalProperties:
+                        type: string
         GetUserWebhookSigningSecretResponse:
             type: object
             properties:
@@ -5678,6 +5746,21 @@ components:
                     type: string
                     description: A token to retrieve the next page. Empty when there are no more pages.
             description: Response message for MemoService.SemanticSearchMemos.
+        SetFanPlanRequest:
+            type: object
+            properties:
+                parent:
+                    type: string
+                artist:
+                    type: string
+                eventUid:
+                    type: string
+                choice:
+                    type: string
+                    description: FOLLOW for artists, INTERESTED, TICKETED or GOING for events. Empty removes the preference.
+        SetFanPlanResponse:
+            type: object
+            properties: {}
         SetMemoAttachmentsRequest:
             required:
                 - name

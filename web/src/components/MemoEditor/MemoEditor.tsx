@@ -52,6 +52,8 @@ export interface MemoEditorViewProps {
 
 /** What a new memo or comment starts from. */
 export interface MemoDraftSeed {
+  /** Initial Markdown for a new draft. A saved draft takes precedence. */
+  initialContent?: string;
   /**
    * The memo this draft comments on. A comment has no scope or timestamps of its own; it
    * starts with its parent's audience, and one shared with a Space is filed in the parent's.
@@ -196,6 +198,7 @@ const MemoEditorDraft = ({ draft, ...editing }: MemoEditorDraftProps) => {
           key={draftKeyFor(identity)}
           identity={identity}
           defaultSpace={draft.space}
+          initialContent={draft.initialContent}
           defaultLocation={draft.location}
           defaultCreateTime={draft.createTime}
           {...editing}
@@ -218,6 +221,7 @@ interface EditingSessionProps extends MemoEditingProps {
   /** The parent of a new comment, when a query holds it. */
   parentMemo?: Pick<Memo, "visibility" | "space">;
   defaultSpace?: string;
+  initialContent?: string;
   defaultLocation?: Location;
   defaultCreateTime?: Date;
 }
@@ -255,6 +259,7 @@ const EditingSessionBody = ({
   parentMemoName,
   parentMemo,
   defaultSpace,
+  initialContent,
   defaultLocation,
   defaultCreateTime,
   draftKey,
@@ -276,6 +281,7 @@ const EditingSessionBody = ({
     return {
       memo,
       draftKey,
+      initialContent,
       initialFocusMode,
       defaultVisibility,
       defaultCreateTime,

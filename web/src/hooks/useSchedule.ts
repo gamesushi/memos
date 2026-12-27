@@ -86,6 +86,7 @@ export function useSchedule(viewer: string, parent: string, month: string, admin
   );
   return {
     parent,
+    viewer,
     days,
     submissions: queue.isError ? [] : (queue.data?.events ?? []),
     reminder,

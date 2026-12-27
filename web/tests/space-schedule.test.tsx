@@ -9,9 +9,14 @@ import { ScheduleEventSchema } from "@/types/proto/api/space_service_pb";
 
 const rpc = vi.hoisted(() => ({
   listScheduleEvents: vi.fn(),
+  getFanPlans: vi.fn(),
+  setFanPlan: vi.fn(),
   setScheduleReminder: vi.fn(),
   createScheduleEvent: vi.fn(),
   updateScheduleEvent: vi.fn(),
+}));
+vi.mock("@/hooks/useFilteredMemoStats", () => ({
+  useFilteredMemoStats: () => ({ tags: { "event/small": 1, "event/big": 4, "event/show": 8 } }),
 }));
 vi.mock("@/connect", () => ({ spaceServiceClient: rpc }));
 vi.mock("@/utils/i18n", () => ({ useTranslate: () => (key: string) => key }));
@@ -24,6 +29,8 @@ function Panel({ admin }: { admin: boolean }) {
 
 function setup(admin: boolean, published = false) {
   vi.clearAllMocks();
+  rpc.getFanPlans.mockResolvedValue({ artists: [], attendance: {} });
+  rpc.setFanPlan.mockResolvedValue({});
   const event = create(ScheduleEventSchema, {
     uid: "exam",
     version: 2,
@@ -51,6 +58,36 @@ function setup(admin: boolean, published = false) {
 }
 
 describe("Space schedules", () => {
+  it("follows a performer before any events have been announced", async () => {
+    setup(false);
+    fireEvent.click(screen.getByRole("button", { name: "活动发现" }));
+    fireEvent.click(screen.getByRole("button", { name: "明星与社团" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "星野" } });
+    fireEvent.click(await screen.findByRole("button", { name: /查看或关注/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "关注" }));
+    await waitFor(() =>
+      expect(rpc.setFanPlan).toHaveBeenCalledWith({ parent: "spaces/campus", target: { case: "artist", value: "星野" }, choice: "FOLLOW" }),
+    );
+    expect(rpc.setScheduleReminder).not.toHaveBeenCalled();
+  });
+  it("ranks conventions by group posts, excluding concerts and events without discussion", async () => {
+    setup(false);
+    const events = ["small", "silent", "show", "big"].map((uid, i) =>
+      create(ScheduleEventSchema, {
+        uid,
+        title: uid,
+        description: encodeInfo({ kind: uid === "show" ? "concert" : "convention", notes: "" }),
+        occurrenceStarts: [new Date(Date.now() + (i + 1) * 86400000).toISOString()],
+      }),
+    );
+    rpc.listScheduleEvents.mockResolvedValue({ events });
+    fireEvent.click(screen.getByRole("button", { name: "活动发现" }));
+    fireEvent.click(screen.getByRole("button", { name: "热门漫展" }));
+    const cards = await screen.findAllByRole("article");
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toHaveTextContent("big");
+    expect(cards[1]).toHaveTextContent("small");
+  });
   it("round trips all featured drafts and preserves plain notes and unknown metadata", () => {
     for (const { info } of featured(true)) expect(readFanInfo(encodeInfo(info))).toEqual(info);
     for (const notes of ["原说明\n\n#Comiket", "[Fan event: concert]\nother: artist\n\n"]) {

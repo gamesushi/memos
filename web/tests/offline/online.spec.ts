@@ -9,6 +9,73 @@ test.beforeEach(async ({ page }) => {
   await signIn(page);
 });
 
+test("discovers fan events, saves private plans and shares only an explicit cosplay post", async ({ page }) => {
+  const headers = await apiHeaders(page);
+  const space = await page.request.post("/api/spaces", { headers, data: { title: "Anime friends" } });
+  const { name } = await space.json();
+  const start = Date.now() + 45 * 86400000;
+  const res = await page.request.post(`/api/${name}/events`, {
+    headers,
+    data: {
+      title: "Summer Market",
+      timeZone: "UTC",
+      location: "West Hall",
+      description: "[Fan event: convention]\nartists: Nova、Luna\n\nDay one",
+      startTime: new Date(start).toISOString(),
+      endTime: new Date(start + 3600000).toISOString(),
+    },
+  });
+  expect(res.ok()).toBe(true);
+  const { uid } = await res.json();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(`/${name}`);
+  const dialog = page.getByRole("dialog");
+  const button = (name: string) => dialog.getByRole("button", { name, exact: true });
+  const discover = () => page.getByRole("button", { name: "Discover", exact: true }).click();
+  await page.getByRole("link", { name: "Discover events" }).click();
+  await button("Nova").click();
+  await button("Follow").click();
+  await expect(button("Unfollow")).toBeVisible();
+  await button("Following").click();
+  await button("View event").click();
+  await button("Have tickets").click();
+  await expect(button("Have tickets")).toHaveAttribute("aria-pressed", "true");
+  const getPlans = async () => (await page.request.get(`/api/${name}/fanPlans`, { headers })).json();
+  await expect.poll(getPlans).toMatchObject({ artists: ["Nova"], attendance: { [uid]: "TICKETED" } });
+  await button("Group discussion").click();
+  await button("Find companions").click();
+  const editor = dialog.locator(".memo-editor-root[contenteditable=true]");
+  await expect(editor).toContainText("Meeting place");
+  await button("Cosplay shoot").click();
+  await expect(editor).toContainText("Costume and props");
+  const messages = async () =>
+    (await (await page.request.get("/api/memos", { headers, params: { filter: `space == "${name}"` } })).json()).memos ?? [];
+  expect(await messages()).toHaveLength(0);
+  await editor.click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type("Photo meeting at West Hall");
+  await button("Save").click();
+  await expect
+    .poll(messages)
+    .toEqual([
+      expect.objectContaining({ space: name, visibility: "SPACE", content: expect.stringContaining("Photo meeting at West Hall") }),
+    ]);
+  await page.goto(`/${name}/calendar`);
+  await discover();
+  await button("My plans").click();
+  await expect(dialog.getByText("Summer Market")).toBeVisible();
+  await button("Popular conventions").click();
+  await expect(dialog.getByText("Summer Market")).toBeVisible();
+  await button("Following").click();
+  await expect(dialog.getByText("Summer Market")).toBeVisible();
+  await button("View event").click();
+  await button("Have tickets").click();
+  await expect(button("Have tickets")).toHaveAttribute("aria-pressed", "false");
+  await button("Nova").click();
+  await button("Unfollow").click();
+  await expect(button("Follow")).toBeVisible();
+});
+
 test("publishes a convention and keeps discussions in the chosen space", async ({ page, request }) => {
   const headers = await apiHeaders(page);
   const created = await page.request.post("/api/spaces", { headers, data: { title: "Cosplay crew" } });

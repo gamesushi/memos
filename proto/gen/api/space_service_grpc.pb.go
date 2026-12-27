@@ -20,6 +20,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	SpaceService_GetFanPlans_FullMethodName              = "/memos.api.SpaceService/GetFanPlans"
+	SpaceService_SetFanPlan_FullMethodName               = "/memos.api.SpaceService/SetFanPlan"
 	SpaceService_SetScheduleReminder_FullMethodName      = "/memos.api.SpaceService/SetScheduleReminder"
 	SpaceService_ListScheduleNotices_FullMethodName      = "/memos.api.SpaceService/ListScheduleNotices"
 	SpaceService_ReadScheduleNotices_FullMethodName      = "/memos.api.SpaceService/ReadScheduleNotices"
@@ -51,6 +53,10 @@ const (
 //
 // SpaceService manages collaborative spaces, their members and their invitations.
 type SpaceServiceClient interface {
+	// GetFanPlans reads only the current member's follows and attendance decisions.
+	GetFanPlans(ctx context.Context, in *GetFanPlansRequest, opts ...grpc.CallOption) (*GetFanPlansResponse, error)
+	// SetFanPlan changes one private preference for an active member.
+	SetFanPlan(ctx context.Context, in *SetFanPlanRequest, opts ...grpc.CallOption) (*SetFanPlanResponse, error)
 	SetScheduleReminder(ctx context.Context, in *SetScheduleReminderRequest, opts ...grpc.CallOption) (*SetScheduleReminderResponse, error)
 	ListScheduleNotices(ctx context.Context, in *ListScheduleNoticesRequest, opts ...grpc.CallOption) (*ListScheduleNoticesResponse, error)
 	ReadScheduleNotices(ctx context.Context, in *ReadScheduleNoticesRequest, opts ...grpc.CallOption) (*ReadScheduleNoticesResponse, error)
@@ -119,6 +125,26 @@ type spaceServiceClient struct {
 
 func NewSpaceServiceClient(cc grpc.ClientConnInterface) SpaceServiceClient {
 	return &spaceServiceClient{cc}
+}
+
+func (c *spaceServiceClient) GetFanPlans(ctx context.Context, in *GetFanPlansRequest, opts ...grpc.CallOption) (*GetFanPlansResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetFanPlansResponse)
+	err := c.cc.Invoke(ctx, SpaceService_GetFanPlans_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) SetFanPlan(ctx context.Context, in *SetFanPlanRequest, opts ...grpc.CallOption) (*SetFanPlanResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetFanPlanResponse)
+	err := c.cc.Invoke(ctx, SpaceService_SetFanPlan_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *spaceServiceClient) SetScheduleReminder(ctx context.Context, in *SetScheduleReminderRequest, opts ...grpc.CallOption) (*SetScheduleReminderResponse, error) {
@@ -357,6 +383,10 @@ func (c *spaceServiceClient) DeclineSpaceInvitation(ctx context.Context, in *Dec
 //
 // SpaceService manages collaborative spaces, their members and their invitations.
 type SpaceServiceServer interface {
+	// GetFanPlans reads only the current member's follows and attendance decisions.
+	GetFanPlans(context.Context, *GetFanPlansRequest) (*GetFanPlansResponse, error)
+	// SetFanPlan changes one private preference for an active member.
+	SetFanPlan(context.Context, *SetFanPlanRequest) (*SetFanPlanResponse, error)
 	SetScheduleReminder(context.Context, *SetScheduleReminderRequest) (*SetScheduleReminderResponse, error)
 	ListScheduleNotices(context.Context, *ListScheduleNoticesRequest) (*ListScheduleNoticesResponse, error)
 	ReadScheduleNotices(context.Context, *ReadScheduleNoticesRequest) (*ReadScheduleNoticesResponse, error)
@@ -427,6 +457,12 @@ type SpaceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedSpaceServiceServer struct{}
 
+func (UnimplementedSpaceServiceServer) GetFanPlans(context.Context, *GetFanPlansRequest) (*GetFanPlansResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetFanPlans not implemented")
+}
+func (UnimplementedSpaceServiceServer) SetFanPlan(context.Context, *SetFanPlanRequest) (*SetFanPlanResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetFanPlan not implemented")
+}
 func (UnimplementedSpaceServiceServer) SetScheduleReminder(context.Context, *SetScheduleReminderRequest) (*SetScheduleReminderResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetScheduleReminder not implemented")
 }
@@ -515,6 +551,42 @@ func RegisterSpaceServiceServer(s grpc.ServiceRegistrar, srv SpaceServiceServer)
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&SpaceService_ServiceDesc, srv)
+}
+
+func _SpaceService_GetFanPlans_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetFanPlansRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).GetFanPlans(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_GetFanPlans_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).GetFanPlans(ctx, req.(*GetFanPlansRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_SetFanPlan_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetFanPlanRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).SetFanPlan(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_SetFanPlan_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).SetFanPlan(ctx, req.(*SetFanPlanRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _SpaceService_SetScheduleReminder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -938,6 +1010,14 @@ var SpaceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "memos.api.SpaceService",
 	HandlerType: (*SpaceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetFanPlans",
+			Handler:    _SpaceService_GetFanPlans_Handler,
+		},
+		{
+			MethodName: "SetFanPlan",
+			Handler:    _SpaceService_SetFanPlan_Handler,
+		},
 		{
 			MethodName: "SetScheduleReminder",
 			Handler:    _SpaceService_SetScheduleReminder_Handler,

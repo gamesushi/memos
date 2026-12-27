@@ -2,11 +2,13 @@ import { Button, Dialog, Field, Input, Spinner, Textarea } from "@usememos/ui";
 import dayjs from "dayjs";
 import { type FormEvent, lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useFanPlans } from "@/hooks/useFanPlans";
 import { useFieldErrors } from "@/hooks/useFieldErrors";
 import type { Draft, ScheduleChange, useSchedule } from "@/hooks/useSchedule";
 import { showErrorToast } from "@/lib/toast";
 import type { ScheduleEvent } from "@/types/proto/api/space_service_pb";
 import { useTranslate } from "@/utils/i18n";
+import FanDiscovery, { Attendance } from "./FanDiscovery";
 import { Categories, FanDetails, FanFields, FeaturedEvents } from "./FanFields";
 import { attributes, describe, type Featured, type Kind, labels, matches, readFanInfo, sourceURL } from "./fanEvents";
 import { ReminderControl } from "./ReminderControl";
@@ -96,11 +98,12 @@ type Props = {
   month: string;
   compact?: boolean;
   initialUid?: string;
+  initialDiscovery?: boolean;
   onPublished?: (start: string, uid: string) => void;
 };
-type Screen = "catalog" | "discussion" | "list" | "queue" | "form" | "reject" | "cancel";
+type Screen = "discovery" | "catalog" | "discussion" | "list" | "queue" | "form" | "reject" | "cancel";
 
-export function Schedule({ data, admin, date, month, compact = false, initialUid, onPublished }: Props) {
+export function Schedule({ data, admin, date, month, compact = false, initialUid, initialDiscovery, onPublished }: Props) {
   const { i18n } = useTranslation();
   const t = useTranslate();
   const l = i18n.language?.startsWith("zh") ? zh : en;
@@ -108,7 +111,10 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
   const [pick, setPick] = useState<Featured>();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Kind>("general");
-  const [screen, setScreen] = useState<Screen | undefined>(initialUid ? "list" : undefined);
+  const [screen, setScreen] = useState<Screen | undefined>(initialUid ? "list" : initialDiscovery ? "discovery" : undefined);
+  const plans = useFanPlans(data.viewer, data.parent, screen === "list" || screen === "discovery", l === zh);
+  const [artist, setArtist] = useState("");
+  const discover = l === zh ? "活动发现" : "Discover";
   const [focusUid, setFocusUid] = useState(initialUid);
   const [queueFilter, setQueueFilter] = useState<"PENDING" | "REJECTED">("PENDING");
   const [selected, setSelected] = useState<ScheduleEvent>();
@@ -248,6 +254,15 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
       >
         {f.browse}
       </Button>
+      <Button
+        size="sm"
+        onClick={() => {
+          setArtist("");
+          open("discovery");
+        }}
+      >
+        {discover}
+      </Button>
       <Button variant="ghost" size="sm" onClick={() => open("catalog")}>
         {f.catalog}
       </Button>
@@ -297,27 +312,49 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
         <Dialog.Popup closeLabel={t("common.close")}>
           <div key={screen} className="flex min-w-0 flex-col gap-3 max-h-[78dvh] overflow-y-auto overscroll-contain break-words">
             <Dialog.Title>
-              {screen === "discussion"
-                ? f.discuss
-                : screen === "catalog"
-                  ? f.catalog
-                  : review
-                    ? admin
-                      ? l.queue
-                      : l.mine
-                    : screen === "form"
-                      ? editing
-                        ? l.edit
-                        : l.newEvent
-                      : screen === "reject"
-                        ? l.reject
-                        : screen === "cancel"
-                          ? l.cancel
-                          : l.schedule}
+              {screen === "discovery"
+                ? discover
+                : screen === "discussion"
+                  ? f.discuss
+                  : screen === "catalog"
+                    ? f.catalog
+                    : review
+                      ? admin
+                        ? l.queue
+                        : l.mine
+                      : screen === "form"
+                        ? editing
+                          ? l.edit
+                          : l.newEvent
+                        : screen === "reject"
+                          ? l.reject
+                          : screen === "cancel"
+                            ? l.cancel
+                            : l.schedule}
             </Dialog.Title>
             <Dialog.Description>
               {l.zone} · {zone}
             </Dialog.Description>
+            {(screen === "list" || screen === "discovery") && plans.error && (
+              <Button onClick={() => void plans.retry()}>{l === zh ? "个人计划加载失败，点击重试" : "Retry loading private plans"}</Button>
+            )}
+            {screen === "discovery" && (
+              <FanDiscovery
+                viewer={data.viewer}
+                parent={data.parent}
+                zh={l === zh}
+                plans={plans}
+                artist={artist}
+                onArtist={setArtist}
+                time={time}
+                onEvent={(start, uid) => {
+                  setAll(false);
+                  setFocusUid(uid);
+                  open("list");
+                  onPublished?.(start, uid);
+                }}
+              />
+            )}
             {screen === "catalog" && (
               <FeaturedEvents
                 zh={l === zh}
@@ -473,16 +510,15 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                         review
                           ? undefined
                           : (name) => {
-                              setAll(true);
-                              setCategory("general");
-                              setFocusUid(undefined);
-                              setQuery(name);
+                              setArtist(name);
+                              open("discovery");
                             }
                       }
                     />
                     <p className="mu-caption text-mu-text-secondary">
                       {event.creator.replace(/^users\//, "@")} {review && (event.state === "PENDING" ? l.pending : l.rejected)}
                     </p>
+                    {!review && <Attendance uid={event.uid} plans={plans} zh={l === zh} series={event.weeklyCount > 1} />}
                     {event.reviewNote && <p>{event.reviewNote}</p>}
                     {!review && (
                       <ReminderControl key={event.uid + ":" + event.reminderMinutes} event={event} reminder={data.reminder} zh={l === zh} />

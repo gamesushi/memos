@@ -48,7 +48,7 @@ func TestMigrationAttachmentIndex(t *testing.T) {
 	require.NoError(t, err)
 	_, err = ts.GetDriver().GetDB().ExecContext(ctx, "ALTER TABLE space_member DROP COLUMN sort_order")
 	require.NoError(t, err)
-	for _, table := range []string{"schedule_notice", "schedule_reminder", "schedule_push"} {
+	for _, table := range []string{"schedule_attendance", "schedule_follow", "schedule_notice", "schedule_reminder", "schedule_push"} {
 		_, err = ts.GetDriver().GetDB().ExecContext(ctx, "DROP TABLE "+table)
 		require.NoError(t, err)
 	}
@@ -60,7 +60,7 @@ func TestMigrationAttachmentIndex(t *testing.T) {
 	require.NoError(t, ts.Migrate(ctx), "a completed upgrade can restart")
 	setting, err := ts.GetUncachedInstanceSetting(ctx, &store.FindInstanceSetting{Name: "BASIC"})
 	require.NoError(t, err)
-	require.Equal(t, "26.12.4", setting.GetBasicSetting().SchemaVersion)
+	require.Equal(t, "26.12.5", setting.GetBasicSetting().SchemaVersion)
 	stored, err := ts.GetAttachment(ctx, &store.FindAttachment{ID: &attachment.ID, GetBlob: true})
 	require.NoError(t, err)
 	require.Equal(t, []byte("preserved blob"), stored.Blob)
@@ -90,7 +90,7 @@ func TestMigrationAttachmentLongType(t *testing.T) {
 				require.NoError(t, err)
 				_, err = ts.GetDriver().GetDB().ExecContext(ctx, "ALTER TABLE space_member DROP COLUMN sort_order")
 				require.NoError(t, err)
-				for _, table := range []string{"schedule_notice", "schedule_reminder", "schedule_push"} {
+				for _, table := range []string{"schedule_attendance", "schedule_follow", "schedule_notice", "schedule_reminder", "schedule_push"} {
 					_, err = ts.GetDriver().GetDB().ExecContext(ctx, "DROP TABLE "+table)
 					require.NoError(t, err)
 				}
