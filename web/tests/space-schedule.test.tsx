@@ -18,6 +18,16 @@ const rpc = vi.hoisted(() => ({
   createScheduleEvent: vi.fn(),
   updateScheduleEvent: vi.fn(),
 }));
+const thread = vi.hoisted(() => vi.fn());
+vi.mock("@/hooks/useMemoQueries", () => ({ useInfiniteMemos: thread }));
+vi.mock("@/hooks/useOutbox", () => ({ useOutboxItems: () => [] }));
+vi.mock("@/components/MemoEditor", () => ({
+  MemoEditor: ({ draft, discussion }: { draft: { space: string; scope: string }; discussion: { title: string; tag: string } }) => (
+    <div data-testid="composer">{[draft.space, draft.scope, discussion.tag, discussion.title].join("|")}</div>
+  ),
+}));
+vi.mock("@/components/MemoView", () => ({ default: ({ memo }: { memo: { content: string } }) => <div>{memo.content}</div> }));
+vi.mock("@/contexts/NewMemoContext", () => ({ NewMemoProvider: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock("@/hooks/useFilteredMemoStats", () => ({
   useFilteredMemoStats: () => ({ tags: { "event/small": 1, "event/big": 4, "event/show": 8 } }),
 }));
@@ -90,6 +100,73 @@ describe("Space schedules", () => {
       total: 1,
       nextOffset: 0,
     }));
+  it("navigates the dashboard, performer and venue histories and opens space-only threads without publishing", async () => {
+    setup(false);
+    thread.mockReturnValue({ data: { pages: [{ memos: [{ name: "memos/hello", content: "一起去看演出" }] }] } });
+    const star = { ...artist, discussionTag: "catalog/artist/abc" };
+    const hall = { ...venue, discussionTag: "catalog/venue/def" };
+    const concert = { ...show, discussionTag: "catalog/show/123", item: { ...show.item, date: "2027-03-02" } };
+    rpc.listScheduleCatalog.mockImplementation(async ({ view, artistKey, venueKey }) => {
+      if (view === "STATS")
+        return {
+          stats: {
+            eventCount: 8,
+            artistCount: 3,
+            venueCount: 2,
+            upcomingCount: 1,
+            firstDay: "2026-04-01",
+            lastDay: "2027-03-02",
+            years: [
+              { year: "2027", eventCount: 1 },
+              { year: "2026", eventCount: 7 },
+            ],
+            topArtists: artistKey ? [{ ...star, name: "Guest", key: "eventernote:7" }] : [star],
+            topVenues: venueKey ? [] : [hall],
+          },
+        };
+      return { events: [concert], total: 1, profiles: [], nextOffset: 0 };
+    });
+    fireEvent.click(screen.getByRole("button", { name: "共享资料库" }));
+    fireEvent.click(screen.getByRole("button", { name: "统计看板" }));
+    expect(await screen.findByText("已收录演出")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /水樹奈々.*1 场/ }));
+    expect(await screen.findByText("常同台的艺人")).toBeVisible();
+    const discuss = async (tag: string, title: string) => {
+      fireEvent.click(screen.getByRole("button", { name: "群内讨论" }));
+      expect(await screen.findByTestId("composer")).toHaveTextContent(["spaces/campus", tag, tag, title].join("|"));
+      expect(thread).toHaveBeenLastCalledWith(
+        expect.objectContaining({ filter: expect.stringContaining('space == "spaces/campus"') }),
+        expect.anything(),
+      );
+      const filter = thread.mock.lastCall?.[0].filter;
+      expect(filter).toContain('visibility in ["SPACE"]');
+      expect(filter).toContain('tag in ["' + tag + '"]');
+      expect(screen.getByText("一起去看演出")).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "收起群内讨论" }));
+    };
+    await discuss(star.discussionTag, star.name);
+    fireEvent.click(screen.getByRole("button", { name: /2027.*1 场/ }));
+    expect(await screen.findByText("2027 · 年度演出")).toBeVisible();
+    await waitFor(() =>
+      expect(rpc.listScheduleCatalog).toHaveBeenCalledWith(
+        expect.objectContaining({ view: "TIMELINE", period: "2027", artistKey: star.key }),
+        expect.anything(),
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Festival Hall.*1 场/ }));
+    expect(await screen.findByText("场馆详情")).toBeVisible();
+    await discuss(hall.discussionTag, hall.name);
+    fireEvent.click(screen.getByRole("button", { name: "场次详情" }));
+    fireEvent.click(screen.getByRole("button", { name: /2027-03-02 · 同日演出/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "场次详情" }));
+    await discuss(concert.discussionTag, concert.item.title);
+    expect(rpc.listScheduleCatalog).toHaveBeenCalledWith(
+      expect.objectContaining({ view: "TIMELINE", period: "2027-03-02", venueKey: "", artistKey: "" }),
+      expect.anything(),
+    );
+    expect(rpc.createScheduleEvent).not.toHaveBeenCalled();
+    expect(rpc.setScheduleFeed).not.toHaveBeenCalled();
+  });
   it("opens shared artist and venue schedules and lets members prepare a submission without publishing", async () => {
     setup(false);
     library();

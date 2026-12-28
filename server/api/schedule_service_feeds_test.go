@@ -26,7 +26,7 @@ func TestScheduleCatalogPermissions(t *testing.T) {
 	admin, viewer := userCtx(ctx, owner.ID), userCtx(ctx, member.ID)
 	space, err := s.CreateSpace(admin, &apipb.CreateSpaceRequest{Space: &apipb.Space{Title: "Concerts"}})
 	require.NoError(t, err)
-	q := &apipb.ListScheduleCatalogRequest{Parent: space.Name}
+	q := &apipb.ListScheduleCatalogRequest{Parent: space.Name, View: "STATS"}
 	_, err = s.ListScheduleCatalog(viewer, q)
 	require.Equal(t, codes.NotFound, status.Code(err))
 	inviteAndAcceptSpaceTestUser(ctx, t, s, owner, member, space, apipb.SpaceMember_USER)
@@ -56,6 +56,9 @@ func TestScheduleCatalogPermissions(t *testing.T) {
 			require.Empty(t, res.Events[0].Item.Uid)
 			require.False(t, res.Events[0].Subscribed)
 			require.Equal(t, "DATE_ONLY", res.Events[0].Item.Status)
+			require.Equal(t, schedule.CatalogDiscussionTag("artist", "eventernote:28"), res.Events[0].Artists[0].DiscussionTag)
+			require.Equal(t, schedule.CatalogDiscussionTag("venue", "place:17"), res.Events[0].Venue.DiscussionTag)
+			require.Equal(t, schedule.CatalogDiscussionTag("show", "eventernote:/events/101"), res.Events[0].DiscussionTag)
 		}
 	}
 	q.Query = "水树奈奈"
@@ -68,6 +71,19 @@ func TestScheduleCatalogPermissions(t *testing.T) {
 		require.NotNil(t, res.Archive)
 		require.NotEmpty(t, res.Archive.HistoryDay)
 		require.Zero(t, res.Total)
+	}
+	stats, err := s.ListScheduleCatalog(viewer, &apipb.ListScheduleCatalogRequest{Parent: space.Name, View: "STATS"})
+	require.NoError(t, err)
+	require.NotNil(t, stats.Stats)
+	for _, bad := range []*apipb.ListScheduleCatalogRequest{
+		{View: "STATS", ArtistKey: "eventernote:1", VenueKey: "place:1"},
+		{View: "TIMELINE", Period: "2029-02-29"},
+		{View: "TIMELINE", Period: ""},
+		{View: "EVENTS", Period: "2030"},
+	} {
+		bad.Parent = space.Name
+		_, err = s.ListScheduleCatalog(viewer, bad)
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
 	}
 	q.Offset = -1
 	_, err = s.ListScheduleCatalog(admin, q)

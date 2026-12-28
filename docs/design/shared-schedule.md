@@ -149,7 +149,7 @@
 - 资料库只写入公开网站的解析结果。群内手填内容、投稿、讨论、个人计划、关注和本地 ICS 文件不进入资料库。只有本群的日程标识和订阅状态会随查询返回。管理员暂停订阅只影响本群。至少一个群仍在订阅时，后台继续维护该来源。
 - 数据库版本 26.12.7。三种驱动的 `06__add_schedule_catalog.sql` 增加实例级 `schedule_catalog` 表，按来源保存最近成功的公开快照、检查状态和下次检查时间。刷新任务先取得两分钟的数据库租约，超时可由其他进程接手。发布时保留各群独立的日程版本与关联。升级后已有的公开订阅会在下一轮检查时填充资料库。
 - 检查失败时提示资料过期，最多保留最近七天成功获取的结果。失去全部订阅的按群来源停止刷新，后台每日清理超过七天未检查的闲置记录。已结束的演出会从近期目录隐藏。清理资料库不会删除群日程。
-- 活跃群成员经 `GET /api/spaces/{uid}/scheduleCatalog` 查询。支持 `view`（EVENTS、LATEST、ARTISTS、VENUES、HISTORY、FORWARD、ALL_ARTISTS、ALL_VENUES）、`query`、`artistKey`、`venueKey` 和 `offset`，下一页使用响应的 `nextOffset`。没有匿名读取入口。
+- 活跃群成员经 `GET /api/spaces/{uid}/scheduleCatalog` 查询。支持 `view`（EVENTS、LATEST、ARTISTS、VENUES、HISTORY、FORWARD、ALL_ARTISTS、ALL_VENUES、STATS、TIMELINE）、`query`、`artistKey`、`venueKey` 和 `offset`，下一页使用响应的 `nextOffset`。没有匿名读取入口。
 
 ### Eventernote 自动发现
 
@@ -167,12 +167,21 @@
 - 普通错误一小时后重试，再失败则间隔一天。第一页连续两次返回 404 时跳过该日，后续分页缺失保留待重试。HTTP 401、403、429 令同一实例的 Eventernote 任务暂停 24 小时，重启后仍有效。部署前请核对[站点条款](https://www.eventernote.com/pages/termsofservice)，大规模或对外使用请先[联系站方](https://www.eventernote.com/pages/contact)确认许可。
 - 数据库版本 26.12.8。三种驱动的 `07__add_schedule_archive.sql` 增加 `schedule_archive_event` 和 `schedule_archive_credit`。同场按活动编号更新出演者和场馆，旧快照不能覆盖新结果。每页数据与 `schedule_catalog` 中的 `eventernote:archive` 进度在同一事务中提交。档案和进度不参与近期快照的七天清理，关闭发现也会保留。备份和容量规划应包含这些表。
 
+### 资料库统计、详情与群内讨论
+
+- 「群日历 → 共享资料库 → 统计看板」展示已收录演出、今日及以后的场次、出演艺人或组合、场馆数量和起止日期。历年场次按日本日期归类，包括只有日期的活动及仍需核对的记录。只统计 Eventernote 档案，不统计群成员、出席意向、关注、帖子或群内日程。
+- 选择年份会列出当年场次，选择排行中的艺人或场馆可进入详情。艺人详情列出同台艺人、演出场馆及各自的场次，场馆详情列出在该场馆登台的艺人。同一场出现的艺人按编号各计一次，同台只代表出现在同一场次名单。排行最多显示前五名，数量相同时按资料编号排序。点击详情中的年份保留当前艺人或场馆。
+- 展开「场次详情」可看出演名单、场馆、入场与起止时间、来源及核对提示。点「同日演出」可跨艺人和场馆查看当天收录的活动。年度和同日列表用于查阅，发布和投稿沿用近期列表入口。
+- 艺人、场馆、演出均可打开「群内讨论」，不用先发布日程。资料库话题以 `catalog/对象类型/标识摘要` 作为标签，近期和历史使用同一资料编号。已有群日程的 `event/日程编号` 讨论独立保留。讨论沿用群内帖子、回复、同行和约拍模板，发帖固定本群可见，读取时同时限定当前群、群内可见性和话题。跨群共享资料不会共享讨论。
+- 成员调用 `ListScheduleCatalog` 时，`view=STATS` 可选填 `artistKey` 或 `venueKey` 之一。统计按整个范围计算，不受列表分页与搜索框影响。`view=TIMELINE` 使用 `period` 指定四位年份或 `YYYY-MM-DD` 日期，支持继续按艺人、场馆或关键字筛选。页面打开时统计每两分钟刷新一次。
+
 ## 验证入口
 
 - 运行 `go test ./core/schedule -run TestDiscovery` 检查零订阅发现、跨群读取、去重、失效和退避。设置 `MEMOS_TEST_DISCOVERY=1` 后运行 `go test -v ./core/schedule -run '^TestDiscoveryLive$' -count=1` 会用临时测试库读取两个公开页面。
 
 - 跨群同步、缓存、并发接管、权限、分页与隔离用例运行 `go test ./core/schedule ./server/api -run 'TestCatalog|TestScheduleCatalog|TestScheduleFeedLifecycle'`。
 
+- 统计、时间范围和讨论隔离验证运行 `go test ./core/schedule ./server/api ./server/api/test -run "TestArchiveStatisticsAndTimeline|TestScheduleCatalog"`。
 - 历史档案离线测试运行 `go test ./core/schedule -run TestArchive`。设置 `MEMOS_TEST_ARCHIVE=1` 后运行 `go test -v ./core/schedule -run TestArchiveLive -count=1`，会用临时测试库核对 2025 年 12 月 28 日前两页，测试不填充部署库。
 - Eventernote 离线用例运行 `go test ./core/schedule -run TestEventernote`。设置 `MEMOS_TEST_EVENTERNOTE=1` 后运行 `go test -v ./core/schedule -run TestEventernoteLive -count=1` 会请求一次公开艺人页。
 

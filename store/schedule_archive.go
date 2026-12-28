@@ -22,9 +22,9 @@ type ArchiveCredit struct {
 
 // ArchiveQuery selects a directory or a page of event records.
 type ArchiveQuery struct {
-	Kind, Artist, Venue, Search, Today string
-	Upcoming                           bool
-	Limit, Offset                      int
+	Kind, Artist, Venue, Search, Today, Period string
+	Upcoming                                   bool
+	Limit, Offset                              int
 }
 
 // ArchiveResult holds one page from the public archive.
@@ -97,6 +97,16 @@ func (s *Store) SearchArchive(ctx context.Context, q ArchiveQuery) (ArchiveResul
 			order = " ORDER BY e.event_day,e.start_ts,e.event_key"
 		}
 		args = []any{q.Today}
+		if q.Period != "" {
+			from, to := q.Period, q.Period
+			if len(q.Period) == 4 {
+				from += "-01-01"
+				to += "-12-31"
+			}
+			where = " FROM schedule_archive_event e WHERE e.event_day BETWEEN ? AND ?"
+			order = " ORDER BY e.event_day,e.start_ts,e.event_key"
+			args = []any{from, to}
+		}
 		for _, key := range []string{q.Artist, q.Venue} {
 			if key != "" {
 				where += " AND EXISTS (SELECT 1 FROM schedule_archive_credit c WHERE c.event_key=e.event_key AND c.profile_key=?)"

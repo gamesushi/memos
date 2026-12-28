@@ -2349,6 +2349,11 @@ paths:
                   schema:
                     type: integer
                     format: int32
+                - name: period
+                  in: query
+                  description: Exact JST year or calendar day for the TIMELINE view.
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -5092,6 +5097,10 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/ScheduleArchiveProgress'
                     description: Progress of the instance-wide date and page scans.
+                stats:
+                    allOf:
+                        - $ref: '#/components/schemas/ScheduleCatalogStats'
+                    description: Archive-wide or scoped to one artist or venue, only in the STATS view.
         ListScheduleEventsResponse:
             type: object
             properties:
@@ -5850,6 +5859,8 @@ components:
                         $ref: '#/components/schemas/ScheduleCatalogProfile'
                 venue:
                     $ref: '#/components/schemas/ScheduleCatalogProfile'
+                discussionTag:
+                    type: string
         ScheduleCatalogProfile:
             type: object
             properties:
@@ -5858,6 +5869,47 @@ components:
                 name:
                     type: string
                 url:
+                    type: string
+                eventCount:
+                    type: integer
+                    format: int32
+                discussionTag:
+                    type: string
+        ScheduleCatalogStats:
+            type: object
+            properties:
+                eventCount:
+                    type: integer
+                    format: int32
+                upcomingCount:
+                    type: integer
+                    format: int32
+                artistCount:
+                    type: integer
+                    format: int32
+                venueCount:
+                    type: integer
+                    format: int32
+                firstDay:
+                    type: string
+                lastDay:
+                    type: string
+                years:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ScheduleCatalogYear'
+                topArtists:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ScheduleCatalogProfile'
+                topVenues:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ScheduleCatalogProfile'
+        ScheduleCatalogYear:
+            type: object
+            properties:
+                year:
                     type: string
                 eventCount:
                     type: integer

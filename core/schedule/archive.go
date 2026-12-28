@@ -318,7 +318,15 @@ func searchArchive(ctx context.Context, s *store.Store, q CatalogQuery, now time
 	}
 	page.Archive = &p
 	today := now.In(time.FixedZone("JST", 9*3600)).Format(time.DateOnly)
-	filter := store.ArchiveQuery{Search: catalogName(q.Query), Artist: q.ArtistKey, Venue: q.VenueKey, Upcoming: q.View == "FORWARD", Today: today, Offset: q.Offset, Limit: catalogPageSize}
+	if q.View == "STATS" {
+		stats, err := s.ScheduleArchiveStats(ctx, today, q.ArtistKey, q.VenueKey)
+		if err != nil {
+			return page, err
+		}
+		page.Stats = &stats
+		return page, nil
+	}
+	filter := store.ArchiveQuery{Period: q.Period, Search: catalogName(q.Query), Artist: q.ArtistKey, Venue: q.VenueKey, Upcoming: q.View == "FORWARD", Today: today, Offset: q.Offset, Limit: catalogPageSize}
 	if q.View == "ALL_ARTISTS" || q.View == "ALL_VENUES" {
 		filter.Kind = strings.TrimPrefix(q.View, "ALL_")
 	}
@@ -331,14 +339,7 @@ func searchArchive(ctx context.Context, s *store.Store, q CatalogQuery, now time
 		page.Next = q.Offset + catalogPageSize
 	}
 	for _, row := range data.Profiles {
-		profile := CatalogProfile{Key: row.Key, Name: row.Name, Count: row.Count}
-		if id := EventernoteID(row.Key); id != "" {
-			profile.URL = eventernoteSite + "/actors/" + id
-		}
-		if id, ok := strings.CutPrefix(row.Key, "place:"); ok {
-			profile.URL = eventernoteSite + "/places/" + id
-		}
-		page.Profiles = append(page.Profiles, profile)
+		page.Profiles = append(page.Profiles, ArchiveProfile(row))
 	}
 	for _, row := range data.Events {
 		var item Listing

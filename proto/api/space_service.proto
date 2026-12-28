@@ -675,6 +675,8 @@ message ListScheduleCatalogRequest {
   string artist_key = 4;
   string venue_key = 5;
   int32 offset = 6;
+  // Exact JST year or calendar day for the TIMELINE view.
+  string period = 7;
 }
 
 message ScheduleCatalogProfile {
@@ -682,6 +684,7 @@ message ScheduleCatalogProfile {
   string name = 2;
   string url = 3;
   int32 event_count = 4;
+  string discussion_tag = 5;
 }
 
 message ScheduleCatalogEvent {
@@ -694,6 +697,7 @@ message ScheduleCatalogEvent {
   ScheduleFeedItem item = 7;
   repeated ScheduleCatalogProfile artists = 8;
   ScheduleCatalogProfile venue = 9;
+  string discussion_tag = 10;
 }
 
 message ListScheduleCatalogResponse {
@@ -705,6 +709,25 @@ message ListScheduleCatalogResponse {
   repeated ScheduleDiscoveryStatus discovery = 5;
   // Progress of the instance-wide date and page scans.
   ScheduleArchiveProgress archive = 6;
+  // Archive-wide or scoped to one artist or venue, only in the STATS view.
+  ScheduleCatalogStats stats = 7;
+}
+
+message ScheduleCatalogYear {
+  string year = 1;
+  int32 event_count = 2;
+}
+
+message ScheduleCatalogStats {
+  int32 event_count = 1;
+  int32 upcoming_count = 2;
+  int32 artist_count = 3;
+  int32 venue_count = 4;
+  string first_day = 5;
+  string last_day = 6;
+  repeated ScheduleCatalogYear years = 7;
+  repeated ScheduleCatalogProfile top_artists = 8;
+  repeated ScheduleCatalogProfile top_venues = 9;
 }
 
 message ScheduleDiscoveryStatus {

@@ -83,6 +83,58 @@ func TestArchiveResumeAndSearch(t *testing.T) {
 	require.Empty(t, local)
 }
 
+func TestArchiveStatisticsAndTimeline(t *testing.T) {
+	ctx := t.Context()
+	s := teststore.NewTestingStore(ctx, t)
+	defer s.Close()
+	group, _ := discoverySpace(t, s, "archive-stats")
+	now := time.Date(2030, 4, 1, 16, 0, 0, 0, time.UTC) // April 2 in Tokyo.
+	search := func(q CatalogQuery) CatalogPage {
+		t.Helper()
+		page, err := SearchCatalog(ctx, s, group, q, now)
+		require.NoError(t, err)
+		return page
+	}
+	require.Zero(t, search(CatalogQuery{View: "STATS"}).Stats.Events)
+	credit := func(id string) store.ArchiveCredit {
+		return store.ArchiveCredit{Key: "eventernote:" + id, Kind: "ARTISTS", Name: "Performer " + id}
+	}
+	hall := store.ArchiveCredit{Kind: "VENUES", Key: "place:2", Name: "Hall"}
+	rows := []store.ArchiveEvent{
+		{Key: "/events/1", Day: "2029-12-31", Payload: "{}", Observed: 1, Credits: []store.ArchiveCredit{credit("1"), credit("2"), hall}},
+		{Key: "/events/2", Day: "2030-04-01", Payload: "{}", Observed: 1, Credits: []store.ArchiveCredit{credit("1"), credit("2"), credit("3"), credit("4"), credit("5"), credit("6"), credit("7"), hall}},
+		{Key: "/events/3", Day: "2030-04-02", Payload: "{}", Observed: 1, Credits: []store.ArchiveCredit{credit("3")}},
+	}
+	c, ok, err := s.ClaimCatalogSource(ctx, archiveSource, now.Unix())
+	require.NoError(t, err)
+	require.True(t, ok)
+	require.NoError(t, s.SaveCatalogPage(ctx, c, rows))
+	stats := search(CatalogQuery{View: "STATS"}).Stats
+	require.Equal(t, 3, stats.Events)
+	require.Equal(t, 1, stats.Upcoming)
+	require.Equal(t, 7, stats.Artists)
+	require.Len(t, stats.TopArtists, 5)
+	require.Equal(t, 1, stats.Venues)
+	require.Equal(t, "2029-12-31", stats.FirstDay)
+	require.Equal(t, "2030-04-02", stats.LastDay)
+	require.Equal(t, []store.ArchiveYear{{Year: "2030", Count: 2}, {Year: "2029", Count: 1}}, stats.Years)
+	artist := search(CatalogQuery{View: "STATS", ArtistKey: credit("1").Key}).Stats
+	require.Equal(t, 6, artist.Artists)
+	require.Equal(t, 2, artist.Events)
+	require.Zero(t, artist.Upcoming)
+	require.Equal(t, credit("2").Key, artist.TopArtists[0].Key)
+	require.Equal(t, 2, artist.TopArtists[0].Count)
+	require.Equal(t, 2, artist.TopVenues[0].Count)
+	venue := search(CatalogQuery{View: "STATS", VenueKey: hall.Key}).Stats
+	require.Equal(t, 7, venue.Artists)
+	require.Equal(t, 2, venue.Events)
+	require.Empty(t, venue.TopVenues)
+	require.Equal(t, 2, search(CatalogQuery{View: "TIMELINE", Period: "2030"}).Total)
+	require.Equal(t, 1, search(CatalogQuery{View: "TIMELINE", Period: "2030", VenueKey: hall.Key}).Total)
+	require.Zero(t, search(CatalogQuery{View: "TIMELINE", Period: "2030-04-02", ArtistKey: credit("1").Key}).Total)
+	require.Equal(t, 1, search(CatalogQuery{View: "TIMELINE", Period: "2030-04-02"}).Total)
+}
+
 func TestArchiveRecovery(t *testing.T) {
 	t.Setenv("MEMOS_EVENTERNOTE_DISCOVERY", "on")
 	ctx := t.Context()

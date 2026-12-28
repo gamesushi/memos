@@ -3,6 +3,8 @@ package schedule
 import (
 	"cmp"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"slices"
 	"strings"
@@ -18,8 +20,8 @@ const catalogPageSize = 24
 
 // CatalogQuery selects events or a directory of artists or venues.
 type CatalogQuery struct {
-	View, Query, ArtistKey, VenueKey string
-	Offset                           int
+	View, Query, ArtistKey, VenueKey, Period string
+	Offset                                   int
 }
 
 // CatalogProfile identifies an artist or venue across source listings.
@@ -41,10 +43,30 @@ type CatalogEvent struct {
 // CatalogPage contains a stable page of one directory.
 type CatalogPage struct {
 	Archive     *ArchiveProgress
+	Stats       *store.ArchiveStats
 	Discovery   []DiscoveryInfo
 	Events      []CatalogEvent
 	Profiles    []CatalogProfile
 	Total, Next int
+}
+
+// CatalogDiscussionTag keeps topics stable across renames, sources and date
+// changes. A topic always needs a space filter when reading or writing posts.
+func CatalogDiscussionTag(kind, key string) string {
+	digest := sha256.Sum256([]byte(key))
+	return "catalog/" + kind + "/" + hex.EncodeToString(digest[:16])
+}
+
+// ArchiveProfile converts a credit into a navigable directory entry.
+func ArchiveProfile(row store.ArchiveCredit) CatalogProfile {
+	profile := CatalogProfile{Key: row.Key, Name: row.Name, Count: row.Count}
+	if id := EventernoteID(row.Key); id != "" {
+		profile.URL = eventernoteSite + "/actors/" + id
+	}
+	if id, ok := strings.CutPrefix(row.Key, "place:"); ok {
+		profile.URL = eventernoteSite + "/places/" + id
+	}
+	return profile
 }
 
 func catalogName(s string) string {
@@ -128,7 +150,8 @@ func catalogLabel(source string, l Listing) string {
 // SearchCatalog projects the artist and venue directories from the same persisted
 // snapshots as the event index. No group-created event is ever a catalog input.
 func SearchCatalog(ctx context.Context, s *store.Store, spaceID int32, q CatalogQuery, now time.Time) (CatalogPage, error) {
-	if q.View == "HISTORY" || q.View == "FORWARD" || q.View == "ALL_ARTISTS" || q.View == "ALL_VENUES" {
+	switch q.View {
+	case "HISTORY", "FORWARD", "ALL_ARTISTS", "ALL_VENUES", "STATS", "TIMELINE":
 		return searchArchive(ctx, s, q, now)
 	}
 	var page CatalogPage

@@ -10,9 +10,8 @@ import { State } from "@/types/proto/api/common_pb";
 import { Visibility } from "@/types/proto/api/memo_service_pb";
 import { labels } from "./fanEvents";
 
-export default function EventDiscussion({ space, uid, title, zh }: { space: string; uid: string; title: string; zh: boolean }) {
+export default function EventDiscussion({ space, tag, title, zh }: { space: string; tag: string; title: string; zh: boolean }) {
   const l = labels(zh);
-  const tag = "event/" + uid;
   const [mode, setMode] = useState<"chat" | "companion" | "photo">("chat");
   const actions = zh
     ? { chat: "普通讨论", companion: "寻找同行", photo: "Cosplay 约拍" }

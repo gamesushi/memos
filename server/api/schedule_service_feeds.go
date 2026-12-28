@@ -33,33 +33,64 @@ func (s *APIService) ListScheduleCatalog(ctx context.Context, r *apipb.ListSched
 	if err != nil {
 		return nil, err
 	}
-	if !slices.Contains([]string{"", "EVENTS", "ARTISTS", "VENUES", "LATEST", "HISTORY", "FORWARD", "ALL_ARTISTS", "ALL_VENUES"}, r.View) || r.Offset < 0 || len(r.Query) > 1024 || len(r.ArtistKey) > 2048 || len(r.VenueKey) > 2048 {
+	if !slices.Contains([]string{"", "EVENTS", "ARTISTS", "VENUES", "LATEST", "HISTORY", "FORWARD", "ALL_ARTISTS", "ALL_VENUES", "STATS", "TIMELINE"}, r.View) || r.Offset < 0 || len(r.Query) > 1024 || len(r.ArtistKey) > 2048 || len(r.VenueKey) > 2048 {
 		return nil, status.Error(codes.InvalidArgument, "invalid catalog query")
 	}
-	page, err := schedule.SearchCatalog(ctx, s.Store, m.SpaceID, schedule.CatalogQuery{View: r.View, Query: r.Query, ArtistKey: r.ArtistKey, VenueKey: r.VenueKey, Offset: int(r.Offset)}, time.Now())
+	if r.View == "TIMELINE" {
+		layout := time.DateOnly
+		if len(r.Period) == 4 {
+			layout = "2006"
+		}
+		if _, err := time.Parse(layout, r.Period); err != nil {
+			return nil, status.Error(codes.InvalidArgument, "invalid archive period")
+		}
+	} else if r.Period != "" {
+		return nil, status.Error(codes.InvalidArgument, "unexpected archive period")
+	}
+	if r.View == "STATS" && (r.ArtistKey != "" && r.VenueKey != "" || r.Offset != 0 || r.Query != "") {
+		return nil, status.Error(codes.InvalidArgument, "invalid statistics scope")
+	}
+	page, err := schedule.SearchCatalog(ctx, s.Store, m.SpaceID, schedule.CatalogQuery{Period: r.Period, View: r.View, Query: r.Query, ArtistKey: r.ArtistKey, VenueKey: r.VenueKey, Offset: int(r.Offset)}, time.Now())
 	if err != nil {
 		return nil, status.Error(codes.Internal, "cannot load shared catalog")
 	}
-	profile := func(p schedule.CatalogProfile) *apipb.ScheduleCatalogProfile {
-		return &apipb.ScheduleCatalogProfile{Key: p.Key, Name: p.Name, Url: p.URL, EventCount: int32(p.Count)}
+	profile := func(kind string, p schedule.CatalogProfile) *apipb.ScheduleCatalogProfile {
+		return &apipb.ScheduleCatalogProfile{DiscussionTag: schedule.CatalogDiscussionTag(kind, p.Key), Key: p.Key, Name: p.Name, Url: p.URL, EventCount: int32(p.Count)}
 	}
 	out := &apipb.ListScheduleCatalogResponse{Total: int32(page.Total), NextOffset: int32(page.Next)}
 	if p := page.Archive; p != nil {
 		out.Archive = &apipb.ScheduleArchiveProgress{Status: p.Status, HistoryDay: p.History.Day, HistoryPage: int32(p.History.Page), UpcomingDay: p.Upcoming.Day, UpcomingPage: int32(p.Upcoming.Page), SyncedAt: feedTime(p.Synced), NextCheck: feedTime(p.Next), PendingRetries: int32(len(p.Retries)), PagesRead: int32(p.Pages)}
 	}
+	if stats := page.Stats; stats != nil {
+		info := &apipb.ScheduleCatalogStats{EventCount: int32(stats.Events), UpcomingCount: int32(stats.Upcoming), ArtistCount: int32(stats.Artists), VenueCount: int32(stats.Venues), FirstDay: stats.FirstDay, LastDay: stats.LastDay}
+		for _, y := range stats.Years {
+			info.Years = append(info.Years, &apipb.ScheduleCatalogYear{Year: y.Year, EventCount: int32(y.Count)})
+		}
+		for _, a := range stats.TopArtists {
+			info.TopArtists = append(info.TopArtists, profile("artist", schedule.ArchiveProfile(a)))
+		}
+		for _, v := range stats.TopVenues {
+			info.TopVenues = append(info.TopVenues, profile("venue", schedule.ArchiveProfile(v)))
+		}
+		out.Stats = info
+	}
 	for _, d := range page.Discovery {
 		out.Discovery = append(out.Discovery, &apipb.ScheduleDiscoveryStatus{Source: d.Source, Status: d.Status, SyncedAt: feedTime(d.Synced), NextCheck: feedTime(d.Next)})
 	}
+	kind := "artist"
+	if r.View == "VENUES" || r.View == "ALL_VENUES" {
+		kind = "venue"
+	}
 	for _, p := range page.Profiles {
-		out.Profiles = append(out.Profiles, profile(p))
+		out.Profiles = append(out.Profiles, profile(kind, p))
 	}
 	for _, e := range page.Events {
-		entry := &apipb.ScheduleCatalogEvent{Key: e.Key, Source: e.Source, SourceLabel: e.Label, SyncedAt: feedTime(e.Synced), Stale: e.Stale, Subscribed: e.Subscribed, Item: scheduleFeedItem(e.Item)}
+		entry := &apipb.ScheduleCatalogEvent{DiscussionTag: schedule.CatalogDiscussionTag("show", e.Key), Key: e.Key, Source: e.Source, SourceLabel: e.Label, SyncedAt: feedTime(e.Synced), Stale: e.Stale, Subscribed: e.Subscribed, Item: scheduleFeedItem(e.Item)}
 		if e.Venue.Key != "" {
-			entry.Venue = profile(e.Venue)
+			entry.Venue = profile("venue", e.Venue)
 		}
 		for _, a := range e.Artists {
-			entry.Artists = append(entry.Artists, profile(a))
+			entry.Artists = append(entry.Artists, profile("artist", a))
 		}
 		out.Events = append(out.Events, entry)
 	}

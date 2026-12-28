@@ -4,6 +4,7 @@ import type { FanPlans } from "@/hooks/useFanPlans";
 import { type CatalogView, useScheduleCatalog } from "@/hooks/useScheduleCatalog";
 import { useScheduleFeeds, useToggleScheduleFeed } from "@/hooks/useScheduleFeeds";
 import type { ScheduleCatalogProfile } from "@/types/proto/api/space_service_pb";
+import { CatalogDiscussion, CatalogStats, type CatalogFocus as Focus, ProfileStats } from "./CatalogDetails";
 import { type Featured, normalizeSearch, sourceURL } from "./fanEvents";
 
 type Props = {
@@ -17,8 +18,7 @@ type Props = {
   onEvent: (start: string, uid: string) => void;
   manage: () => void;
 };
-type Focus = { kind: "ARTISTS" | "VENUES"; profile: ScheduleCatalogProfile };
-const views = ["EVENTS", "LATEST", "ARTISTS", "VENUES", "HISTORY"] as const;
+const views = ["EVENTS", "LATEST", "ARTISTS", "VENUES", "HISTORY", "STATS"] as const;
 const archiveTabs = ["HISTORY", "FORWARD", "ALL_ARTISTS", "ALL_VENUES"] as const;
 
 function ArtistSubscription({
@@ -49,6 +49,7 @@ function ArtistSubscription({
 export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, onEvent, manage }: Props) {
   const [view, setView] = useState<CatalogView>("EVENTS");
   const [focus, setFocus] = useState<Focus>();
+  const [period, setPeriod] = useState("");
   const [search, setSearch] = useState("");
   const [pages, setPages] = useState<number[]>([]);
   const [expanded, setExpanded] = useState("");
@@ -62,14 +63,16 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
     artist?.key ?? "",
     focus?.kind === "VENUES" ? focus.profile.key : "",
     pages.at(-1) ?? 0,
+    period,
   );
   const toggle = useToggleScheduleFeed(viewer, parent, zh);
-  const archive = archiveTabs.some((v) => v === view);
+  const archive = view === "TIMELINE" || archiveTabs.some((v) => v === view);
   const labels = zh
     ? {
         EVENTS: "演出与活动",
         LATEST: "最新收录",
         HISTORY: "历史档案",
+        STATS: "统计看板",
         FORWARD: "今日及以后",
         ALL_ARTISTS: "全部艺人",
         ALL_VENUES: "全部场馆",
@@ -80,18 +83,25 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
         EVENTS: "Events",
         LATEST: "New arrivals",
         HISTORY: "Archive",
+        STATS: "Statistics",
         FORWARD: "Today and later",
         ALL_ARTISTS: "All artists",
         ALL_VENUES: "All venues",
         ARTISTS: "Artists",
         VENUES: "Venues",
       };
-  const choose = (tab: CatalogView, next?: Focus) => {
+  const choose = (tab: CatalogView, next?: Focus, range = "") => {
+    setPeriod(range);
     setView(tab);
     setFocus(next);
     setPages([]);
     setExpanded("");
     setSearch("");
+  };
+  const navigation = {
+    zh,
+    openProfile: (next: Focus) => choose("HISTORY", next),
+    openYear: (year: string) => choose("TIMELINE", focus, year),
   };
   const page = result.data;
   const progress = page?.archive;
@@ -143,6 +153,16 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
               </Button>
             ))}
           </div>
+          {period && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <strong className="mu-heading">
+                {period} · {period.length === 4 ? (zh ? "年度演出" : "Year in events") : zh ? "同日演出" : "Events on this day"}
+              </strong>
+              <Button size="sm" variant="ghost" onClick={() => choose(focus ? "HISTORY" : "STATS", focus)}>
+                {zh ? "返回统计" : "Back to statistics"}
+              </Button>
+            </div>
+          )}
           {progress && (
             <div className="flex flex-col gap-1 rounded-mu-md bg-mu-well/50 p-3 mu-caption">
               <div className="flex flex-wrap justify-between gap-1">
@@ -221,7 +241,12 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
       {focus && (
         <div className="flex flex-col gap-1 rounded-mu-md bg-mu-well/50 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <strong className="mu-heading">{focus.profile.name}</strong>
+            <div className="min-w-0">
+              <span className="mu-caption text-mu-text-secondary">
+                {artist ? (zh ? "艺人详情" : "Artist details") : zh ? "场馆详情" : "Venue details"}
+              </span>
+              <div className="mu-heading break-words">{focus.profile.name}</div>
+            </div>
             <Button
               size="sm"
               variant="ghost"
@@ -262,32 +287,46 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
               {zh ? "个人关注只提醒本群新发布的场次。" : "Personal follows notify you of new events published in this space."}
             </p>
           )}
+          <CatalogDiscussion
+            key={focus.profile.discussionTag}
+            space={parent}
+            tag={focus.profile.discussionTag}
+            title={focus.profile.name}
+            zh={zh}
+          />
+          <ProfileStats key={focus.profile.key} viewer={viewer} parent={parent} focus={focus} {...navigation} />
         </div>
       )}
-      <Input
-        type="search"
-        maxLength={160}
-        aria-label={placeholder}
-        placeholder={placeholder}
-        value={search}
-        onChange={(e) => {
-          setPages([]);
-          setExpanded("");
-          setSearch(e.target.value);
-        }}
-      />
-      <div className="flex items-center justify-between gap-2">
-        <span className="mu-caption text-mu-text-secondary">{page && (zh ? `共 ${page.total} 条` : `${page.total} results`)}</span>
-        {admin && (
-          <Button variant="ghost" size="sm" onClick={manage}>
-            {zh ? "管理本群来源" : "Manage space sources"}
-          </Button>
-        )}
-      </div>
+      {view !== "STATS" && (
+        <>
+          <Input
+            type="search"
+            maxLength={160}
+            aria-label={placeholder}
+            placeholder={placeholder}
+            value={search}
+            onChange={(e) => {
+              setPages([]);
+              setExpanded("");
+              setSearch(e.target.value);
+            }}
+          />
+          <div className="flex items-center justify-between gap-2">
+            <span className="mu-caption text-mu-text-secondary">{page && (zh ? `共 ${page.total} 条` : `${page.total} results`)}</span>
+            {admin && (
+              <Button variant="ghost" size="sm" onClick={manage}>
+                {zh ? "管理本群来源" : "Manage space sources"}
+              </Button>
+            )}
+          </div>
+        </>
+      )}
       {result.isLoading ? (
         <Spinner />
       ) : result.isError ? (
         <Button onClick={() => void result.refetch()}>{zh ? "加载失败，点击重试" : "Retry loading listings"}</Button>
+      ) : view === "STATS" ? (
+        page?.stats && <CatalogStats stats={page.stats} {...navigation} />
       ) : (
         page && (
           <>
@@ -375,6 +414,18 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
                   {item.status === "DATE_ONLY" && <span className="mu-caption">{zh ? "待补时间" : "Time needed"}</span>}
                   {active && (
                     <div className="flex flex-col gap-2 rounded-mu-md bg-mu-well/50 p-3 mu-caption">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <strong className="mu-label">
+                          {item.kind === "convention" ? (zh ? "展会" : "Convention") : zh ? "演出" : "Show"} · {e.artists.length}{" "}
+                          {zh ? "位艺人或组合" : "artists or groups"}
+                        </strong>
+                        {item.date && (
+                          <Button size="sm" variant="ghost" onClick={() => choose("TIMELINE", undefined, item.date)}>
+                            {item.date} · {zh ? "同日演出" : "Same day"}
+                          </Button>
+                        )}
+                      </div>
+                      {!item.startTime && <span>{zh ? "开演时间待确认" : "Start time unconfirmed"}</span>}
                       {item.doors && (
                         <span>
                           {zh ? "入场" : "Doors"} · {item.doors}
@@ -407,6 +458,7 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
                       {e.subscribed && <span>{zh ? "本群已订阅此来源" : "Subscribed in this space"}</span>}
                     </div>
                   )}
+                  {active && <CatalogDiscussion space={parent} tag={e.discussionTag} title={item.title} zh={zh} />}
                   <div className="flex flex-wrap items-center gap-2">
                     <Button size="sm" variant="ghost" aria-expanded={active} onClick={() => setExpanded(active ? "" : e.key)}>
                       {active ? (zh ? "收起" : "Hide") : zh ? "场次详情" : "Details"}
@@ -419,6 +471,7 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
                       <span className="mu-caption">{zh ? "本群另有调整" : "Changed in this space"}</span>
                     ) : (
                       view !== "HISTORY" &&
+                      view !== "TIMELINE" &&
                       item.status !== "CHECK" &&
                       (!archive || !item.startTime || Date.parse(item.startTime) > Date.now()) &&
                       (!e.subscribed || item.status === "DATE_ONLY") && (

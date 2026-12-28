@@ -374,6 +374,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
             )}
             {screen === "library" && (
               <ScheduleCatalog
+                key={data.viewer + "/" + data.parent}
                 viewer={data.viewer}
                 parent={data.parent}
                 admin={admin}
@@ -416,7 +417,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
               <>
                 <strong>{selected.title}</strong>
                 <Suspense fallback={<Spinner />}>
-                  <EventDiscussion space={data.parent} uid={selected.uid} title={selected.title} zh={l === zh} />
+                  <EventDiscussion space={data.parent} tag={"event/" + selected.uid} title={selected.title} zh={l === zh} />
                 </Suspense>
               </>
             )}
