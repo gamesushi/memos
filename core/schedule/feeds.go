@@ -294,7 +294,16 @@ func publicListings(ctx context.Context, s *store.Store, cache map[string]cached
 	}
 	actor := EventernoteID(source) != "" || isDiscovery(source)
 	const host = "eventernote"
-	if actor && cache[host].err != nil {
+	if actor {
+		until, err := s.EventernoteRetryAfter(ctx)
+		if err != nil {
+			return result, err
+		}
+		if until > now.Unix() {
+			cache[host] = cachedListings{err: sourceDenied{}, expires: time.Unix(until, 0)}
+		}
+	}
+	if actor && cache[host].err != nil && cache[host].expires.After(now) {
 		result = cache[host]
 	} else {
 		if actor {
@@ -347,7 +356,20 @@ func publicListings(ctx context.Context, s *store.Store, cache map[string]cached
 		}
 	}
 	c.Next = result.expires.Unix()
-	if err := s.SaveCatalogSource(ctx, c); err != nil {
+	var records []store.ArchiveEvent
+	if actor && result.err == nil {
+		var fresh []Listing
+		for _, l := range result.items {
+			if l.Observed == 0 || l.Observed == now.Unix() {
+				fresh = append(fresh, l)
+			}
+		}
+		records, err = archiveRows(fresh, now)
+		if err != nil {
+			return result, err
+		}
+	}
+	if err := s.SaveCatalogPage(ctx, c, records); err != nil {
 		return cachedListings{}, err
 	}
 	cache[source] = result
@@ -437,6 +459,9 @@ func RunFeeds(ctx context.Context, s *store.Store) {
 		}
 		if err := syncDiscovery(ctx, s, cache, readPage, time.Now()); err != nil && ctx.Err() == nil {
 			slog.Warn("could not refresh Eventernote discovery", "error", err)
+		}
+		if err := syncArchive(ctx, s, cache, readPage, time.Now()); err != nil && ctx.Err() == nil {
+			slog.Warn("could not update Eventernote archive", "error", err)
 		}
 		select {
 		case <-ctx.Done():

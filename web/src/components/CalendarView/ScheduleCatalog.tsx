@@ -18,7 +18,8 @@ type Props = {
   manage: () => void;
 };
 type Focus = { kind: "ARTISTS" | "VENUES"; profile: ScheduleCatalogProfile };
-const views = ["EVENTS", "LATEST", "ARTISTS", "VENUES"] as const;
+const views = ["EVENTS", "LATEST", "ARTISTS", "VENUES", "HISTORY"] as const;
+const archiveTabs = ["HISTORY", "FORWARD", "ALL_ARTISTS", "ALL_VENUES"] as const;
 
 function ArtistSubscription({
   viewer,
@@ -63,9 +64,28 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
     pages.at(-1) ?? 0,
   );
   const toggle = useToggleScheduleFeed(viewer, parent, zh);
+  const archive = archiveTabs.some((v) => v === view);
   const labels = zh
-    ? { EVENTS: "演出与活动", LATEST: "最新收录", ARTISTS: "明星与组合", VENUES: "场馆" }
-    : { EVENTS: "Events", LATEST: "New arrivals", ARTISTS: "Artists", VENUES: "Venues" };
+    ? {
+        EVENTS: "演出与活动",
+        LATEST: "最新收录",
+        HISTORY: "历史档案",
+        FORWARD: "今日及以后",
+        ALL_ARTISTS: "全部艺人",
+        ALL_VENUES: "全部场馆",
+        ARTISTS: "明星与组合",
+        VENUES: "场馆",
+      }
+    : {
+        EVENTS: "Events",
+        LATEST: "New arrivals",
+        HISTORY: "Archive",
+        FORWARD: "Today and later",
+        ALL_ARTISTS: "All artists",
+        ALL_VENUES: "All venues",
+        ARTISTS: "Artists",
+        VENUES: "Venues",
+      };
   const choose = (tab: CatalogView, next?: Focus) => {
     setView(tab);
     setFocus(next);
@@ -74,13 +94,31 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
     setSearch("");
   };
   const page = result.data;
+  const progress = page?.archive;
+  const jobLabels: Record<string, string> = zh
+    ? { BLOCKED: "访问受限", GAP: "日期页缺失", ERROR: "读取失败", OFF: "已关闭", OK: "自动补全中", QUEUED: "等待首次检查" }
+    : {
+        BLOCKED: "Access limited",
+        GAP: "Missing date page",
+        ERROR: "Read failed",
+        OFF: "Off",
+        OK: "Collecting",
+        QUEUED: "Waiting for first check",
+      };
+  const profileView = archive ? (view === "FORWARD" ? "FORWARD" : "HISTORY") : "EVENTS";
   const profileURL = sourceURL(focus?.profile.url);
   const placeholder = zh ? "搜索艺人、演出或场馆" : "Search artists, events or venues";
   return (
     <>
       <div className="flex flex-wrap items-center gap-1">
         {views.map((v) => (
-          <Button key={v} size="sm" variant={view === v ? "primary" : "ghost"} aria-pressed={view === v} onClick={() => choose(v)}>
+          <Button
+            key={v}
+            size="sm"
+            variant={(v === "HISTORY" ? archive : view === v) ? "primary" : "ghost"}
+            aria-pressed={v === "HISTORY" ? archive : view === v}
+            onClick={() => choose(v)}
+          >
             {labels[v]}
           </Button>
         ))}
@@ -90,6 +128,58 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
           ? "公开资料由各群共享。自动发现的活动不会直接发布到本群。"
           : "Public listings are shared across spaces. Discovered events stay out of this calendar until published."}
       </p>
+      {archive && (
+        <>
+          <div className="flex flex-wrap gap-1">
+            {archiveTabs.map((tab) => (
+              <Button
+                size="sm"
+                key={tab}
+                variant={view === tab ? "primary" : "ghost"}
+                aria-pressed={view === tab}
+                onClick={() => choose(tab, tab === "HISTORY" || tab === "FORWARD" ? focus : undefined)}
+              >
+                {tab === "HISTORY" ? (zh ? "往期演出" : "Past events") : labels[tab]}
+              </Button>
+            ))}
+          </div>
+          {progress && (
+            <div className="flex flex-col gap-1 rounded-mu-md bg-mu-well/50 p-3 mu-caption">
+              <div className="flex flex-wrap justify-between gap-1">
+                <strong>Eventernote · {jobLabels[progress.status]}</strong>
+                <span>
+                  {zh
+                    ? `已读取 ${progress.pagesRead} 页 · 待重试 ${progress.pendingRetries} 页`
+                    : `${progress.pagesRead} pages read · ${progress.pendingRetries} pending retries`}
+                </span>
+              </div>
+              <span>
+                {zh ? "下一历史页" : "Next past date"} · {progress.historyDay} ·{" "}
+                {zh ? `第 ${progress.historyPage} 页` : `Page ${progress.historyPage}`}
+              </span>
+              <span>
+                {zh ? "下一近期页" : "Next upcoming date"} · {progress.upcomingDay} ·{" "}
+                {zh ? `第 ${progress.upcomingPage} 页` : `Page ${progress.upcomingPage}`}
+              </span>
+              {progress.syncedAt && (
+                <span className="text-mu-text-secondary">
+                  {zh ? "最近成功" : "Last successful page"} · {time(Date.parse(progress.syncedAt))}
+                </span>
+              )}
+              {progress.status !== "OFF" && progress.nextCheck && (
+                <span className="text-mu-text-secondary">
+                  {zh ? "下次检查" : "Next check"} · {time(Date.parse(progress.nextCheck))}
+                </span>
+              )}
+              <span className="text-mu-text-secondary">
+                {zh
+                  ? "按日本日期归档。数量仅统计已收录资料，可搜索年份、日期、演出、艺人或场馆。"
+                  : "Dates follow Japan time. Counts cover indexed listings only. Search by date, show, artist or venue."}
+              </span>
+            </div>
+          )}
+        </>
+      )}
       {view === "LATEST" &&
         page?.discovery?.map((d) => {
           const title =
@@ -132,7 +222,11 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
         <div className="flex flex-col gap-1 rounded-mu-md bg-mu-well/50 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <strong className="mu-heading">{focus.profile.name}</strong>
-            <Button size="sm" variant="ghost" onClick={() => choose(focus.kind)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => choose(archive ? (focus.kind === "ARTISTS" ? "ALL_ARTISTS" : "ALL_VENUES") : focus.kind)}
+            >
               {zh ? "返回" : "Back to "}
               {labels[focus.kind]}
             </Button>
@@ -154,6 +248,11 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
                 {followed ? (zh ? "取消关注" : "Unfollow") : zh ? "个人关注" : "Follow privately"}
               </Button>
             )}
+          </div>
+          <div className="flex flex-wrap gap-1">
+            <Button size="sm" variant="ghost" onClick={() => choose(archive ? "EVENTS" : "HISTORY", focus)}>
+              {archive ? (zh ? "查看近期活动" : "View upcoming events") : zh ? "查看历史演出" : "See history"}
+            </Button>
           </div>
           {artist && admin && /^eventernote:[1-9]\d{0,9}$/.test(artist.key) && (
             <ArtistSubscription profile={artist} viewer={viewer} parent={parent} zh={zh} />
@@ -194,13 +293,17 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
           <>
             {!page.total && (
               <p className="mu-body text-mu-text-secondary">
-                {search || focus
+                {archive
                   ? zh
-                    ? "没有匹配的资料"
-                    : "No matches"
-                  : zh
-                    ? "暂无近期资料，可在「最新收录」查看自动发现状态。"
-                    : "No upcoming entries. Check New arrivals for discovery status."}
+                    ? "暂无匹配的档案，可切换日期范围或稍后再查。"
+                    : "No indexed matches. Try another date range or check back later."
+                  : search || focus
+                    ? zh
+                      ? "没有匹配的资料"
+                      : "No matches"
+                    : zh
+                      ? "暂无近期资料，可在「最新收录」查看自动发现状态。"
+                      : "No upcoming entries. Check New arrivals for discovery status."}
               </p>
             )}
             {page.profiles.map((p) => (
@@ -209,7 +312,9 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
                   size="sm"
                   variant="ghost"
                   className="h-auto whitespace-normal text-start"
-                  onClick={() => choose("EVENTS", { kind: view === "VENUES" ? "VENUES" : "ARTISTS", profile: p })}
+                  onClick={() =>
+                    choose(profileView, { kind: view === "VENUES" || view === "ALL_VENUES" ? "VENUES" : "ARTISTS", profile: p })
+                  }
                 >
                   {p.name}
                 </Button>
@@ -239,7 +344,7 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
                         variant="ghost"
                         size="sm"
                         className="h-auto whitespace-normal text-start"
-                        onClick={() => choose("EVENTS", { kind: "VENUES", profile: venue })}
+                        onClick={() => choose(profileView, { kind: "VENUES", profile: venue })}
                       >
                         {venue.name}
                       </Button>
@@ -252,7 +357,7 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
                         size="sm"
                         className="h-auto whitespace-normal break-all text-start"
                         variant="ghost"
-                        onClick={() => choose("EVENTS", { kind: "ARTISTS", profile: a })}
+                        onClick={() => choose(profileView, { kind: "ARTISTS", profile: a })}
                       >
                         {a.name}
                       </Button>
@@ -289,7 +394,7 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
                       <span className="text-mu-text-secondary">
                         {zh ? "资料更新" : "Updated"} · {time(Date.parse(e.syncedAt))}
                       </span>
-                      {admin && !discovered && !e.subscribed && (
+                      {admin && !archive && !discovered && !e.subscribed && (
                         <>
                           <span>
                             {zh ? "订阅将自动发布该来源全部时间完整的场次。" : "Subscribing publishes all timed events from this source."}
@@ -313,7 +418,9 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
                     ) : item.uid ? (
                       <span className="mu-caption">{zh ? "本群另有调整" : "Changed in this space"}</span>
                     ) : (
+                      view !== "HISTORY" &&
                       item.status !== "CHECK" &&
+                      (!archive || !item.startTime || Date.parse(item.startTime) > Date.now()) &&
                       (!e.subscribed || item.status === "DATE_ONLY") && (
                         <Button
                           size="sm"

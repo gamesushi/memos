@@ -149,14 +149,23 @@
 - 资料库只写入公开网站的解析结果。群内手填内容、投稿、讨论、个人计划、关注和本地 ICS 文件不进入资料库。只有本群的日程标识和订阅状态会随查询返回。管理员暂停订阅只影响本群。至少一个群仍在订阅时，后台继续维护该来源。
 - 数据库版本 26.12.7。三种驱动的 `06__add_schedule_catalog.sql` 增加实例级 `schedule_catalog` 表，按来源保存最近成功的公开快照、检查状态和下次检查时间。刷新任务先取得两分钟的数据库租约，超时可由其他进程接手。发布时保留各群独立的日程版本与关联。升级后已有的公开订阅会在下一轮检查时填充资料库。
 - 检查失败时提示资料过期，最多保留最近七天成功获取的结果。失去全部订阅的按群来源停止刷新，后台每日清理超过七天未检查的闲置记录。已结束的演出会从近期目录隐藏。清理资料库不会删除群日程。
-- 活跃群成员经 `GET /api/spaces/{uid}/scheduleCatalog` 查询。支持 `view`（EVENTS、LATEST、ARTISTS、VENUES）、`query`、`artistKey`、`venueKey` 和 `offset`，下一页使用响应的 `nextOffset`。没有匿名读取入口。
+- 活跃群成员经 `GET /api/spaces/{uid}/scheduleCatalog` 查询。支持 `view`（EVENTS、LATEST、ARTISTS、VENUES、HISTORY、FORWARD、ALL_ARTISTS、ALL_VENUES）、`query`、`artistKey`、`venueKey` 和 `offset`，下一页使用响应的 `nextOffset`。没有匿名读取入口。
 
 ### Eventernote 自动发现
 
 - 打开「群日历 → 共享资料库 → 最新收录」查看首次收录时间较近的场次。点艺人或场馆进入对应目录。管理员可在有 Eventernote 编号的艺人页面点击「本群订阅并自动发布该艺人场次」。普通成员可个人关注或填写投稿。发现任务不发布群日程，也不触发关注通知。两个自动发现来源均不能作为群订阅提交。
-- 后台每 30 秒检查任务，实例有群组时默认启用。每小时读取一次[新着活动列表](https://www.eventernote.com/events/?type=2)，同时按日本时间轮流查看未来七天中一天的[公开日期列表](https://www.eventernote.com/events/calendar)首页。请求固定站点，无需登录，不访问粉丝主页，不逐个抓取出演者或场馆详情。仅覆盖这些页面展示的条目，更新频繁时可能漏掉已滚出首页的活动。
+- 后台每 30 秒检查任务，实例有群组时默认启用。每小时读取一次[新着活动列表](https://www.eventernote.com/events/?type=2)，同时按日本时间轮流查看未来七天中一天的[公开日期列表](https://www.eventernote.com/events/calendar)首页。请求固定站点，无需登录，不访问粉丝主页，不逐个抓取出演者或场馆详情。这两项快速检查只覆盖首页，档案任务另行按日期翻页。
 - 演出按活动编号去重，出演者和场馆按链接中的编号归类。新着列表和日期列表分别最多保留 1,200 条与 300 条记录，每份快照限约 6 MiB。单条记录自上次在来源中出现起超过 24 小时标为待核对，超过七天或活动结束后退出近期目录。已发布的群日程不受此清理影响。
 - `discovery` 返回两个任务的最近成功时间、状态和下次检查时间。读取失败保留旧结果，通常一小时后重试。HTTP 401、403、429 触发 24 小时退避。需要关闭默认自动发现时，设置 `MEMOS_EVENTERNOTE_DISCOVERY=off` 并重启服务。已有的按艺人订阅仍独立维护。
+
+### Eventernote 历史档案
+
+打开「群日历 → 共享资料库 → 历史档案」，选择往期演出、今日及以后、全部艺人或全部场馆。演出可以按日期（如 `2025-12`）、标题、艺人和场馆检索。点艺人或场馆可以在往期与未来之间切换。所有群共享公开档案，统计只覆盖已收录的场次。往期场次只读，历史补全不会创建群日程或发送提醒。
+
+- 实例有群组时自动启动，沿用 `MEMOS_EVENTERNOTE_DISCOVERY` 开关。档案任务每两分钟最多读取一页，按日本日期交替处理昨天起倒序的历史和今天至未来 90 天的日期。未来日期循环检查，跨天或停机后另行复查刚过去的日期。新着、近期日期和艺人订阅读到的公开场次也写入档案。
+- 按[公开日期页](https://www.eventernote.com/events/month/2025-12-28)的总数、页码、下一页和活动日期核对每页结果。历史下限取日期选择器的 1980 年 1 月 1 日。来源不保证每天都有数据，读取页数含复查，不能据此推算全站收录率。档案页显示接下来要读的日期、页码、待重试数和检查时间。
+- 普通错误一小时后重试，再失败则间隔一天。第一页连续两次返回 404 时跳过该日，后续分页缺失保留待重试。HTTP 401、403、429 令同一实例的 Eventernote 任务暂停 24 小时，重启后仍有效。部署前请核对[站点条款](https://www.eventernote.com/pages/termsofservice)，大规模或对外使用请先[联系站方](https://www.eventernote.com/pages/contact)确认许可。
+- 数据库版本 26.12.8。三种驱动的 `07__add_schedule_archive.sql` 增加 `schedule_archive_event` 和 `schedule_archive_credit`。同场按活动编号更新出演者和场馆，旧快照不能覆盖新结果。每页数据与 `schedule_catalog` 中的 `eventernote:archive` 进度在同一事务中提交。档案和进度不参与近期快照的七天清理，关闭发现也会保留。备份和容量规划应包含这些表。
 
 ## 验证入口
 
@@ -164,6 +173,7 @@
 
 - 跨群同步、缓存、并发接管、权限、分页与隔离用例运行 `go test ./core/schedule ./server/api -run 'TestCatalog|TestScheduleCatalog|TestScheduleFeedLifecycle'`。
 
+- 历史档案离线测试运行 `go test ./core/schedule -run TestArchive`。设置 `MEMOS_TEST_ARCHIVE=1` 后运行 `go test -v ./core/schedule -run TestArchiveLive -count=1`，会用临时测试库核对 2025 年 12 月 28 日前两页，测试不填充部署库。
 - Eventernote 离线用例运行 `go test ./core/schedule -run TestEventernote`。设置 `MEMOS_TEST_EVENTERNOTE=1` 后运行 `go test -v ./core/schedule -run TestEventernoteLive -count=1` 会请求一次公开艺人页。
 
 - 离线同步测试运行 `go test ./core/schedule ./server/api -run 'TestOfficial|TestCalendarFileSafety|TestBlockedSourceStopsFetching|TestScheduleFeedLifecycle'`。设置 `MEMOS_TEST_OFFICIAL=1` 后运行官网测试会访问外部网站。

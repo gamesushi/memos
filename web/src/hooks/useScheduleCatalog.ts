@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { spaceServiceClient } from "@/connect";
 
-export type CatalogView = "EVENTS" | "LATEST" | "ARTISTS" | "VENUES";
+export type CatalogView = "EVENTS" | "LATEST" | "ARTISTS" | "VENUES" | "HISTORY" | "FORWARD" | "ALL_ARTISTS" | "ALL_VENUES";
 
 export function useScheduleCatalog(
   viewer: string,
@@ -23,7 +23,7 @@ export function useScheduleCatalog(
     enabled: Boolean(viewer && parent),
     gcTime: 0,
     retry: false,
-    refetchInterval: 30000,
+    refetchInterval: view.startsWith("ALL_") || view === "HISTORY" || view === "FORWARD" ? 120000 : 30000,
     queryFn: ({ signal }) => spaceServiceClient.listScheduleCatalog({ parent, view, query: term, artistKey, venueKey, offset }, { signal }),
   });
 }

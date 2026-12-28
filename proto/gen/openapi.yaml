@@ -5088,6 +5088,10 @@ components:
                     items:
                         $ref: '#/components/schemas/ScheduleDiscoveryStatus'
                     description: Public discovery health, independent of any space subscription.
+                archive:
+                    allOf:
+                        - $ref: '#/components/schemas/ScheduleArchiveProgress'
+                    description: Progress of the instance-wide date and page scans.
         ListScheduleEventsResponse:
             type: object
             properties:
@@ -5798,6 +5802,31 @@ components:
             type: object
             properties: {}
             description: Response message for UserService.ReorderSpaces.
+        ScheduleArchiveProgress:
+            type: object
+            properties:
+                status:
+                    type: string
+                historyDay:
+                    type: string
+                historyPage:
+                    type: integer
+                    format: int32
+                upcomingDay:
+                    type: string
+                upcomingPage:
+                    type: integer
+                    format: int32
+                syncedAt:
+                    type: string
+                nextCheck:
+                    type: string
+                pendingRetries:
+                    type: integer
+                    format: int32
+                pagesRead:
+                    type: integer
+                    format: int32
         ScheduleCatalogEvent:
             type: object
             properties:

@@ -56,16 +56,28 @@ func (s *Store) ClaimCatalogSource(ctx context.Context, source string, now int64
 
 // SaveCatalogSource atomically replaces a snapshot unless a later worker took over.
 func (s *Store) SaveCatalogSource(ctx context.Context, c CatalogSource) error {
-	r, err := s.driver.GetDB().ExecContext(ctx, s.scheduleSQL("UPDATE schedule_catalog SET lease_until=0,checked_ts=?,synced_ts=?,next_ts=?,status=?,snapshot=? WHERE source=? AND revision=? AND lease_until>0"), c.Checked, c.Synced, c.Next, c.Status, c.Snapshot, c.Source, c.Revision)
-	if err != nil {
-		return err
-	}
-	if n, err := r.RowsAffected(); err != nil {
-		return err
-	} else if n != 1 {
-		return errors.New("catalog lease expired")
-	}
-	return nil
+	return s.SaveCatalogPage(ctx, c, nil)
+}
+
+// SaveCatalogPage commits a leased progress update and its archive records together.
+func (s *Store) SaveCatalogPage(ctx context.Context, c CatalogSource, events []ArchiveEvent) error {
+	return s.runSerializable(ctx, func(tx *sql.Tx) error {
+		r, err := tx.ExecContext(ctx, s.scheduleSQL("UPDATE schedule_catalog SET lease_until=0,checked_ts=?,synced_ts=?,next_ts=?,status=?,snapshot=? WHERE source=? AND revision=? AND lease_until>0"), c.Checked, c.Synced, c.Next, c.Status, c.Snapshot, c.Source, c.Revision)
+		if err != nil {
+			return err
+		}
+		if n, err := r.RowsAffected(); err != nil {
+			return err
+		} else if n != 1 {
+			return errors.New("catalog lease expired")
+		}
+		for _, e := range events {
+			if err := s.writeArchiveEvent(ctx, tx, e); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }
 
 // HasCatalogAudience reports whether a space exists before fetching discovery pages.
@@ -77,7 +89,7 @@ func (s *Store) HasCatalogAudience(ctx context.Context) (bool, error) {
 
 // CatalogSources also returns failed first attempts, so the UI can report backoff.
 func (s *Store) CatalogSources(ctx context.Context, since int64) ([]CatalogSource, error) {
-	rows, err := s.driver.GetDB().QueryContext(ctx, s.scheduleSQL("SELECT "+catalogColumns+" FROM schedule_catalog WHERE synced_ts>=? OR checked_ts>=? ORDER BY synced_ts DESC,source"), since, since)
+	rows, err := s.driver.GetDB().QueryContext(ctx, s.scheduleSQL("SELECT "+catalogColumns+" FROM schedule_catalog WHERE (synced_ts>=? OR checked_ts>=?) AND source<>'eventernote:archive' ORDER BY synced_ts DESC,source"), since, since)
 	if err != nil {
 		return nil, err
 	}
@@ -95,6 +107,13 @@ func (s *Store) CatalogSources(ctx context.Context, since int64) ([]CatalogSourc
 
 // PruneCatalogSources removes abandoned snapshots without touching any space calendar.
 func (s *Store) PruneCatalogSources(ctx context.Context, before int64) error {
-	_, err := s.driver.GetDB().ExecContext(ctx, s.scheduleSQL("DELETE FROM schedule_catalog WHERE checked_ts<? AND lease_until<? AND NOT EXISTS (SELECT 1 FROM schedule_feed f WHERE f.source=schedule_catalog.source AND f.enabled=1)"), before, before)
+	_, err := s.driver.GetDB().ExecContext(ctx, s.scheduleSQL("DELETE FROM schedule_catalog WHERE source<>'eventernote:archive' AND checked_ts<? AND lease_until<? AND NOT EXISTS (SELECT 1 FROM schedule_feed f WHERE f.source=schedule_catalog.source AND f.enabled=1)"), before, before)
 	return err
+}
+
+// EventernoteRetryAfter respects the site's backoff across job types and server restarts.
+func (s *Store) EventernoteRetryAfter(ctx context.Context) (int64, error) {
+	var until int64
+	err := s.driver.GetDB().QueryRowContext(ctx, "SELECT COALESCE(MAX(next_ts),0) FROM schedule_catalog WHERE source LIKE 'eventernote:%' AND status='BLOCKED'").Scan(&until)
+	return until, err
 }

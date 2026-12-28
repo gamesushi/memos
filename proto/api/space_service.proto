@@ -703,6 +703,8 @@ message ListScheduleCatalogResponse {
   int32 next_offset = 4;
   // Public discovery health, independent of any space subscription.
   repeated ScheduleDiscoveryStatus discovery = 5;
+  // Progress of the instance-wide date and page scans.
+  ScheduleArchiveProgress archive = 6;
 }
 
 message ScheduleDiscoveryStatus {
@@ -753,3 +755,15 @@ message SetScheduleFeedRequest {
 }
 
 message SetScheduleFeedResponse {}
+
+message ScheduleArchiveProgress {
+  string status = 1;
+  string history_day = 2;
+  int32 history_page = 3;
+  string upcoming_day = 4;
+  int32 upcoming_page = 5;
+  string synced_at = 6;
+  string next_check = 7;
+  int32 pending_retries = 8;
+  int32 pages_read = 9;
+}

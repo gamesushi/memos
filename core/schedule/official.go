@@ -54,6 +54,10 @@ type Listing struct {
 
 type pageReader func(context.Context, string) (*html.Node, error)
 
+type missingPage struct{}
+
+func (missingPage) Error() string { return "page not found" }
+
 type sourceDenied struct{}
 
 func (sourceDenied) Error() string { return "source refused access" }
@@ -72,6 +76,9 @@ func readPage(ctx context.Context, address string) (*html.Node, error) {
 	defer res.Body.Close()
 	if res.StatusCode == http.StatusForbidden || res.StatusCode == http.StatusUnauthorized || res.StatusCode == http.StatusTooManyRequests {
 		return nil, sourceDenied{}
+	}
+	if res.StatusCode == http.StatusNotFound {
+		return nil, missingPage{}
 	}
 	if res.StatusCode != http.StatusOK {
 		return nil, errors.Errorf("official page unavailable: %d", res.StatusCode)

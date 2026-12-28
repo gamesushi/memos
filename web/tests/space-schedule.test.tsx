@@ -148,6 +148,45 @@ describe("Space schedules", () => {
     );
     expect(rpc.createScheduleEvent).not.toHaveBeenCalled();
   });
+  it("searches historical credits and shows the resume position without publishing old shows", async () => {
+    setup(true);
+    rpc.listScheduleCatalog.mockImplementation(async ({ view }) => ({
+      events: view === "HISTORY" ? [{ ...show, source: "eventernote:archive", item: { ...show.item, status: "ARCHIVED" } }] : [],
+      profiles: view === "ALL_ARTISTS" ? [artist] : [],
+      total: 1,
+      nextOffset: 0,
+      archive: {
+        status: "OK",
+        historyDay: "2025-12-28",
+        historyPage: 3,
+        upcomingDay: "2027-01-03",
+        upcomingPage: 1,
+        pendingRetries: 1,
+        pagesRead: 22,
+      },
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "共享资料库" }));
+    fireEvent.click(screen.getByRole("button", { name: "历史档案" }));
+    expect(await screen.findByText(/2025-12-28 · 第 3 页/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "场次详情" }));
+    expect(screen.queryByRole("button", { name: "创建单场草稿" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /本群订阅/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "全部艺人" }));
+    fireEvent.click(await screen.findByRole("button", { name: artist.name }));
+    await screen.findByText("Spring tour");
+    expect(rpc.listScheduleCatalog).toHaveBeenLastCalledWith(
+      expect.objectContaining({ view: "HISTORY", artistKey: artist.key }),
+      expect.anything(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "今日及以后" }));
+    await waitFor(() =>
+      expect(rpc.listScheduleCatalog).toHaveBeenLastCalledWith(
+        expect.objectContaining({ view: "FORWARD", artistKey: artist.key }),
+        expect.anything(),
+      ),
+    );
+    expect(rpc.setScheduleFeed).not.toHaveBeenCalled();
+  });
   it("subscribes only the current group to the selected public source", async () => {
     setup(true);
     library();

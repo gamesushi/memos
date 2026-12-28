@@ -62,6 +62,13 @@ func TestScheduleCatalogPermissions(t *testing.T) {
 	res, err := s.ListScheduleCatalog(viewer, q)
 	require.NoError(t, err)
 	require.EqualValues(t, 1, res.Total)
+	for _, view := range []string{"HISTORY", "FORWARD", "ALL_ARTISTS", "ALL_VENUES"} {
+		res, err := s.ListScheduleCatalog(viewer, &apipb.ListScheduleCatalogRequest{Parent: space.Name, View: view})
+		require.NoError(t, err)
+		require.NotNil(t, res.Archive)
+		require.NotEmpty(t, res.Archive.HistoryDay)
+		require.Zero(t, res.Total)
+	}
 	q.Offset = -1
 	_, err = s.ListScheduleCatalog(admin, q)
 	require.Equal(t, codes.InvalidArgument, status.Code(err))
@@ -129,7 +136,7 @@ func TestScheduleFeedLifecycle(t *testing.T) {
 	require.Equal(t, codes.PermissionDenied, status.Code(toggle(member, "calendar", true)))
 	require.Equal(t, codes.InvalidArgument, status.Code(toggle(admin, "https://example.org/", true)))
 	require.Equal(t, codes.InvalidArgument, status.Code(toggle(admin, "eventernote:28/../users", true)))
-	for _, source := range []string{"eventernote:latest", "eventernote:week"} {
+	for _, source := range []string{"eventernote:latest", "eventernote:week", "eventernote:archive"} {
 		require.Equal(t, codes.InvalidArgument, status.Code(toggle(admin, source, true)))
 	}
 	require.Equal(t, codes.PermissionDenied, status.Code(toggle(member, "eventernote:28", true)))

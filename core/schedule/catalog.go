@@ -40,6 +40,7 @@ type CatalogEvent struct {
 
 // CatalogPage contains a stable page of one directory.
 type CatalogPage struct {
+	Archive     *ArchiveProgress
 	Discovery   []DiscoveryInfo
 	Events      []CatalogEvent
 	Profiles    []CatalogProfile
@@ -127,6 +128,9 @@ func catalogLabel(source string, l Listing) string {
 // SearchCatalog projects the artist and venue directories from the same persisted
 // snapshots as the event index. No group-created event is ever a catalog input.
 func SearchCatalog(ctx context.Context, s *store.Store, spaceID int32, q CatalogQuery, now time.Time) (CatalogPage, error) {
+	if q.View == "HISTORY" || q.View == "FORWARD" || q.View == "ALL_ARTISTS" || q.View == "ALL_VENUES" {
+		return searchArchive(ctx, s, q, now)
+	}
 	var page CatalogPage
 	page.Discovery = discoveryInfo()
 	sources, err := s.CatalogSources(ctx, now.Add(-catalogRetention).Unix())
