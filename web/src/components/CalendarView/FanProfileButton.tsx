@@ -1,6 +1,10 @@
 import { Button, Dialog, Spinner } from "@usememos/ui";
+import { TicketIcon } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
+import { type FanLocale, fanCopy } from "@/lib/fan-locale";
 import { formatSpaceUidForDisplay, getDuplicateSpaceTitles } from "@/lib/space-display";
+
+import { StageHeading } from "./StarStage";
 
 const FanProfile = lazy(() => import("./FanProfile"));
 
@@ -9,31 +13,28 @@ type Props = {
   parent?: string;
   user?: string;
   spaces?: readonly { name: string; title: string }[];
-  zh: boolean;
+  lang: FanLocale;
   onEvent?: (start: string, uid: string) => void;
 };
 
-export function FanProfileButton({ viewer, parent, user = "", spaces = [], zh, onEvent }: Props) {
+export function FanProfileButton({ viewer, parent, user = "", spaces = [], lang, onEvent }: Props) {
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState("");
   const space = parent || spaces.find((s) => s.name === chosen)?.name || spaces[0]?.name;
   if (!space || !viewer) return null;
-  const title = user && user !== viewer ? (zh ? "群友足迹" : "Member history") : zh ? "我的追星足迹" : "My fan profile";
+  const title = user && user !== viewer ? fanCopy[lang].memberHistory : fanCopy[lang].historyTitle;
   const duplicate = getDuplicateSpaceTitles(spaces);
   return (
     <>
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="neutral" size="sm" shape="pill" icon={<TicketIcon />} onClick={() => setOpen(true)}>
         {title}
       </Button>
       <Dialog.Root open={open} onOpenChange={setOpen}>
-        <Dialog.Popup closeLabel={zh ? "关闭" : "Close"}>
-          <div className="flex min-w-0 max-h-[78dvh] flex-col gap-3 overflow-y-auto overscroll-contain break-words">
-            <Dialog.Title>{title}</Dialog.Title>
-            <Dialog.Description>
-              {zh ? "各群足迹和展示设置相互独立。" : "History and sharing are separate for each space."}
-            </Dialog.Description>
+        <Dialog.Popup variant="bare" className="star-panel w-[46rem]">
+          <StageHeading title={title} close={fanCopy[lang].close} description={fanCopy[lang].separate} />
+          <div className="flex min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain break-words p-4 sm:px-7 sm:py-5 [&>*]:shrink-0">
             {!parent && (
-              <div className="flex max-h-28 shrink-0 flex-wrap gap-1 overflow-y-auto">
+              <div className="star-chips flex max-h-28 shrink-0 flex-wrap gap-1 overflow-y-auto">
                 {spaces.map((s) => (
                   <Button
                     key={s.name}
@@ -58,7 +59,7 @@ export function FanProfileButton({ viewer, parent, user = "", spaces = [], zh, o
                   viewer={viewer}
                   parent={space}
                   initialUser={user}
-                  zh={zh}
+                  lang={lang}
                   onEvent={
                     onEvent
                       ? (start, uid) => {

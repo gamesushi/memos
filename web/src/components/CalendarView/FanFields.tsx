@@ -1,19 +1,20 @@
 import { Button, Field, Input, Link } from "@usememos/ui";
 import { useState } from "react";
+import { type FanLocale, fanCopy } from "@/lib/fan-locale";
 import { attributes, type FanInfo, type Featured, featured, type Kind, labels, matches, sourceURL } from "./fanEvents";
 
 export function Categories({
   kind,
   onChange,
-  zh,
+  lang,
   filter = false,
 }: {
   kind: Kind;
   onChange: (k: Kind) => void;
-  zh: boolean;
+  lang: FanLocale;
   filter?: boolean;
 }) {
-  const l = labels(zh);
+  const l = labels(lang);
   return (
     <div className="flex flex-wrap gap-1">
       {(["general", "concert", "convention"] as const).map((k) => (
@@ -32,8 +33,8 @@ export function Categories({
   );
 }
 
-export function FanFields({ info, zh, invalid, clear }: { info: FanInfo; zh: boolean; invalid?: string; clear: () => void }) {
-  const l = labels(zh);
+export function FanFields({ info, lang, invalid, clear }: { info: FanInfo; lang: FanLocale; invalid?: string; clear: () => void }) {
+  const l = labels(lang);
   const [kind, setKind] = useState(info.kind);
   return (
     <>
@@ -43,7 +44,7 @@ export function FanFields({ info, zh, invalid, clear }: { info: FanInfo; zh: boo
           setKind(k);
           clear();
         }}
-        zh={zh}
+        lang={lang}
       />
       <input type="hidden" name="kind" value={kind} />
       <fieldset disabled={kind === "general"} hidden={kind === "general"} className="min-w-0 space-y-3">
@@ -70,14 +71,14 @@ export function FanFields({ info, zh, invalid, clear }: { info: FanInfo; zh: boo
   );
 }
 
-export function FanDetails({ info, zh, findArtist }: { info: FanInfo; zh: boolean; findArtist?: (name: string) => void }) {
-  const l = labels(zh);
+export function FanDetails({ info, lang, findArtist }: { info: FanInfo; lang: FanLocale; findArtist?: (name: string) => void }) {
+  const l = labels(lang);
   const url = sourceURL(info.source);
   return (
     <>
       {info.kind !== "general" && (
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-mu-md bg-mu-well/50 p-3 mu-caption">
-          <dt className="text-mu-text-secondary">{zh ? "活动类型" : "Type"}</dt>
+          <dt className="text-mu-text-secondary">{fanCopy[lang].type}</dt>
           <dd>{l[info.kind]}</dd>
           {attributes.map(
             (k) =>
@@ -99,7 +100,7 @@ export function FanDetails({ info, zh, findArtist }: { info: FanInfo; zh: boolea
                             key={name}
                             size="sm"
                             className="max-w-full"
-                            title={zh ? "查看主页和近期活动" : "See profile and upcoming events"}
+                            title={fanCopy[lang].artistProfile}
                             onClick={() => findArtist(name)}
                           >
                             <span className="truncate">{name}</span>
@@ -124,10 +125,10 @@ export function FanDetails({ info, zh, findArtist }: { info: FanInfo; zh: boolea
   );
 }
 
-export function FeaturedEvents({ zh, pick, time }: { zh: boolean; pick: (e: Featured) => void; time: (ts: number) => string }) {
+export function FeaturedEvents({ lang, pick, time }: { lang: FanLocale; pick: (e: Featured) => void; time: (ts: number) => string }) {
   const [q, setQ] = useState("");
-  const l = labels(zh);
-  const items = featured(zh).filter((e) => matches([e.title, e.location, e.info.artists, e.info.booth].join(" "), q));
+  const l = labels(lang);
+  const items = featured(lang).filter((e) => matches([e.title, e.location, e.info.artists, e.info.booth].join(" "), q));
   return (
     <>
       <p className="mu-caption text-mu-text-secondary">{l.verify}</p>
@@ -140,8 +141,8 @@ export function FeaturedEvents({ zh, pick, time }: { zh: boolean; pick: (e: Feat
           </p>
           <strong>{item.title}</strong>
           <p>{item.location}</p>
-          <FanDetails info={item.info} zh={zh} />
-          <Button onClick={() => pick(item)}>{zh ? "填入日程草稿" : "Use as draft"}</Button>
+          <FanDetails info={item.info} lang={lang} />
+          <Button onClick={() => pick(item)}>{fanCopy[lang].draft}</Button>
         </article>
       ))}
     </>

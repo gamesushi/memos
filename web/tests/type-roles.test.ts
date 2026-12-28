@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { relative, resolve } from "node:path";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -11,8 +11,9 @@ import { describe, expect, it } from "vitest";
 const SRC = resolve(import.meta.dirname, "../src");
 
 const sourceFiles = (readdirSync(SRC, { recursive: true }) as string[])
+  .map((file) => file.replaceAll("\\", "/"))
   .filter((file) => /\.(tsx|ts)$/.test(file) && !file.startsWith("types/"))
-  .map((file) => ({ path: relative(SRC, resolve(SRC, file)), text: readFileSync(resolve(SRC, file), "utf8") }));
+  .map((file) => ({ path: file, text: readFileSync(resolve(SRC, file), "utf8") }));
 
 const filesUsing = (pattern: RegExp) =>
   sourceFiles

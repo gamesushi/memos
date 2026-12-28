@@ -87,9 +87,8 @@ i18n
   .use(LazyImportPlugin)
   .use(initReactI18next)
   .init({
-    detection: {
-      order: ["navigator"],
-    },
+    // Start with the app shell's language. applyLocaleEarly then restores any saved preference.
+    lng: typeof document === "undefined" ? undefined : document.documentElement.lang || undefined,
     interpolation: {
       escapeValue: false,
     },

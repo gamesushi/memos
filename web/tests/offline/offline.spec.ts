@@ -199,6 +199,8 @@ test.afterAll(async () => {
 
 test("signs up, and the app installs itself for use with no network", async () => {
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  await expect(page.getByRole("textbox", { name: "ユーザー名" })).toBeVisible();
   await signIn(page);
 
   // Online, a new memo behaves as before: it is on the server at once.
@@ -1033,7 +1035,8 @@ test("recovers when the browser throws the site's storage away", async () => {
   // The next visit is an ordinary online start: still signed in, with nothing to explain.
   await expect(composer()).toBeVisible();
   await dismissGuide(page);
-  await expect(page.getByRole("textbox", { name: "Username" })).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  await expect(page.getByRole("textbox", { name: "ユーザー名" })).toHaveCount(0);
   await expect(card("Written after the database was deleted")).toBeVisible();
   // And it installs itself and keeps a reading copy again, ready for the next time offline.
   await waitForShell();
@@ -1043,8 +1046,11 @@ test("recovers when the browser throws the site's storage away", async () => {
   await page.reload();
   await expect(card("Written after the database was deleted")).toBeVisible();
   await expect(offlineStatus()).toBeVisible();
+  await expect(page.getByRole("link", { name: "カレンダー", exact: true })).toBeVisible();
   await context.setOffline(false);
   await expect(offlineStatus()).toHaveCount(0, { timeout: 30_000 });
+  // Restore the suite's English preference after exercising a fresh Japanese start.
+  await page.evaluate(() => localStorage.setItem("memos-locale", "en"));
 });
 
 test("offers a reload when a new version is deployed, and switches only when asked, leaving an open editor alone", async () => {

@@ -5,6 +5,11 @@ const USERNAME = "offline";
 const PASSWORD = "offline-suite-Password-1";
 
 export async function signIn(target: Page) {
+  // These workflows exercise the English controls even on a Japanese-first instance.
+  if ((await target.evaluate(() => localStorage.getItem("memos-locale"))) !== "en") {
+    await target.evaluate(() => localStorage.setItem("memos-locale", "en"));
+    await target.reload();
+  }
   // The initial login form redirects to setup after the instance profile arrives.
   const needsSetup = await target.evaluate(async () => {
     const profile = await fetch("/api/instance/profile");

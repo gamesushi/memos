@@ -4,7 +4,7 @@ import { getLocaleDirection, getLocaleWithFallback, type LocaleDirection, loadLo
 
 /**
  * Hook that reactively applies user locale preference.
- * Priority: User setting → localStorage → browser language
+ * Priority: User setting → localStorage → Japanese
  */
 export const useUserLocale = () => {
   const { userGeneralSetting } = useAuth();

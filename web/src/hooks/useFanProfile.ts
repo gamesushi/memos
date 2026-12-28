@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { spaceServiceClient } from "@/connect";
+import { type FanLocale, fanCopy } from "@/lib/fan-locale";
 import { showErrorToast } from "@/lib/toast";
 
 export type Sharing = "PRIVATE" | "SUMMARY" | "DETAILS";
 
-export function useFanProfile(viewer: string, parent: string, user: string, zh: boolean) {
+export function useFanProfile(viewer: string, parent: string, user: string, lang: FanLocale) {
   const client = useQueryClient();
   const base = ["schedule", viewer, parent, "profile"];
   const query = useQuery({
@@ -18,7 +19,7 @@ export function useFanProfile(viewer: string, parent: string, user: string, zh: 
   const change = useMutation({
     mutationFn: (visibility: Sharing) => spaceServiceClient.setFanProfileSharing({ parent, visibility }),
     onSuccess: () => client.invalidateQueries({ queryKey: base }),
-    onError: () => showErrorToast(zh ? "足迹展示设置未能保存，请重试。" : "Could not save profile sharing. Try again."),
+    onError: () => showErrorToast(fanCopy[lang].sharingError),
   });
   return { query, change };
 }

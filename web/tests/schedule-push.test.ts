@@ -31,10 +31,11 @@ it("shows a private prompt and opens only the local inbox", async () => {
   const showNotification = vi.fn().mockResolvedValue(undefined);
   const openWindow = vi.fn().mockResolvedValue(undefined);
   const handlers = new Map<string, (event: unknown) => void>();
+  const navigator = { language: "zh-Hans" };
   vi.stubGlobal("__MEMOS_SW_MANIFEST__", { version: "test", precache: [], onDemandAssets: [] });
   vi.stubGlobal("self", {
     location: { origin: "https://app.example" },
-    navigator: { language: "zh-Hans" },
+    navigator,
     registration: { showNotification },
     clients: { openWindow },
     addEventListener: (type: string, listener: (event: unknown) => void) => handlers.set(type, listener),
@@ -46,7 +47,13 @@ it("shows a private prompt and opens only the local inbox", async () => {
   handlers.get("push")?.({ data: { text: () => "Exam room 101" }, waitUntil });
   expect(showNotification).not.toHaveBeenCalled();
   handlers.get("push")?.({ data: { text: () => "schedule-42" }, waitUntil });
-  expect(showNotification).toHaveBeenCalledWith("Memos", { body: "有新的日程消息，请查看收件箱。", tag: "schedule-42" });
+  expect(showNotification).toHaveBeenCalledWith("StarMeet", { body: "有新的日程消息，请查看收件箱。", tag: "schedule-42" });
+  navigator.language = "ja-JP";
+  handlers.get("push")?.({ data: { text: () => "schedule-43" }, waitUntil });
+  expect(showNotification).toHaveBeenLastCalledWith("StarMeet", {
+    body: "予定のお知らせが届きました。受信トレイをご確認ください。",
+    tag: "schedule-43",
+  });
   const close = vi.fn();
   handlers.get("notificationclick")?.({ notification: { tag: "schedule-42", close }, waitUntil });
   expect(close).toHaveBeenCalled();

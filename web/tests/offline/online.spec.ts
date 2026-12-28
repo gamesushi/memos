@@ -33,6 +33,7 @@ test("discovers fan events, saves private plans and shares only an explicit cosp
   const button = (name: string) => dialog.getByRole("button", { name, exact: true });
   const discover = () => page.getByRole("button", { name: "Discover", exact: true }).click();
   await page.getByRole("link", { name: "Discover events" }).click();
+  await button("Artists & circles").click();
   await button("Nova").click();
   await button("Follow").click();
   await expect(button("Unfollow")).toBeVisible();

@@ -29,7 +29,8 @@ const chunkName = (file: string) => basename(file).replace(/-[\w-]{8}\.\w+$/, ""
  * already has its content hash in its name, so the list alone identifies a version.
  */
 export function serviceWorker({ entry, publicDir, locales }: Options): Plugin {
-  const onDemand = new Set([...ON_DEMAND_CHUNKS, ...locales.filter((locale) => locale !== "en")]);
+  // Precache the default UI. register-sw also caches languages loaded before the worker takes control.
+  const onDemand = new Set([...ON_DEMAND_CHUNKS, ...locales.filter((locale) => locale !== "ja")]);
   // Only scripts, styles and the modern font format: a browser that runs this app picks woff2.
   const isPrecached = (file: string) => /\.(js|css|woff2)$/.test(file) && !onDemand.has(chunkName(file));
 

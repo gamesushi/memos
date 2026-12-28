@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { spaceServiceClient } from "@/connect";
+import { type FanLocale, fanCopy } from "@/lib/fan-locale";
 import { showErrorToast } from "@/lib/toast";
 
 type Choice = { artist: string; choice: "FOLLOW" | "" } | { uid: string; choice: "INTERESTED" | "TICKETED" | "GOING" | "ATTENDED" | "" };
 
-export function useFanPlans(viewer: string, parent: string, enabled: boolean, zh: boolean) {
+export function useFanPlans(viewer: string, parent: string, enabled: boolean, lang: FanLocale) {
   const client = useQueryClient();
   const key = ["fanPlans", viewer, parent];
   const plans = useQuery({
@@ -27,7 +28,7 @@ export function useFanPlans(viewer: string, parent: string, enabled: boolean, zh
         client.invalidateQueries({ queryKey: ["schedule", viewer, parent, "recommended"] }),
       ]);
     },
-    onError: () => showErrorToast(zh ? "未能保存个人计划，请重试。" : "Could not save your plans. Try again."),
+    onError: () => showErrorToast(fanCopy[lang].planError),
   });
   return {
     artists: plans.isError ? [] : (plans.data?.artists ?? []),

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import i18n from "@/i18n";
-import { getLocaleDirection, loadLocale, subscribeToLocaleDirection } from "@/utils/i18n";
+import { applyLocaleEarly, getLocaleDirection, getLocaleWithFallback, loadLocale, subscribeToLocaleDirection } from "@/utils/i18n";
 
 const originalLanguage = i18n.language;
 const originalLangAttribute = document.documentElement.getAttribute("lang");
@@ -20,6 +20,17 @@ describe("document locale direction", () => {
     restoreAttribute("lang", originalLangAttribute);
     restoreAttribute("dir", originalDirAttribute);
     await i18n.changeLanguage(originalLanguage);
+  });
+
+  it("starts in Japanese and respects explicit device and account languages", () => {
+    localStorage.clear();
+    applyLocaleEarly();
+    expect(document.documentElement.lang).toBe("ja");
+    expect(getLocaleWithFallback("")).toBe("ja");
+    loadLocale("zh-Hans");
+    applyLocaleEarly();
+    expect(document.documentElement.lang).toBe("zh-Hans");
+    expect(getLocaleWithFallback("en")).toBe("en");
   });
 
   it.each([

@@ -119,7 +119,7 @@ export const isValidLocale = (locale: string | undefined | null): boolean => {
 // Gets the locale to use with proper priority:
 // 1. User setting (if logged in and has preference)
 // 2. localStorage (from previous session)
-// 3. Browser language preference
+// 3. Japanese for new visitors
 export const getLocaleWithFallback = (userLocale?: string): Locale => {
   // Priority 1: User setting (if logged in and valid)
   if (userLocale && isValidLocale(userLocale)) {
@@ -132,13 +132,12 @@ export const getLocaleWithFallback = (userLocale?: string): Locale => {
     return stored;
   }
 
-  // Priority 3: Browser language
-  return findNearestMatchedLanguage(navigator.language);
+  return "ja";
 };
 
 // Applies and persists a locale setting
 export const loadLocale = (locale: string): Locale => {
-  const validLocale = isValidLocale(locale) ? (locale as Locale) : findNearestMatchedLanguage(navigator.language);
+  const validLocale = isValidLocale(locale) ? (locale as Locale) : getLocaleWithFallback();
   setStoredLocale(validLocale);
   applyDocumentLocale(validLocale);
   i18n.changeLanguage(validLocale);
@@ -147,12 +146,10 @@ export const loadLocale = (locale: string): Locale => {
 
 /**
  * Applies locale early during initial page load to prevent language flash.
- * Uses only localStorage and browser language (no user settings yet).
+ * Uses the saved device preference until the account settings arrive.
  */
 export const applyLocaleEarly = (): void => {
-  const stored = getStoredLocale();
-  const locale = stored ?? findNearestMatchedLanguage(navigator.language);
-  loadLocale(locale);
+  loadLocale(getLocaleWithFallback());
 };
 
 // Get the display name for a locale in its native language

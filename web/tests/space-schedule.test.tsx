@@ -35,7 +35,8 @@ vi.mock("@/hooks/useFilteredMemoStats", () => ({
 }));
 vi.mock("@/connect", () => ({ spaceServiceClient: rpc }));
 vi.mock("@/utils/i18n", () => ({ useTranslate: () => (key: string) => key }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "zh-Hans" } }) }));
+const i18n = vi.hoisted(() => ({ language: "zh-Hans" }));
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n }) }));
 
 function Panel({ admin }: { admin: boolean }) {
   const data = useSchedule("users/alice", "spaces/campus", "2027-03", admin);
@@ -533,7 +534,9 @@ describe("Space schedules", () => {
     expect(cards[1]).toHaveTextContent("small");
   });
   it("round trips all featured drafts and preserves plain notes and unknown metadata", () => {
-    for (const { info } of featured(true)) expect(readFanInfo(encodeInfo(info))).toEqual(info);
+    for (const lang of ["ja", "zh", "en"] as const) {
+      for (const { info } of featured(lang)) expect(readFanInfo(encodeInfo(info))).toEqual(info);
+    }
     for (const notes of ["原说明\n\n#Comiket", "[Fan event: concert]\nother: artist\n\n"]) {
       expect(encodeInfo(readFanInfo(notes))).toBe(notes);
     }
@@ -542,6 +545,19 @@ describe("Space schedules", () => {
     expect(matches("水樹奈々", "水树奈奈")).toBe(true);
     expect(sourceURL("javascript:alert(1)")).toBeUndefined();
     expect(sourceURL("https://artist.example@other.example")).toBeUndefined();
+  });
+  it("uses Japanese for the event picker and recognises Japanese Comiket searches", () => {
+    i18n.language = "ja-JP";
+    try {
+      setup(false);
+      expect(screen.getByRole("button", { name: "推し活記録" })).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "ピックアップ" }));
+      fireEvent.change(screen.getByRole("searchbox"), { target: { value: "コミケ109" } });
+      expect(screen.getAllByRole("button", { name: "下書きに反映" })).toHaveLength(3);
+      expect(screen.getByText("コミックマーケット109 1日目")).toBeVisible();
+    } finally {
+      i18n.language = "zh-Hans";
+    }
   });
   it("prepares a performer draft for moderation without publishing on selection", async () => {
     setup(false);

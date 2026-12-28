@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useFanPlans } from "@/hooks/useFanPlans";
 import { useFieldErrors } from "@/hooks/useFieldErrors";
 import type { Draft, ScheduleChange, useSchedule } from "@/hooks/useSchedule";
+import { fanCopy, fanLocale, formatJapaneseTime } from "@/lib/fan-locale";
 import { showErrorToast } from "@/lib/toast";
 import type { ScheduleEvent } from "@/types/proto/api/space_service_pb";
 import { useTranslate } from "@/utils/i18n";
@@ -16,83 +17,9 @@ import { ReminderControl } from "./ReminderControl";
 import { ScheduleCatalog } from "./ScheduleCatalog";
 import { ScheduleFeeds } from "./ScheduleFeeds";
 
+import { StageHeading } from "./StarStage";
+
 const EventDiscussion = lazy(() => import("./EventDiscussion"));
-const en = {
-  schedule: "Space schedule",
-  newEvent: "New event",
-  submit: "Submit for review",
-  publish: "Publish",
-  queue: "Review",
-  mine: "My submissions",
-  empty: "No events this month",
-  emptyDay: "No events on this day",
-  unavailable: "This event is no longer on this day.",
-  required: "Enter a title.",
-  reasonRequired: "Explain why the submission was rejected.",
-  none: "No submissions",
-  title: "Title",
-  location: "Location",
-  start: "Start",
-  end: "End",
-  weeks: "Weekly occurrences (1 for a single event)",
-  details: "Details",
-  approve: "Approve",
-  reject: "Reject",
-  reason: "Reason for rejection",
-  pending: "Pending",
-  rejected: "Rejected",
-  edit: "Edit",
-  cancel: "Cancel event",
-  series: "Changes apply to the entire series.",
-  failed: "Could not save. Check the times and reload if the event changed.",
-  invalid: "End must be after start.",
-  loadError: "Could not load the schedule",
-  back: "Back",
-  confirm: "Confirm cancellation",
-  weekly: "Weekly",
-  zone: "Local time",
-  save: "Save",
-  all: "Whole month",
-  copy: "Revise and resubmit",
-};
-const zh: typeof en = {
-  schedule: "群日程",
-  newEvent: "新建日程",
-  submit: "提交审核",
-  publish: "发布",
-  queue: "投稿审核",
-  mine: "我的投稿",
-  empty: "本月暂无日程",
-  emptyDay: "当天暂无日程",
-  unavailable: "这项日程已不在当天，查看整月可查找最新安排。",
-  required: "请填写日程标题。",
-  reasonRequired: "请填写驳回原因。",
-  none: "暂无投稿",
-  title: "标题",
-  location: "地点",
-  start: "开始时间",
-  end: "结束时间",
-  weeks: "每周重复次数（含首次，填 1 表示不重复）",
-  details: "活动说明",
-  approve: "通过并发布",
-  reject: "驳回",
-  reason: "驳回原因",
-  pending: "待审核",
-  rejected: "已驳回",
-  edit: "编辑",
-  cancel: "取消日程",
-  series: "编辑或取消将影响整组重复日程。",
-  failed: "保存失败，请检查时间。如日程已变更，请重新打开。",
-  invalid: "结束时间必须晚于开始时间。",
-  loadError: "加载日程失败",
-  back: "返回",
-  confirm: "确认取消日程",
-  weekly: "每周",
-  zone: "本地时间",
-  save: "保存",
-  all: "查看整月",
-  copy: "修改后重新投稿",
-};
 
 type Props = {
   data: ReturnType<typeof useSchedule>;
@@ -109,17 +36,18 @@ type Screen = "library" | "feeds" | "discovery" | "catalog" | "discussion" | "li
 export function Schedule({ data, admin, date, month, compact = false, initialUid, initialDiscovery, onPublished }: Props) {
   const { i18n } = useTranslation();
   const t = useTranslate();
-  const l = i18n.language?.startsWith("zh") ? zh : en;
-  const f = labels(l === zh);
+  const lang = fanLocale(i18n.language);
+  const l = fanCopy[lang].schedule;
+  const f = labels(lang);
   const [pick, setPick] = useState<Featured>();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Kind>("general");
   const [screen, setScreen] = useState<Screen | undefined>(initialUid ? "list" : initialDiscovery ? "discovery" : undefined);
-  const plans = useFanPlans(data.viewer, data.parent, screen === "list" || screen === "discovery" || screen === "library", l === zh);
+  const plans = useFanPlans(data.viewer, data.parent, screen === "list" || screen === "discovery" || screen === "library", lang);
   const [artist, setArtist] = useState("");
-  const library = l === zh ? "共享资料库" : "Shared catalog";
-  const feeds = l === zh ? "自动更新" : "Auto updates";
-  const discover = l === zh ? "活动发现" : "Discover";
+  const library = fanCopy[lang].catalog;
+  const feeds = fanCopy[lang].autoUpdates;
+  const discover = fanCopy[lang].discovery;
   const [focusUid, setFocusUid] = useState(initialUid);
   const [queueFilter, setQueueFilter] = useState<"PENDING" | "REJECTED">("PENDING");
   const [selected, setSelected] = useState<ScheduleEvent>();
@@ -243,9 +171,10 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
           return true;
         });
   const pending = submissions.filter((e) => e.state === "PENDING").length;
-  const time = (ts: number) => new Date(ts).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" });
+  const time = (ts: number) =>
+    lang === "ja" ? formatJapaneseTime(ts) : new Date(ts).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" });
   return (
-    <div className="flex flex-wrap items-center gap-1 max-md:mt-3">
+    <div className="star-toolbar flex flex-wrap items-center gap-1 rounded-mu-xl bg-(--star-wash) p-2 max-md:mt-3">
       <Button
         variant="ghost"
         size="sm"
@@ -254,7 +183,8 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
           open("list");
         }}
       >
-        {l.schedule} · {date.slice(5)} ({days.get(date)?.length ?? 0})
+        {l.schedule} · {lang === "ja" ? dayjs(date).format("M/D") + "（" + "日月火水木金土"[dayjs(date).day()] + "）" : date.slice(5)} (
+        {days.get(date)?.length ?? 0})
       </Button>
       <Button
         variant="ghost"
@@ -269,6 +199,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
       </Button>
       <Button
         size="sm"
+        variant="primary"
         onClick={() => {
           setArtist("");
           open("discovery");
@@ -276,7 +207,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
       >
         {discover}
       </Button>
-      <FanProfileButton viewer={data.viewer} parent={data.parent} zh={l === zh} onEvent={showEvent} />
+      <FanProfileButton viewer={data.viewer} parent={data.parent} lang={lang} onEvent={showEvent} />
       <Button variant="ghost" size="sm" onClick={() => open("library")}>
         {library}
       </Button>
@@ -329,45 +260,58 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
           if (!v) open();
         }}
       >
-        <Dialog.Popup closeLabel={t("common.close")}>
-          <div key={screen} className="flex min-w-0 flex-col gap-3 max-h-[78dvh] overflow-y-auto overscroll-contain break-words">
-            <Dialog.Title>
-              {screen === "library"
-                ? library
-                : screen === "feeds"
-                  ? feeds
-                  : screen === "discovery"
-                    ? discover
-                    : screen === "discussion"
-                      ? f.discuss
-                      : screen === "catalog"
-                        ? f.catalog
-                        : review
-                          ? admin
-                            ? l.queue
-                            : l.mine
-                          : screen === "form"
-                            ? editing
-                              ? l.edit
-                              : l.newEvent
-                            : screen === "reject"
-                              ? l.reject
-                              : screen === "cancel"
-                                ? l.cancel
-                                : l.schedule}
-            </Dialog.Title>
-            <Dialog.Description>
-              {l.zone} · {zone}
-            </Dialog.Description>
+        <Dialog.Popup
+          closeLabel={t("common.close")}
+          variant={screen === "discovery" ? "bare" : "panel"}
+          className={screen === "discovery" ? "star-panel w-[46rem]" : undefined}
+        >
+          {screen === "discovery" && <StageHeading title={discover} description={l.zone + " · " + zone} close={t("common.close")} />}
+          <div
+            key={screen}
+            className={
+              "flex min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain break-words " +
+              (screen === "discovery" ? "p-4 sm:px-7 sm:py-5 [&>*]:shrink-0" : "max-h-[78dvh]")
+            }
+          >
+            {screen !== "discovery" && (
+              <>
+                <Dialog.Title>
+                  {screen === "library"
+                    ? library
+                    : screen === "feeds"
+                      ? feeds
+                      : screen === "discussion"
+                        ? f.discuss
+                        : screen === "catalog"
+                          ? f.catalog
+                          : review
+                            ? admin
+                              ? l.queue
+                              : l.mine
+                            : screen === "form"
+                              ? editing
+                                ? l.edit
+                                : l.newEvent
+                              : screen === "reject"
+                                ? l.reject
+                                : screen === "cancel"
+                                  ? l.cancel
+                                  : l.schedule}
+                </Dialog.Title>
+                <Dialog.Description>
+                  {l.zone} · {zone}
+                </Dialog.Description>
+              </>
+            )}
             {(screen === "list" || screen === "discovery" || screen === "library") && plans.error && (
-              <Button onClick={() => void plans.retry()}>{l === zh ? "个人计划加载失败，点击重试" : "Retry loading private plans"}</Button>
+              <Button onClick={() => void plans.retry()}>{fanCopy[lang].retryPlans}</Button>
             )}
             {screen === "discovery" && (
               <FanDiscovery
                 key={data.viewer + "/" + data.parent}
                 viewer={data.viewer}
                 parent={data.parent}
-                zh={l === zh}
+                lang={lang}
                 plans={plans}
                 artist={artist}
                 onArtist={setArtist}
@@ -381,7 +325,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                 viewer={data.viewer}
                 parent={data.parent}
                 admin={admin}
-                zh={l === zh}
+                lang={lang}
                 plans={plans}
                 time={time}
                 manage={() => open("feeds")}
@@ -398,7 +342,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                 parent={data.parent}
                 viewer={data.viewer}
                 admin={admin}
-                zh={l === zh}
+                lang={lang}
                 time={time}
                 pick={(item) => {
                   open("form");
@@ -408,7 +352,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
             )}
             {screen === "catalog" && (
               <FeaturedEvents
-                zh={l === zh}
+                lang={lang}
                 time={time}
                 pick={(item) => {
                   open("form");
@@ -420,7 +364,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
               <>
                 <strong>{selected.title}</strong>
                 <Suspense fallback={<Spinner />}>
-                  <EventDiscussion space={data.parent} tag={"event/" + selected.uid} title={selected.title} zh={l === zh} />
+                  <EventDiscussion space={data.parent} tag={"event/" + selected.uid} title={selected.title} lang={lang} />
                 </Suspense>
               </>
             )}
@@ -443,7 +387,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                 </label>
                 {pick?.officialDay && (
                   <p className="mu-caption">
-                    {l === zh ? "来源日期，请核实并换算为本地时间" : "Source date. Verify and enter local times"} · {pick.officialDay}
+                    {fanCopy[lang].sourceDay} · {pick.officialDay}
                   </p>
                 )}
                 <label>
@@ -456,7 +400,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                   <Input name="end" type="datetime-local" required defaultValue={end} onChange={() => fieldsState.clear("end")} />
                   {fieldsState.errors.end && <Field.Error match>{fieldsState.errors.end}</Field.Error>}
                 </Field.Root>
-                <FanFields info={info} zh={l === zh} invalid={fieldsState.errors.source} clear={() => fieldsState.clear("source")} />
+                <FanFields info={info} lang={lang} invalid={fieldsState.errors.source} clear={() => fieldsState.clear("source")} />
                 <label>
                   {l.weeks}
                   <Input name="weeks" type="number" required min={1} max={52} defaultValue={selected?.weeklyCount ?? 1} />
@@ -532,7 +476,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                 )}
                 {!review && all && (
                   <>
-                    <Categories filter kind={category} onChange={setCategory} zh={l === zh} />
+                    <Categories filter kind={category} onChange={setCategory} lang={lang} />
                     <Input
                       type="search"
                       aria-label={f.search}
@@ -551,7 +495,15 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                   <article key={key} className="flex flex-col gap-2 border-t border-mu-line py-3 break-words">
                     <strong>{event.title}</strong>
                     <p className="mu-caption">
-                      {time(start)} – {time(end)}
+                      {lang === "ja" && readFanInfo(event.description).kind === "concert" ? (
+                        <>
+                          開演 {time(start)}　終演 {time(end)}
+                        </>
+                      ) : (
+                        <>
+                          {time(start)} – {time(end)}
+                        </>
+                      )}
                     </p>
                     {event.weeklyCount > 1 && (
                       <p>
@@ -561,7 +513,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                     {event.location && <p>{event.location}</p>}
                     <FanDetails
                       info={readFanInfo(event.description)}
-                      zh={l === zh}
+                      lang={lang}
                       findArtist={
                         review
                           ? undefined
@@ -575,11 +527,11 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                       {event.creator.replace(/^users\//, "@")} {review && (event.state === "PENDING" ? l.pending : l.rejected)}
                     </p>
                     {!review && (
-                      <Attendance ended={end <= Date.now()} uid={event.uid} plans={plans} zh={l === zh} series={event.weeklyCount > 1} />
+                      <Attendance ended={end <= Date.now()} uid={event.uid} plans={plans} lang={lang} series={event.weeklyCount > 1} />
                     )}
                     {event.reviewNote && <p>{event.reviewNote}</p>}
                     {!review && (
-                      <ReminderControl key={event.uid + ":" + event.reminderMinutes} event={event} reminder={data.reminder} zh={l === zh} />
+                      <ReminderControl key={event.uid + ":" + event.reminderMinutes} event={event} reminder={data.reminder} lang={lang} />
                     )}
                     <div className="flex flex-wrap gap-2">
                       {!review && (

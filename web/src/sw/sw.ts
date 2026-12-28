@@ -45,10 +45,15 @@ const manifest = __MEMOS_SW_MANIFEST__;
 worker.addEventListener("push", (event) => {
   const tag = event.data?.text() ?? "";
   if (!/^schedule-\d+$/.test(tag)) return;
-  const zh = self.navigator.language?.startsWith("zh");
+  const language = self.navigator.language?.split("-")[0];
   event.waitUntil(
-    worker.registration.showNotification("Memos", {
-      body: zh ? "有新的日程消息，请查看收件箱。" : "A schedule update is waiting in your inbox.",
+    worker.registration.showNotification("StarMeet", {
+      body:
+        language === "zh"
+          ? "有新的日程消息，请查看收件箱。"
+          : language === "ja"
+            ? "予定のお知らせが届きました。受信トレイをご確認ください。"
+            : "A schedule update is waiting in your inbox.",
       tag,
     }),
   );

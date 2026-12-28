@@ -102,6 +102,7 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 vi.mock("@/utils/i18n", () => ({
   useTranslate: () => (key: string) => key,
 }));
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "ja" } }) }));
 
 describe("<Home>", () => {
   beforeEach(() => {
@@ -128,11 +129,11 @@ describe("<Home>", () => {
   it("offers private history from your own home and a peer profile only within a shared space", () => {
     state.creatorUsername = "steven";
     const { rerender } = render(<Home />);
-    expect(screen.getByRole("button", { name: "My fan profile" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "推し活記録" })).toBeVisible();
     state.creatorUsername = "alice";
     state.selectedSpaceName = "spaces/fans";
     rerender(<Home />);
-    expect(screen.getByRole("button", { name: "Member history" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "みんなの記録" })).toBeVisible();
     expect(screen.queryByTestId("memo-editor")).toBeNull();
   });
 

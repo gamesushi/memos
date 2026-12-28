@@ -1,0 +1,152 @@
+@layer components {
+  .star-stage {
+    flex-shrink: 0;
+    container-type: inline-size;
+    position: relative;
+    isolation: isolate;
+    color: white;
+    background:
+      radial-gradient(ellipse at 85% 120%, #ff94cc 2%, transparent 53%),
+      linear-gradient(112deg, #392080 2%, #6141c0 43%, #9070ef 76%, #7876f4);
+  }
+
+  .star-wordmark {
+    gap: 0.5rem;
+    letter-spacing: 0.18em;
+  }
+  @container (width < 350px) {
+    .star-wordmark {
+      gap: 0.25rem;
+      letter-spacing: 0.05em;
+    }
+  }
+
+  .star-stage::before,
+  .star-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .star-stage::before {
+    background:
+      radial-gradient(1px 1px at 14px 10px, white, transparent) 0 0 / 37px 41px,
+      radial-gradient(2px 2px at 45px 23px, #ffe5b1, transparent) 0 0 / 86px 71px;
+    opacity: 0.55;
+  }
+
+  .star-stage::after {
+    background: url("./starmeet.svg") right bottom / auto 100% no-repeat;
+    width: min(62cqw, 24rem);
+    left: auto;
+    mask-image: linear-gradient(90deg, transparent, black 20%);
+  }
+
+  .star-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    justify-content: center;
+    padding: 1.25rem 0 1.25rem 1.75rem;
+    width: 55%;
+    min-height: 9rem;
+    overflow-wrap: anywhere;
+  }
+
+  @container (width < 580px) {
+    .star-stage::after {
+      background-position: 65% bottom;
+      background-size: min(64cqw, 18rem) auto;
+      width: 55cqw;
+    }
+    .star-copy {
+      padding: 1rem 0 1rem 1rem;
+      width: 61%;
+      min-height: 8rem;
+    }
+  }
+
+  body:has(.star-panel) .mu-dialog-backdrop {
+    backdrop-filter: blur(6px);
+  }
+
+  @media (width < 420px) {
+    .star-panel .star-chips .mu-button {
+      padding-inline: 0.45rem;
+    }
+  }
+
+  @media (height < 480px) {
+    .star-panel .star-copy {
+      padding-block: 0.5rem;
+      min-height: 0;
+    }
+    .star-panel .star-wordmark {
+      display: none;
+    }
+    .star-panel .star-stage::after {
+      background-size: auto 100%;
+    }
+  }
+
+  .star-panel,
+  .star-toolbar {
+    --mu-primary: #6841ce;
+    --mu-primary-hover: #5732be;
+    --mu-on-primary: white;
+    --star-ink: #673bc2;
+    --star-pink: #b82c76;
+    --star-blue: #1669ac;
+    --star-wash: color-mix(in srgb, var(--star-ink) 9%, var(--mu-surface));
+  }
+
+  [data-theme="dark"] :is(.star-panel, .star-toolbar) {
+    --star-ink: #c8afff;
+    --star-pink: #ff9fce;
+    --star-blue: #88cdff;
+  }
+
+  .star-panel {
+    max-height: min(56rem, 100dvh - 3.25rem);
+    background: color-mix(in srgb, var(--star-ink) 3%, var(--mu-surface));
+  }
+
+  .star-chips .mu-button {
+    border-radius: var(--mu-radius-full);
+    padding-inline: 0.75rem;
+    min-height: 1.875rem;
+  }
+
+  .star-chips [aria-pressed="false"]:hover {
+    background-color: var(--star-wash);
+    color: var(--star-ink);
+  }
+
+  .star-stat {
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+    background: linear-gradient(110deg, color-mix(in srgb, currentColor 9%, var(--mu-surface)), var(--mu-surface));
+  }
+
+  .star-ticket {
+    --accent: var(--star-ink);
+    background: var(--mu-surface);
+    border: 1px solid color-mix(in srgb, var(--accent) 17%, var(--mu-surface));
+    border-inline-start: 4px solid var(--accent);
+  }
+  .star-ticket:nth-of-type(3n + 2) {
+    --accent: var(--star-pink);
+  }
+  .star-ticket:nth-of-type(3n) {
+    --accent: var(--star-blue);
+  }
+
+  .star-stub {
+    color: var(--accent);
+    background-color: color-mix(in srgb, currentColor 7%, var(--mu-surface));
+    border-inline-end: 1px dashed color-mix(in srgb, currentColor 32%, transparent);
+  }
+}
