@@ -1,6 +1,6 @@
 import { buttonClasses } from "@usememos/ui";
 import { CompassIcon } from "lucide-react";
-import { useMemo, useRef } from "react";
+import { lazy, Suspense, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { FanProfileButton } from "@/components/CalendarView/FanProfileButton";
@@ -18,6 +18,7 @@ import { NewMemoProvider } from "@/contexts/NewMemoContext";
 import { useSpaceContext } from "@/contexts/SpaceContext";
 import { useMemoFilters, useMemoSorting } from "@/hooks";
 import useCurrentUser from "@/hooks/useCurrentUser";
+import useMediaQuery from "@/hooks/useMediaQuery";
 import { useMemoSuggestions } from "@/hooks/useMemoSuggestions";
 import { getToday } from "@/lib/calendar-utils";
 import { fanCopy, fanLocale } from "@/lib/fan-locale";
@@ -26,8 +27,11 @@ import { State } from "@/types/proto/api/common_pb";
 import { Memo } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 
+const MobileFanHome = lazy(() => import("@/components/CalendarView/MobileFanHome"));
+
 const Home = () => {
   const user = useCurrentUser();
+  const desktop = useMediaQuery("md");
   const suggestions = useMemoSuggestions();
   const t = useTranslate();
   const { i18n } = useTranslation();
@@ -103,29 +107,41 @@ const Home = () => {
 
             return (
               <>
-                {(selectedSpaceName || (onOwnHome && !!spaces?.length)) && (
-                  <div className="mb-4 overflow-hidden rounded-mu-2xl">
-                    <StarStage>
-                      <strong className="mu-heading max-w-full truncate font-bold">
-                        {selectedSpaceName
-                          ? spaces?.find((s) => s.name === selectedSpaceName)?.title || fanCopy[lang].groupEvents
-                          : fanCopy[lang].diary(user.displayName || "@" + user.username)}
-                      </strong>
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        <FanProfileButton viewer={user.name} parent={selectedSpaceName} spaces={spaces} lang={lang} />
-                        {selectedSpaceName && (
-                          <Link
-                            className={buttonClasses({ size: "sm", variant: "neutral" }) + " rounded-full"}
-                            to={buildCollectionPath(buildCalendarPath(getToday().slice(0, 7)), selectedSpaceName)}
-                            state={{ discover: true }}
-                          >
-                            <CompassIcon className="mu-icon-sm" />
-                            {fanCopy[lang].discoverEvents}
-                          </Link>
-                        )}
-                      </div>
-                    </StarStage>
-                  </div>
+                {selectedSpaceName && !desktop ? (
+                  <Suspense fallback={null}>
+                    <MobileFanHome
+                      key={JSON.stringify([user.name, selectedSpaceName])}
+                      parent={selectedSpaceName}
+                      title={spaces?.find((s) => s.name === selectedSpaceName)?.title || fanCopy[lang].groupEvents}
+                      viewer={user.name}
+                      lang={lang}
+                    />
+                  </Suspense>
+                ) : (
+                  (selectedSpaceName || (onOwnHome && !!spaces?.length)) && (
+                    <div className="mb-4 overflow-hidden rounded-mu-2xl">
+                      <StarStage>
+                        <strong className="mu-heading max-w-full truncate font-bold">
+                          {selectedSpaceName
+                            ? spaces?.find((s) => s.name === selectedSpaceName)?.title || fanCopy[lang].groupEvents
+                            : fanCopy[lang].diary(user.displayName || "@" + user.username)}
+                        </strong>
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          <FanProfileButton viewer={user.name} parent={selectedSpaceName} spaces={spaces} lang={lang} />
+                          {selectedSpaceName && (
+                            <Link
+                              className={buttonClasses({ size: "sm", variant: "neutral" }) + " rounded-full"}
+                              to={buildCollectionPath(buildCalendarPath(getToday().slice(0, 7)), selectedSpaceName)}
+                              state={{ discover: true }}
+                            >
+                              <CompassIcon className="mu-icon-sm" />
+                              {fanCopy[lang].discoverEvents}
+                            </Link>
+                          )}
+                        </div>
+                      </StarStage>
+                    </div>
+                  )
                 )}
                 <MemoEditor
                   // Each Space keeps its own timeline draft; the editor restarts when the Space changes.

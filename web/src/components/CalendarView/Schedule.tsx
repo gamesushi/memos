@@ -9,7 +9,7 @@ import { fanCopy, fanLocale, formatJapaneseTime } from "@/lib/fan-locale";
 import { showErrorToast } from "@/lib/toast";
 import type { ScheduleEvent } from "@/types/proto/api/space_service_pb";
 import { useTranslate } from "@/utils/i18n";
-import FanDiscovery, { Attendance } from "./FanDiscovery";
+import FanDiscovery, { Attendance, type DiscoverySection } from "./FanDiscovery";
 import { Categories, FanDetails, FanFields, FeaturedEvents } from "./FanFields";
 import { FanProfileButton } from "./FanProfileButton";
 import { attributes, describe, type Featured, type Kind, labels, matches, readFanInfo, sourceURL } from "./fanEvents";
@@ -28,12 +28,25 @@ type Props = {
   month: string;
   compact?: boolean;
   initialUid?: string;
-  initialDiscovery?: boolean;
-  onPublished?: (start: string, uid: string) => void;
+  initialCreate?: boolean;
+  initialDiscovery?: true | "mine" | "talk";
+  returnSection?: DiscoverySection;
+  onPublished?: (start: string, uid: string, returnSection?: DiscoverySection) => void;
 };
 type Screen = "library" | "feeds" | "discovery" | "catalog" | "discussion" | "list" | "queue" | "form" | "reject" | "cancel";
 
-export function Schedule({ data, admin, date, month, compact = false, initialUid, initialDiscovery, onPublished }: Props) {
+export function Schedule({
+  data,
+  admin,
+  date,
+  month,
+  compact = false,
+  initialUid,
+  initialCreate,
+  initialDiscovery,
+  returnSection,
+  onPublished,
+}: Props) {
   const { i18n } = useTranslation();
   const t = useTranslate();
   const lang = fanLocale(i18n.language);
@@ -42,8 +55,14 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
   const [pick, setPick] = useState<Featured>();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Kind>("general");
-  const [screen, setScreen] = useState<Screen | undefined>(initialUid ? "list" : initialDiscovery ? "discovery" : undefined);
+  const [screen, setScreen] = useState<Screen | undefined>(
+    initialUid ? "list" : initialCreate ? "form" : initialDiscovery ? "discovery" : undefined,
+  );
   const plans = useFanPlans(data.viewer, data.parent, screen === "list" || screen === "discovery" || screen === "library", lang);
+  const [entry, setEntry] = useState<DiscoverySection>(
+    initialDiscovery === "mine" || initialDiscovery === "talk" ? initialDiscovery : "recommended",
+  );
+  const [origin, setOrigin] = useState(returnSection);
   const [artist, setArtist] = useState("");
   const library = fanCopy[lang].catalog;
   const feeds = fanCopy[lang].autoUpdates;
@@ -67,7 +86,10 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
     }
     fieldsState.clear("source");
     fieldsState.clear("details");
-    if (!next) setFocusUid(undefined);
+    if (!next) {
+      setFocusUid(undefined);
+      setOrigin(undefined);
+    }
     if (next === "queue" && !target)
       setQueueFilter(!submissions.length || submissions.some((e) => e.state === "PENDING") ? "PENDING" : "REJECTED");
     fieldsState.clear("title");
@@ -75,11 +97,12 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
     fieldsState.clear("reason");
     setScreen(next);
   };
-  const showEvent = (start: string, uid: string) => {
+  const showEvent = (start: string, uid: string, from?: DiscoverySection) => {
+    setOrigin(from);
     setAll(false);
     setFocusUid(uid);
     open("list");
-    onPublished?.(start, uid);
+    onPublished?.(start, uid, from);
   };
   const save = async (input: ScheduleChange) => {
     try {
@@ -202,6 +225,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
         variant="primary"
         onClick={() => {
           setArtist("");
+          setEntry("recommended");
           open("discovery");
         }}
       >
@@ -263,14 +287,14 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
         <Dialog.Popup
           closeLabel={t("common.close")}
           variant={screen === "discovery" ? "bare" : "panel"}
-          className={screen === "discovery" ? "star-panel w-[46rem]" : undefined}
+          className={screen === "discovery" ? "star-panel w-[46rem]" : "star-detail"}
         >
           {screen === "discovery" && <StageHeading title={discover} description={l.zone + " · " + zone} close={t("common.close")} />}
           <div
             key={screen}
             className={
               "flex min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain break-words " +
-              (screen === "discovery" ? "p-4 sm:px-7 sm:py-5 [&>*]:shrink-0" : "max-h-[78dvh]")
+              (screen === "discovery" ? "star-discovery px-4 pb-6 sm:px-7 md:py-5 [&>*]:shrink-0" : "star-content max-h-[78dvh]")
             }
           >
             {screen !== "discovery" && (
@@ -314,6 +338,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                 lang={lang}
                 plans={plans}
                 artist={artist}
+                entry={entry}
                 onArtist={setArtist}
                 time={time}
                 onEvent={showEvent}
@@ -462,7 +487,21 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                 )}
                 {!review && (
                   <div className="flex items-center justify-between">
-                    <strong>{all ? month : date}</strong>
+                    {origin && !all ? (
+                      <Button
+                        variant="ghost"
+                        onClick={() => {
+                          setEntry(origin);
+                          setArtist("");
+                          setFocusUid(undefined);
+                          open("discovery");
+                        }}
+                      >
+                        ‹ {origin === "talk" ? fanCopy[lang].discussions : fanCopy[lang].sections[origin]}
+                      </Button>
+                    ) : (
+                      <strong>{all ? month : date}</strong>
+                    )}
                     <Button
                       variant="ghost"
                       onClick={() => {
@@ -497,7 +536,10 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                     <p className="mu-caption">
                       {lang === "ja" && readFanInfo(event.description).kind === "concert" ? (
                         <>
-                          開演 {time(start)}　終演 {time(end)}
+                          開演 {time(start)}
+                          <span className="ms-2 inline-block">
+                            終演 {dayjs(start).isSame(end, "day") ? dayjs(end).format("HH:mm") : time(end)}
+                          </span>
                         </>
                       ) : (
                         <>
@@ -533,7 +575,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                     {!review && (
                       <ReminderControl key={event.uid + ":" + event.reminderMinutes} event={event} reminder={data.reminder} lang={lang} />
                     )}
-                    <div className="flex flex-wrap gap-2">
+                    <div className="star-event-actions flex flex-wrap gap-2">
                       {!review && (
                         <Button variant="primary" onClick={() => open("discussion", event)}>
                           {f.discuss}

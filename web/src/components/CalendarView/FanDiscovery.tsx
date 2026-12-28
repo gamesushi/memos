@@ -1,5 +1,6 @@
 import { Button, Input, Spinner } from "@usememos/ui";
-import { lazy, Suspense, useState } from "react";
+import { HeartIcon } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { type FanPlans, useUpcomingEvents } from "@/hooks/useFanPlans";
 import { useFilteredMemoStats } from "@/hooks/useFilteredMemoStats";
 import { buildCollectionScopeFilter, combineCELFilters, TOP_LEVEL_MEMO_FILTER } from "@/lib/cel-filter";
@@ -76,21 +77,23 @@ type Props = {
   plans: FanPlans;
   artist: string;
   onArtist: (name: string) => void;
-  onEvent: (start: string, uid: string) => void;
+  entry: DiscoverySection;
+  onEvent: (start: string, uid: string, from: DiscoverySection) => void;
   time: (start: number) => string;
 };
-const sections = ["recommended", "upcoming", "artists", "following", "mine", "popular"] as const;
-type Section = (typeof sections)[number];
+const sections = ["recommended", "upcoming", "mine", "following", "artists", "popular"] as const;
+export type DiscoverySection = (typeof sections)[number] | "talk";
 const splitArtists = (raw?: string) =>
   raw
     ?.split(/[、,，]/)
     .map((a) => a.trim())
     .filter(Boolean) ?? [];
-export default function FanDiscovery({ parent, viewer, lang, plans, artist, onArtist, onEvent, time }: Props) {
-  const [tab, setTab] = useState<Section>(artist ? "artists" : "recommended");
+export default function FanDiscovery({ parent, viewer, lang, plans, artist, onArtist, onEvent, time, entry }: Props) {
+  const [tab, setTab] = useState<DiscoverySection>(artist ? "artists" : entry);
+  const recommended = tab === "recommended" || tab === "talk";
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Kind>("general");
-  const events = useUpcomingEvents(viewer, parent, tab !== "recommended");
+  const events = useUpcomingEvents(viewer, parent, !recommended);
   const stats = useFilteredMemoStats({
     context: "collection",
     enabled: tab === "popular",
@@ -124,16 +127,25 @@ export default function FanDiscovery({ parent, viewer, lang, plans, artist, onAr
   const directory = tab === "artists" && !artist;
   const canAdd =
     directory && query.trim() && Array.from(query.trim()).length <= 160 && !names.has(normalizeSearch(query)) && !/[、,，]/.test(query);
-  const loading = events.isLoading || (tab === "popular" && stats.loading);
+  const loading =
+    events.isLoading || ((tab === "mine" || tab === "following") && !plans.ready && !plans.error) || (tab === "popular" && stats.loading);
   const failed = events.isError || (tab === "popular" && stats.error);
+  const rail = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (rail.current?.parentElement) rail.current.parentElement.scrollTop = 0;
+    const active = rail.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (rail.current && active && rail.current.scrollWidth > rail.current.clientWidth) {
+      active.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [tab]);
   const navigation = (
-    <div className="star-chips flex gap-1 flex-wrap">
+    <div ref={rail} className="star-rail star-chips flex gap-1 md:flex-wrap">
       {sections.map((key) => (
         <Button
           key={key}
           size="sm"
-          variant={key === tab ? "primary" : "ghost"}
-          aria-pressed={key === tab}
+          variant={key === (recommended ? "recommended" : tab) ? "primary" : "ghost"}
+          aria-pressed={key === (recommended ? "recommended" : tab)}
           onClick={() => {
             setTab(key);
             setQuery("");
@@ -145,12 +157,21 @@ export default function FanDiscovery({ parent, viewer, lang, plans, artist, onAr
       ))}
     </div>
   );
-  if (tab === "recommended")
+  if (recommended)
     return (
       <>
         {navigation}
         <Suspense fallback={<Spinner />}>
-          <RecommendationFeed viewer={viewer} parent={parent} lang={lang} time={time} onEvent={onEvent} />
+          <RecommendationFeed
+            viewer={viewer}
+            parent={parent}
+            lang={lang}
+            time={time}
+            plans={plans}
+            discuss={tab === "talk"}
+            setDiscuss={(show) => setTab(show ? "talk" : "recommended")}
+            onEvent={(start, uid) => onEvent(start, uid, tab)}
+          />
         </Suspense>
       </>
     );
@@ -249,7 +270,19 @@ export default function FanDiscovery({ parent, viewer, lang, plans, artist, onAr
                         <span className="truncate">{name}</span>
                       </Button>
                     ))}
-                  <Button size="sm" onClick={() => onEvent(start, event.uid)}>
+                  {event.weeklyCount <= 1 && !plans.error && (!choice || choice === "INTERESTED") && Date.parse(start) > Date.now() && (
+                    <Button
+                      size="sm"
+                      variant={choice ? "primary" : "ghost"}
+                      icon={<HeartIcon />}
+                      aria-pressed={!!choice}
+                      disabled={!plans.ready || plans.busy}
+                      onClick={() => plans.save({ uid: event.uid, choice: choice ? "" : "INTERESTED" })}
+                    >
+                      {statusLabel(lang).INTERESTED}
+                    </Button>
+                  )}
+                  <Button size="sm" onClick={() => onEvent(start, event.uid, tab)}>
                     {fanCopy[lang].viewEvent}
                   </Button>
                 </div>

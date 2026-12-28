@@ -21,7 +21,7 @@ export function ReminderControl({
   const label = saved ? fanCopy[lang].remind(saved) : fanCopy[lang].setReminder;
   return (
     <details className="mu-caption">
-      <summary className="cursor-pointer rounded-sm text-mu-text-secondary mu-focus">{label}</summary>
+      <summary className="cursor-pointer border border-transparent rounded-sm text-mu-text-secondary mu-focus">{label}</summary>
       <form
         className="mt-2 flex flex-col gap-2"
         onSubmit={(e) => {

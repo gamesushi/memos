@@ -9,6 +9,64 @@ test.beforeEach(async ({ page }) => {
   await signIn(page);
 });
 
+test("opens group shortcuts and saves a private plan on a small Japanese phone", async ({ page }) => {
+  const headers = await apiHeaders(page);
+  const space = await page.request.post("/api/spaces", { headers, data: { title: "小さなライブ部" } });
+  const { name } = await space.json();
+  const add = async (title: string, days: number) => {
+    const start = Date.now() + days * 86400000;
+    const response = await page.request.post(`/api/${name}/events`, {
+      headers,
+      data: {
+        title,
+        location: "東京",
+        timeZone: "Asia/Tokyo",
+        startTime: new Date(start).toISOString(),
+        endTime: new Date(start + 3600000).toISOString(),
+      },
+    });
+    expect(response.ok()).toBe(true);
+  };
+  await add("昼の部", 1);
+  await add("夜の部", 3);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.evaluate(() => localStorage.setItem("memos-locale", "ja"));
+  const home = () => page.goto("/" + name);
+  await home();
+  const dialog = page.getByRole("dialog");
+  const action = (name: string) => dialog.getByRole("button", { name, exact: true });
+  await expect(page.getByRole("link", { name: /明日.*昼の部/ })).toBeVisible();
+  await page.getByRole("button", { name: "グループトーク" }).click();
+  await expect(dialog.getByText("昼の部", { exact: true })).toBeVisible();
+  await expect(action("コスプレ撮影募集")).toBeVisible();
+  await action("閉じる").click();
+  await page.getByRole("link", { name: "イベントを探す" }).click();
+  await action("開催予定").click();
+  const later = dialog.getByRole("article").filter({ hasText: "夜の部" });
+  const interest = later.getByRole("button", { name: "行きたい" });
+  await interest.click();
+  await expect(interest).toHaveAttribute("aria-pressed", "true");
+  await home();
+  await page.getByRole("link", { name: "参加予定" }).click();
+  await expect(action("参加予定")).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog.getByText("夜の部")).toBeVisible();
+  await expect(dialog.getByText("昼の部")).toHaveCount(0);
+  await action("予定を見る").click();
+  await action("チケット確保").click();
+  await expect(action("チケット確保")).toHaveAttribute("aria-pressed", "true");
+  await action("‹ 参加予定").click();
+  await expect(dialog.getByText("夜の部")).toBeVisible();
+  await expect(interest).toHaveCount(0);
+  await home();
+  await expect(page.getByRole("link", { name: /次の現場.*夜の部/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /昼の部/ })).toHaveCount(0);
+  await page.getByRole("link", { name: "新着トーク" }).click();
+  await expect(action("新着トーク")).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog).toBeInViewport({ ratio: 0.98 });
+  const posts = await page.request.get("/api/memos", { headers, params: { filter: `space == "${name}"` } });
+  expect((await posts.json()).memos ?? []).toHaveLength(0);
+});
+
 test("discovers fan events, saves private plans and shares only an explicit cosplay post", async ({ page }) => {
   const headers = await apiHeaders(page);
   const space = await page.request.post("/api/spaces", { headers, data: { title: "Anime friends" } });
@@ -83,6 +141,9 @@ test("publishes a convention and keeps discussions in the chosen space", async (
   expect(created.ok()).toBe(true);
   const { name } = await created.json();
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/${name}`);
+  await page.getByRole("link", { name: "New event" }).click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Publish" })).toBeVisible();
   await page.goto(`/${name}/calendar/2027/02`);
   await page.getByRole("button", { name: "Featured events" }).click();
   const dialog = page.getByRole("dialog");

@@ -1,5 +1,5 @@
 import { Button, Spinner } from "@usememos/ui";
-import { lazy, Suspense, useState } from "react";
+import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useScheduleCatalog } from "@/hooks/useScheduleCatalog";
 import { type FanLocale, fanCopy } from "@/lib/fan-locale";
 import type { ScheduleCatalogProfile, ScheduleCatalogStats } from "@/types/proto/api/space_service_pb";
@@ -14,15 +14,32 @@ type Navigation = {
   openYear: (year: string) => void;
 };
 
-export function CatalogDiscussion({ space, tag, title, lang }: { space: string; tag: string; title: string; lang: FanLocale }) {
+export function CatalogDiscussion({
+  space,
+  tag,
+  title,
+  lang,
+  children,
+}: {
+  space: string;
+  tag: string;
+  title: string;
+  lang: FanLocale;
+  children?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
-  if (!tag) return null;
+  if (!tag && !children) return null;
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <Button variant="ghost" size="sm" className="self-start" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? fanCopy[lang].hideDiscussion : fanCopy[lang].discussion}
-      </Button>
-      {open && (
+      <div className="star-discuss-actions flex flex-wrap items-center gap-2">
+        {children}
+        {tag && (
+          <Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? fanCopy[lang].hideDiscussion : fanCopy[lang].discussion}
+          </Button>
+        )}
+      </div>
+      {tag && open && (
         <Suspense fallback={<Spinner />}>
           <EventDiscussion key={space + ":" + tag} space={space} tag={tag} title={title} lang={lang} />
         </Suspense>

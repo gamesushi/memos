@@ -14,10 +14,11 @@ type Props = {
   user?: string;
   spaces?: readonly { name: string; title: string }[];
   lang: FanLocale;
+  compactLabel?: string;
   onEvent?: (start: string, uid: string) => void;
 };
 
-export function FanProfileButton({ viewer, parent, user = "", spaces = [], lang, onEvent }: Props) {
+export function FanProfileButton({ viewer, parent, user = "", spaces = [], lang, onEvent, compactLabel }: Props) {
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState("");
   const space = parent || spaces.find((s) => s.name === chosen)?.name || spaces[0]?.name;
@@ -26,8 +27,15 @@ export function FanProfileButton({ viewer, parent, user = "", spaces = [], lang,
   const duplicate = getDuplicateSpaceTitles(spaces);
   return (
     <>
-      <Button variant="neutral" size="sm" shape="pill" icon={<TicketIcon />} onClick={() => setOpen(true)}>
-        {title}
+      <Button
+        variant={compactLabel ? "ghost" : "neutral"}
+        size="sm"
+        shape="pill"
+        aria-label={title}
+        icon={<TicketIcon />}
+        onClick={() => setOpen(true)}
+      >
+        {compactLabel ?? title}
       </Button>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Popup variant="bare" className="star-panel w-[46rem]">

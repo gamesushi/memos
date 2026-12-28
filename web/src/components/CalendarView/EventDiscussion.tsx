@@ -30,7 +30,7 @@ export default function EventDiscussion({ space, tag, title, lang }: { space: st
   return (
     <NewMemoProvider>
       <p className="mu-caption text-mu-text-secondary">{l.audience}</p>
-      <div className="flex flex-wrap gap-1">
+      <div className="star-topics flex flex-wrap gap-1">
         {(["chat", "companion", "photo"] as const).map((k) => (
           <Button key={k} size="sm" variant={mode === k ? "primary" : "ghost"} aria-pressed={mode === k} onClick={() => setMode(k)}>
             {actions[k]}

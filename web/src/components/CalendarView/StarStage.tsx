@@ -10,7 +10,7 @@ export function StarStage({ children }: { children: ReactNode }) {
   return (
     <div className="star-stage">
       <div className="star-copy">
-        <div className="star-wordmark flex w-max items-center whitespace-nowrap">
+        <div className="star-wordmark w-max items-center whitespace-nowrap">
           <svg viewBox="0 0 40 36" aria-hidden="true" className="h-8 w-9">
             <path fill="#ffdf72" d="M20 0 25 12 38 13 28 22 31 35 20 28 9 35 12 22 2 13 15 12Z" />
             <path d="M8 17C-13 39 48 14 35 8" className="stroke-[2.5]" stroke="white" fill="none" strokeLinecap="round" />

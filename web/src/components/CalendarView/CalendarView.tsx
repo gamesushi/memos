@@ -134,22 +134,33 @@ export const CalendarView = ({ month, date, pickerYear }: CalendarViewProps) => 
 
   const schedulePanel = selectedSpace && user && !pickerYear && (
     <Schedule
-      key={JSON.stringify([selectedSpace.name, month, user.name, admin, state?.scheduleUid, state?.discover])}
+      key={JSON.stringify([
+        selectedSpace.name,
+        month,
+        user.name,
+        admin,
+        state?.scheduleUid,
+        state?.discover,
+        state?.returnSection,
+        state?.newSchedule,
+      ])}
       data={schedule}
       admin={admin}
       date={activeDate ?? getDefaultDate(month, today)}
       month={month}
       compact={!md}
       initialUid={state?.scheduleUid}
-      initialDiscovery={state?.discover === true}
-      onPublished={(start, uid) => {
+      initialDiscovery={state?.discover}
+      initialCreate={state?.newSchedule === true}
+      returnSection={state?.returnSection}
+      onPublished={(start, uid, returnSection) => {
         const local = new Date(start);
         const day = [local.getFullYear(), String(local.getMonth() + 1).padStart(2, "0"), String(local.getDate()).padStart(2, "0")].join(
           "-",
         );
         navigate(
           { pathname: collectionPathForLocation(buildCalendarPath(day.slice(0, 7), day), pathname), search },
-          { state: { scheduleUid: uid } },
+          { state: { scheduleUid: uid, returnSection } },
         );
       }}
     />

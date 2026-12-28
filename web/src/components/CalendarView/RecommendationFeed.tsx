@@ -1,7 +1,7 @@
 import { Button, Link, Spinner } from "@usememos/ui";
-import { useState } from "react";
+import { CalendarDaysIcon, MapPinIcon, Mic2Icon } from "lucide-react";
 import MemoView from "@/components/MemoView";
-import { useRecommendations } from "@/hooks/useFanPlans";
+import { type FanPlans, useRecommendations } from "@/hooks/useFanPlans";
 import { useInfiniteMemos } from "@/hooks/useMemoQueries";
 import { buildCollectionScopeFilter, combineCELFilters, TOP_LEVEL_MEMO_FILTER } from "@/lib/cel-filter";
 import { type FanLocale, fanCopy } from "@/lib/fan-locale";
@@ -12,6 +12,9 @@ import { sourceURL } from "./fanEvents";
 
 type Props = {
   viewer: string;
+  plans: FanPlans;
+  discuss: boolean;
+  setDiscuss: (value: boolean) => void;
   parent: string;
   lang: FanLocale;
   time: (ts: number) => string;
@@ -25,8 +28,7 @@ export default function RecommendationFeed(props: Props) {
   return feed.data && <Feed {...props} data={feed.data} />;
 }
 
-function Feed({ parent, lang, time, onEvent, data }: Props & { data: ListScheduleCatalogResponse }) {
-  const [discuss, setDiscuss] = useState(false);
+function Feed({ parent, lang, time, onEvent, data, plans, discuss, setDiscuss }: Props & { data: ListScheduleCatalogResponse }) {
   const topics = data.topics ?? [];
   const filter = combineCELFilters(
     buildCollectionScopeFilter({ kind: "space", name: parent }),
@@ -42,8 +44,8 @@ function Feed({ parent, lang, time, onEvent, data }: Props & { data: ListSchedul
   const reasons: Record<string, string> = fanCopy[lang].reasons;
   return (
     <>
-      <p className="mu-caption text-mu-text-secondary">{fanCopy[lang].recommendationsHint}</p>
-      <div className="star-chips flex flex-wrap gap-1">
+      <p className="mu-caption text-mu-text-secondary max-md:hidden">{fanCopy[lang].recommendationsHint}</p>
+      <div className="star-switch star-chips flex flex-wrap gap-1">
         <Button size="sm" variant={!discuss ? "primary" : "ghost"} aria-pressed={!discuss} onClick={() => setDiscuss(false)}>
           {fanCopy[lang].recommended}
         </Button>
@@ -86,26 +88,41 @@ function Feed({ parent, lang, time, onEvent, data }: Props & { data: ListSchedul
             const item = e.item;
             if (!item) return null;
             const url = sourceURL(item.url);
+            const status = item.uid && plans.attendance[item.uid];
+            const label = Object.entries(fanCopy[lang].attendance).find(([key]) => key === status)?.[1];
             return (
-              <article key={e.key} className="flex min-w-0 flex-col gap-2 border-t border-mu-line pt-3">
+              <article key={e.key} className="star-ticket flex min-w-0 flex-col gap-2 rounded-mu-xl p-3 sm:p-4 wrap-anywhere">
                 <div className="flex flex-wrap items-center justify-between gap-1 mu-caption text-mu-text-secondary">
                   <span className="mu-label text-(--accent)">
                     {reasons[e.matchReason]}
                     {e.matchName && " · " + e.matchName}
                   </span>
-                  <span>{item.uid ? fanCopy[lang].groupEvent : e.sourceLabel}</span>
+                  <span>{label ?? (item.uid ? fanCopy[lang].groupEvent : e.sourceLabel)}</span>
                 </div>
-                <strong className="mu-heading break-words">{item.title}</strong>
-                <p className="mu-body">
-                  {lang === "ja" && item.doors && <>開場 {item.doors}　</>}
-                  {lang === "ja" && item.startTime && item.kind === "concert" && "開演 "}
-                  {item.startTime ? time(Date.parse(item.startTime)) : item.date + fanCopy[lang].timeTbd}
-                  {item.venue && " · " + item.venue}
+                <strong className="mu-label font-bold">{item.title}</strong>
+                <p className="mu-body flex items-start gap-2">
+                  <CalendarDaysIcon className="mu-icon mt-0.5 shrink-0 text-(--accent)" />
+                  <span>
+                    {lang === "ja" && item.doors && <>開場 {item.doors}　</>}
+                    {lang === "ja" && item.startTime && item.kind === "concert" && "開演 "}
+                    {item.startTime ? time(Date.parse(item.startTime)) : item.date + fanCopy[lang].timeTbd}
+                  </span>
                 </p>
-                {item.artists && <p className="mu-caption line-clamp-2 break-words text-mu-text-secondary">{item.artists}</p>}
-                <div className="flex flex-wrap items-start gap-2">
+                {item.venue && (
+                  <p className="mu-body flex items-start gap-2">
+                    <MapPinIcon className="mu-icon mt-0.5 shrink-0 text-(--accent)" />
+                    {item.venue}
+                  </p>
+                )}
+                {item.artists && (
+                  <p className="mu-caption flex items-start gap-2 text-mu-text-secondary">
+                    <Mic2Icon className="mu-icon shrink-0 text-(--accent)" />
+                    <span className="line-clamp-2">{item.artists}</span>
+                  </p>
+                )}
+                <CatalogDiscussion tag={e.discussionTag} title={item.title} space={parent} lang={lang}>
                   {item.uid && (
-                    <Button size="sm" onClick={() => onEvent(item.startTime, item.uid)}>
+                    <Button variant="primary" size="sm" onClick={() => onEvent(item.startTime, item.uid)}>
                       {fanCopy[lang].viewEvent}
                     </Button>
                   )}
@@ -114,8 +131,7 @@ function Feed({ parent, lang, time, onEvent, data }: Props & { data: ListSchedul
                       {fanCopy[lang].source} ↗
                     </Link>
                   )}
-                </div>
-                <CatalogDiscussion tag={e.discussionTag} title={item.title} space={parent} lang={lang} />
+                </CatalogDiscussion>
               </article>
             );
           })}
