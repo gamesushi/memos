@@ -80,6 +80,7 @@ export const EditSession: React.FC<EditSessionProps> = ({
   const t = useTranslate();
   const currentUser = useCurrentUser();
   const { fullWidth } = useDevicePreferences();
+  const photoInput = useRef<HTMLInputElement>(null);
   const editorRef = useRef<EditorController>(null);
   const { actions, dispatch, getState } = useEditorContext();
   // Subscribe only to the low-frequency slices this component renders from, so
@@ -372,6 +373,26 @@ export const EditSession: React.FC<EditSessionProps> = ({
   const footer = (
     <>
       <div className={cn("w-full flex flex-col gap-2", isFocusMode && "memo-focus-metadata")}>
+        {discussion?.imagePickerLabel && (
+          <>
+            <input
+              ref={photoInput}
+              hidden
+              type="file"
+              multiple
+              accept="image/*"
+              aria-label={discussion.imagePickerLabel}
+              onChange={(e) => {
+                const files = Array.from(e.target.files ?? []);
+                e.target.value = "";
+                if (files.length) handleFiles(files, { inline: false });
+              }}
+            />
+            <Button type="button" className="min-h-11 w-full" disabled={isSaving} onClick={() => photoInput.current?.click()}>
+              {discussion.imagePickerLabel}
+            </Button>
+          </>
+        )}
         <EditorMetadata
           memoName={memoName}
           uploadingLocalFileURLs={inlineImageUpload.uploadingLocalFileURLs}

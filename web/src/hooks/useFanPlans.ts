@@ -55,8 +55,12 @@ export function useRecommendations(viewer: string, parent: string) {
 }
 
 export function useUpcomingEvents(viewer: string, parent: string, enabled: boolean) {
+  return useFanDates(viewer, parent, enabled, false);
+}
+
+export function useFanDates(viewer: string, parent: string, enabled: boolean, past: boolean) {
   return useQuery({
-    queryKey: ["schedule", viewer, parent, "upcoming"],
+    queryKey: ["schedule", viewer, parent, past ? "recent" : "upcoming"],
     enabled,
     gcTime: 0,
     retry: false,
@@ -64,12 +68,22 @@ export function useUpcomingEvents(viewer: string, parent: string, enabled: boole
     queryFn: async ({ signal }) => {
       const now = Date.now();
       const result = await spaceServiceClient.listScheduleEvents(
-        { parent, startTime: new Date(now).toISOString(), endTime: new Date(now + 90 * 86400000).toISOString() },
+        {
+          parent,
+          startTime: new Date(past ? now - 90 * 86400000 : now).toISOString(),
+          endTime: new Date(past ? now : now + 90 * 86400000).toISOString(),
+        },
         { signal },
       );
       return result.events
-        .flatMap((event) => event.occurrenceStarts.map((start) => ({ event, start })))
-        .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+        .flatMap((event) =>
+          event.occurrenceStarts.map((start) => ({
+            event,
+            start,
+            end: Date.parse(start) + (Date.parse(event.endTime) - Date.parse(event.startTime)),
+          })),
+        )
+        .sort((a, b) => (past ? -1 : 1) * (Date.parse(a.start) - Date.parse(b.start)));
     },
   });
 }

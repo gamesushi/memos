@@ -15,7 +15,7 @@ Both modes show the memo through the same binding of [`@usememos/editor`](https:
 
 Use `draft.initialContent` to seed the Markdown for an invitation. A restored draft with text takes precedence. Give each template its own scope so switching between them keeps the separate drafts.
 
-For a new Space discussion, pass `discussion={{ tag, title }}` with a fixed `draft.space` and a separate draft scope per discussion. This disables audience changes during composition. Saving adds the stable tag and a plain title to the posted content before the outbox size check. The draft itself contains only the author's contribution.
+For a new Space discussion, pass `discussion={{ tag, title }}` with a fixed `draft.space` and a separate draft scope per discussion. This disables audience changes during composition. Saving adds the stable tag and a plain title to the posted content before the outbox size check. The draft itself contains only the author's contribution. For meetups, `discussion.prepare(hasImage)` validates the form and returns a Markdown prefix or `null` to cancel the save. Pass `discussion.imagePickerLabel` to offer a photo picker that stages files through the regular attachment flow.
 
 ## Layers
 

@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import ClampedSection from "@/components/ClampedSection";
 import { MemoEditor } from "@/components/MemoEditor/MemoEditor";
 import { AttachmentGallery, MemoMetadataRows } from "@/components/MemoMetadata";
 import { separateAttachments } from "@/components/MemoMetadata/Attachment/attachmentHelpers";
+import { meetupDeadline } from "@/lib/fan-meetups";
 import { filterInlineManagedAttachments } from "@/utils/managed-attachment";
 import { isCreatorOrInstanceAdmin } from "@/utils/user";
 import { MemoReactionListView } from "../../MemoReactionListView";
@@ -12,6 +13,8 @@ import type { MemoBodyProps } from "../types";
 import { CreatorDisplay } from "./MemoHeader";
 import SpoilerOverlay from "./SpoilerOverlay";
 import "./MemoBody.css";
+
+const MeetupSignup = lazy(() => import("../../MemoReactionListView/MeetupSignup").then((m) => ({ default: m.MeetupSignup })));
 
 const MemoBody: React.FC<MemoBodyProps> = ({ compact, showCreator, editorOpen }) => {
   const { memo, creator, isEditing, closeEditor, onEditorFocusModeChange } = useMemoViewContext();
@@ -38,10 +41,11 @@ const MemoBody: React.FC<MemoBodyProps> = ({ compact, showCreator, editorOpen })
 };
 
 const ReadingBody = ({ compact }: { compact?: boolean }) => {
-  const { memo, currentUser, parentPage, blur, readonly, isArchived, openEditor, openPreview } = useMemoViewContext();
+  const { memo, currentUser, parentPage, blur, readonly, pending, isArchived, openEditor, openPreview } = useMemoViewContext();
 
   // An archived memo is read-only until it is restored, even for its creator or an instance admin.
   const bodyReadonly = readonly || isArchived;
+  const deadline = !pending && !isArchived && !blur.hidden ? meetupDeadline(memo) : undefined;
 
   const { handleMemoContentClick, handleMemoContentDoubleClick } = useMemoHandlers({
     readonly: bodyReadonly,
@@ -90,6 +94,11 @@ const ReadingBody = ({ compact }: { compact?: boolean }) => {
         </ClampedSection>
       </div>
 
+      {deadline !== undefined && currentUser && (
+        <Suspense fallback={null}>
+          <MeetupSignup memo={memo} viewer={currentUser.name} deadline={deadline} />
+        </Suspense>
+      )}
       {memo.reactions.length > 0 && <MemoReactionListView memo={memo} />}
     </div>
   );

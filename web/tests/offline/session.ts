@@ -15,7 +15,11 @@ export async function signIn(target: Page) {
     const profile = await fetch("/api/instance/profile");
     return profile.ok && (await profile.json()).needsSetup;
   });
-  if (needsSetup) await target.waitForURL("**/auth/signup**");
+  if (needsSetup) {
+    await target.waitForURL("**/auth/signup**");
+    // The route changes before the sign-in fields are replaced by the setup form.
+    await expect(target.getByRole("button", { name: "Create admin account" })).toBeVisible();
+  }
   await target.getByRole("textbox", { name: "Username" }).fill(USERNAME);
   await target.getByRole("textbox", { name: "Password" }).fill(PASSWORD);
   await target.locator("button[type='submit']").click();

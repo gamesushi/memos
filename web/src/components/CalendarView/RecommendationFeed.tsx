@@ -120,7 +120,14 @@ function Feed({ parent, lang, time, onEvent, data, plans, discuss, setDiscuss }:
                     <span className="line-clamp-2">{item.artists}</span>
                   </p>
                 )}
-                <CatalogDiscussion tag={e.discussionTag} title={item.title} space={parent} lang={lang}>
+                <CatalogDiscussion
+                  tag={e.discussionTag}
+                  start={item.startTime}
+                  end={item.endTime}
+                  title={item.title}
+                  space={parent}
+                  lang={lang}
+                >
                   {item.uid && (
                     <Button variant="primary" size="sm" onClick={() => onEvent(item.startTime, item.uid)}>
                       {fanCopy[lang].viewEvent}

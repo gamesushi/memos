@@ -6,9 +6,17 @@ import type { EditorFileOrigin } from "../extensions";
 import type { AudioRecorderStatus } from "../hooks/useAudioRecorder";
 import type { DrawingSource, LocalFile } from "./attachment";
 
+export interface Discussion {
+  tag: string;
+  title: string;
+  /** Return the public Markdown header or null to keep the draft open after failed field validation. */
+  prepare?: (hasImage: boolean) => string | null;
+  imagePickerLabel?: string;
+}
+
 /** What MemoEditor hands an editing session: its subject, the host's defaults, and where the draft lives. */
 export interface EditSessionProps {
-  discussion?: { tag: string; title: string };
+  discussion?: Discussion;
   className?: string;
   /** The draft and caret storage key, derived from what is edited; see `draftKeyFor`. */
   draftKey: string;

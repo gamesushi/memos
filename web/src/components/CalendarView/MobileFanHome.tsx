@@ -6,8 +6,10 @@ import { Link } from "react-router-dom";
 import { useFanPlans, useUpcomingEvents } from "@/hooks/useFanPlans";
 import { getCurrentMonth } from "@/lib/calendar-utils";
 import { type FanLocale, fanCopy } from "@/lib/fan-locale";
+import { meetupCopy } from "@/lib/fan-meetups";
 import { buildCollectionPath } from "@/router/routes";
 import { FanProfileButton } from "./FanProfileButton";
+import { MeetupButton } from "./MeetupButton";
 import { buildCalendarPath } from "./paths";
 import { StarStage } from "./StarStage";
 
@@ -29,7 +31,7 @@ export default function MobileFanHome({ parent, viewer, lang, title }: Props) {
         <StarStage>
           <strong className="mu-heading max-w-full truncate font-bold">{title}</strong>
         </StarStage>
-        <nav aria-label={copy.groupEvents} className="star-actions grid grid-cols-4 p-1">
+        <nav aria-label={copy.groupEvents} className="star-actions grid grid-cols-5 p-1">
           {actions.map(({ entry, label, name, icon: Icon }) => (
             <Link
               key={name}
@@ -42,7 +44,8 @@ export default function MobileFanHome({ parent, viewer, lang, title }: Props) {
               <span>{label}</span>
             </Link>
           ))}
-          <FanProfileButton viewer={viewer} parent={parent} lang={lang} compactLabel={copy.mobile.diary} />
+          <MeetupButton viewer={viewer} parent={parent} lang={lang} compact />
+          <FanProfileButton viewer={viewer} parent={parent} lang={lang} compactLabel={meetupCopy[lang].shortDiary} />
         </nav>
       </div>
       <NextEvent parent={parent} viewer={viewer} lang={lang} />
@@ -53,7 +56,7 @@ export default function MobileFanHome({ parent, viewer, lang, title }: Props) {
 function NextEvent({ viewer, parent, lang }: Omit<Props, "title">) {
   const plans = useFanPlans(viewer, parent, true, lang);
   const events = useUpcomingEvents(viewer, parent, true);
-  const [thread, setThread] = useState<{ uid: string; title: string }>();
+  const [thread, setThread] = useState<{ uid: string; title: string; start: number; end: number }>();
   const copy = fanCopy[lang];
   const now = dayjs();
   const upcoming = events.isError ? [] : events.data?.filter(({ start }) => Date.parse(start) >= now.valueOf());
@@ -109,7 +112,7 @@ function NextEvent({ viewer, parent, lang }: Omit<Props, "title">) {
             className="me-1 min-h-11 min-w-11 self-center text-(--accent)"
             aria-label={copy.discussion}
             icon={<MessagesSquareIcon />}
-            onClick={() => setThread({ uid: next.event.uid, title: next.event.title })}
+            onClick={() => setThread({ uid: next.event.uid, title: next.event.title, start: date.valueOf(), end: next.end })}
           />
         </div>
       )}
@@ -124,7 +127,14 @@ function NextEvent({ viewer, parent, lang }: Omit<Props, "title">) {
           <Dialog.Description>{thread?.title}</Dialog.Description>
           {thread && (
             <Suspense fallback={<Spinner />}>
-              <EventDiscussion space={parent} tag={"event/" + thread.uid} title={thread.title} lang={lang} />
+              <EventDiscussion
+                space={parent}
+                tag={"event/" + thread.uid}
+                title={thread.title}
+                lang={lang}
+                start={thread.start}
+                end={thread.end}
+              />
             </Suspense>
           )}
         </Dialog.Popup>

@@ -154,6 +154,9 @@
   .star-actions > .mu-button:nth-child(2) svg {
     color: var(--star-pink);
   }
+  .star-actions > .mu-button:nth-child(4) svg {
+    color: var(--star-pink);
+  }
   .star-actions > .mu-button:nth-child(3) svg {
     color: var(--star-blue);
   }
@@ -238,6 +241,9 @@
     }
     .star-event-actions > .mu-button:first-child {
       flex: 1 1 auto;
+    }
+    .star-board .mu-input {
+      min-height: 2.75rem;
     }
     .star-topics .mu-button {
       flex-grow: 1;

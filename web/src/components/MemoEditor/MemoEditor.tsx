@@ -4,6 +4,7 @@ import { useCanManageMemo } from "@/hooks/useCanManageMemo";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { getDevicePreferences } from "@/hooks/useDevicePreferences";
 import { useMemoByName, useMemoRecord, useUpdateMemo } from "@/hooks/useMemoQueries";
+import { parseMeetup } from "@/lib/fan-meetups";
 import type { MemoSuggestion } from "@/lib/memo-suggestions";
 import { cn } from "@/lib/utils";
 import { State } from "@/types/proto/api/common_pb";
@@ -15,6 +16,8 @@ import { useBlobUrls } from "./edit/hooks/useBlobUrls";
 import { canChooseSpaceFor, defaultVisibilityFor, initialEditorState } from "./edit/initialState";
 import { cacheService } from "./edit/services/cacheService";
 import { EditorProvider } from "./edit/state";
+import type { Discussion } from "./edit/types/components";
+import { MeetupHeading } from "./view/MeetupHeading";
 import { MemoContentView } from "./view/MemoContentView";
 
 // The editing session is the composer's chrome, uploads, audio and menus: loaded when a
@@ -77,7 +80,7 @@ export interface MemoDraftSeed {
 
 export interface MemoEditingProps {
   /** A Space discussion adds its tag to each new post and fixes the audience to Space members. */
-  discussion?: { tag: string; title: string };
+  discussion?: Discussion;
   /** A callback can decide whether focus is still appropriate after the draft is restored. */
   autoFocus?: boolean | (() => boolean);
   placeholder?: string;
@@ -141,21 +144,27 @@ const MemoEditorView = ({ name, compact, parentPage, className, contentClassName
   const { mutate: updateMemo } = useUpdateMemo(name);
   if (!memo) return null;
 
-  const handleTaskToggle = (content: string) => updateMemo({ update: { name, content }, updateMask: ["content", "update_time"] });
+  const meetup = parseMeetup(memo);
+  const prefix = meetup?.prefix ?? "";
+  const handleTaskToggle = (content: string) =>
+    updateMemo({ update: { name, content: prefix + content }, updateMask: ["content", "update_time"] });
 
   return (
-    <MemoContentView
-      memoName={name}
-      content={memo.content}
-      attachments={memo.attachments}
-      parentPage={parentPage}
-      compact={compact}
-      onTaskToggle={canManage && memo.state !== State.ARCHIVED ? handleTaskToggle : undefined}
-      className={className}
-      contentClassName={contentClassName}
-      onClick={onClick}
-      onDoubleClick={onDoubleClick}
-    />
+    <>
+      {meetup && <MeetupHeading meetup={meetup} />}
+      <MemoContentView
+        memoName={name}
+        content={memo.content.slice(prefix.length)}
+        attachments={memo.attachments}
+        parentPage={parentPage}
+        compact={compact}
+        onTaskToggle={canManage && memo.state !== State.ARCHIVED ? handleTaskToggle : undefined}
+        className={className}
+        contentClassName={contentClassName}
+        onClick={onClick}
+        onDoubleClick={onDoubleClick}
+      />
+    </>
   );
 };
 

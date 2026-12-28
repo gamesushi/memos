@@ -38,7 +38,9 @@ test("opens group shortcuts and saves a private plan on a small Japanese phone",
   await expect(page.getByRole("link", { name: /明日.*昼の部/ })).toBeVisible();
   await page.getByRole("button", { name: "グループトーク" }).click();
   await expect(dialog.getByText("昼の部", { exact: true })).toBeVisible();
-  await expect(action("コスプレ撮影募集")).toBeVisible();
+  await expect(action("コスプレ撮影募集")).toHaveCount(0);
+  await expect(action("撮影仲間募集")).toBeVisible();
+  await expect(action("思い出写真")).toHaveCount(0);
   await action("閉じる").click();
   await page.getByRole("link", { name: "イベントを探す" }).click();
   await action("開催予定").click();
@@ -67,7 +69,87 @@ test("opens group shortcuts and saves a private plan on a small Japanese phone",
   expect((await posts.json()).memos ?? []).toHaveLength(0);
 });
 
-test("discovers fan events, saves private plans and shares only an explicit cosplay post", async ({ page }) => {
+test("posts a Space-only invitation, manages signups, then shares photos of a finished show", async ({ page }) => {
+  const headers = await apiHeaders(page);
+  const { name } = await (await page.request.post("/api/spaces", { headers, data: { title: "推し友テスト" } })).json();
+  for (const days of [-2, 2]) {
+    const start = Date.now() + days * 86400000;
+    const res = await page.request.post(`/api/${name}/events`, {
+      headers,
+      data: {
+        title: days < 0 ? "大阪公演" : "東京公演",
+        timeZone: "Asia/Tokyo",
+        location: "ホール",
+        startTime: new Date(start).toISOString(),
+        endTime: new Date(start + 3600000).toISOString(),
+      },
+    });
+    expect(res.ok()).toBe(true);
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.evaluate(() => localStorage.setItem("memos-locale", "ja"));
+  await page.goto("/" + name);
+  const board = page.getByRole("button", { name: "推し友", exact: true });
+  const dialog = page.getByRole("dialog");
+  const button = (name: string) => dialog.getByRole("button", { name, exact: true });
+  await board.click();
+  await button("募集する").click();
+  await expect(dialog.getByText("大阪公演")).toHaveCount(0);
+  await dialog.getByText("東京公演").click();
+  await button("保存").click();
+  await expect(dialog.getByText("集合場所を入力してください。")).toBeVisible();
+  await dialog.getByLabel("集合場所").fill("北口広場");
+  await button("保存").click();
+  await expect(dialog.getByText("北口広場")).toBeVisible();
+  await expect(dialog.getByText("東京公演")).toBeVisible();
+  await expect(dialog.getByText(/^#event\//)).toHaveCount(0);
+  await button("参加する").click();
+  await expect(button("1人が参加")).toBeVisible();
+  await expect(button("参加を取り消す")).toBeEnabled();
+  await page.reload();
+  await board.click();
+  await expect(button("1人が参加")).toBeVisible();
+  await button("参加を取り消す").click();
+  await expect(button("0人が参加")).toBeVisible();
+  await button("募集を締め切る").click();
+  await expect(button("参加する")).toHaveCount(0);
+  await button("募集を再開").click();
+  await expect(button("参加する")).toBeEnabled();
+  await button("思い出写真").click();
+  await button("写真をシェア").click();
+  await dialog.getByText("大阪公演").click();
+  await expect(button("同行者募集")).toHaveCount(0);
+  await dialog.locator(".memo-editor-root[contenteditable=true]").fill("最高のライブ");
+  await button("保存").click();
+  await expect(dialog.getByRole("alert")).toContainText("写真を1枚以上");
+  const png = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 40;
+    c.height = 30;
+    return c.toDataURL().split(",")[1];
+  });
+  await dialog
+    .locator('input[type=file][accept="image/*"][aria-label="写真を選ぶ"]')
+    .setInputFiles({ name: "live.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+  await button("保存").click();
+  await expect(button("写真をシェア")).toBeVisible();
+  await expect(dialog.getByText("最高のライブ")).toBeVisible();
+  const { memos } = await (await page.request.get("/api/memos", { headers, params: { filter: `space == "${name}"` } })).json();
+  expect(memos).toHaveLength(2);
+  expect(memos).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ visibility: "SPACE", space: name, content: expect.stringContaining("北口広場") }),
+      expect.objectContaining({
+        visibility: "SPACE",
+        space: name,
+        content: expect.stringContaining("最高のライブ"),
+        attachments: [expect.objectContaining({ type: "image/png" })],
+      }),
+    ]),
+  );
+});
+
+test("discovers fan events, saves private plans and shares only an explicit photo meetup", async ({ page }) => {
   const headers = await apiHeaders(page);
   const space = await page.request.post("/api/spaces", { headers, data: { title: "Anime friends" } });
   const { name } = await space.json();
@@ -104,9 +186,10 @@ test("discovers fan events, saves private plans and shares only an explicit cosp
   await button("Group discussion").click();
   await button("Find companions").click();
   const editor = dialog.locator(".memo-editor-root[contenteditable=true]");
-  await expect(editor).toContainText("Meeting place");
-  await button("Cosplay shoot").click();
-  await expect(editor).toContainText("Costume and props");
+  await expect(dialog.getByLabel("Meeting place")).toBeVisible();
+  await button("Photo meetup").click();
+  await expect(editor).toContainText("souvenir photos");
+  await dialog.getByLabel("Meeting place").fill("West Hall station gate");
   const messages = async () =>
     (await (await page.request.get("/api/memos", { headers, params: { filter: `space == "${name}"` } })).json()).memos ?? [];
   expect(await messages()).toHaveLength(0);
@@ -137,7 +220,7 @@ test("discovers fan events, saves private plans and shares only an explicit cosp
 
 test("publishes a convention and keeps discussions in the chosen space", async ({ page, request }) => {
   const headers = await apiHeaders(page);
-  const created = await page.request.post("/api/spaces", { headers, data: { title: "Cosplay crew" } });
+  const created = await page.request.post("/api/spaces", { headers, data: { title: "Convention crew" } });
   expect(created.ok()).toBe(true);
   const { name } = await created.json();
   await page.setViewportSize({ width: 390, height: 844 });

@@ -13,6 +13,7 @@ import FanDiscovery, { Attendance, type DiscoverySection } from "./FanDiscovery"
 import { Categories, FanDetails, FanFields, FeaturedEvents } from "./FanFields";
 import { FanProfileButton } from "./FanProfileButton";
 import { attributes, describe, type Featured, type Kind, labels, matches, readFanInfo, sourceURL } from "./fanEvents";
+import { MeetupButton } from "./MeetupButton";
 import { ReminderControl } from "./ReminderControl";
 import { ScheduleCatalog } from "./ScheduleCatalog";
 import { ScheduleFeeds } from "./ScheduleFeeds";
@@ -69,6 +70,7 @@ export function Schedule({
   const discover = fanCopy[lang].discovery;
   const [focusUid, setFocusUid] = useState(initialUid);
   const [queueFilter, setQueueFilter] = useState<"PENDING" | "REJECTED">("PENDING");
+  const [occurrence, setOccurrence] = useState<{ start: number; end: number }>();
   const [selected, setSelected] = useState<ScheduleEvent>();
   const [all, setAll] = useState(false);
   const fieldsState = useFieldErrors<"title" | "end" | "reason" | "source" | "details">();
@@ -231,6 +233,7 @@ export function Schedule({
       >
         {discover}
       </Button>
+      <MeetupButton viewer={data.viewer} parent={data.parent} lang={lang} />
       <FanProfileButton viewer={data.viewer} parent={data.parent} lang={lang} onEvent={showEvent} />
       <Button variant="ghost" size="sm" onClick={() => open("library")}>
         {library}
@@ -389,7 +392,7 @@ export function Schedule({
               <>
                 <strong>{selected.title}</strong>
                 <Suspense fallback={<Spinner />}>
-                  <EventDiscussion space={data.parent} tag={"event/" + selected.uid} title={selected.title} lang={lang} />
+                  <EventDiscussion space={data.parent} tag={"event/" + selected.uid} title={selected.title} lang={lang} {...occurrence} />
                 </Suspense>
               </>
             )}
@@ -577,7 +580,13 @@ export function Schedule({
                     )}
                     <div className="star-event-actions flex flex-wrap gap-2">
                       {!review && (
-                        <Button variant="primary" onClick={() => open("discussion", event)}>
+                        <Button
+                          variant="primary"
+                          onClick={() => {
+                            setOccurrence({ start, end });
+                            open("discussion", event);
+                          }}
+                        >
                           {f.discuss}
                         </Button>
                       )}

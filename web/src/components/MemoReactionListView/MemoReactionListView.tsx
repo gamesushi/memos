@@ -1,4 +1,5 @@
-import { memo } from "react";
+import { memo, useMemo } from "react";
+import { CLOSE, JOIN } from "@/lib/fan-meetups";
 import type { Memo } from "@/types/proto/api/memo_service_pb";
 import { useReactionActions, useReactionGroups } from "./hooks";
 import { ReactionPicker } from "./ReactionSelector";
@@ -6,7 +7,9 @@ import ReactionView from "./ReactionView";
 
 const MemoReactionListView = ({ memo }: { memo: Memo }) => {
   const actions = useReactionActions({ memo });
-  const groups = useReactionGroups(memo.reactions);
+  const emoji = useMemo(() => memo.reactions.filter((r) => r.reactionType !== JOIN && r.reactionType !== CLOSE), [memo.reactions]);
+  const groups = useReactionGroups(emoji);
+  if (!groups.size) return null;
   const chips = Array.from(groups, ([reactionType, names]) => (
     <ReactionView key={reactionType} reactionType={reactionType} names={names} actions={actions} />
   ));

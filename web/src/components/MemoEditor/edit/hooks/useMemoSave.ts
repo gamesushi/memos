@@ -14,15 +14,17 @@ import { extractMemoIdFromName } from "@/lib/resource-names";
 import { showErrorToast, toast } from "@/lib/toast";
 import type { Attachment } from "@/types/proto/api/attachment_service_pb";
 import { type Memo, Visibility } from "@/types/proto/api/memo_service_pb";
+import { isImage } from "@/utils/attachment";
 import { useTranslate } from "@/utils/i18n";
 import { errorService, memoService, validationService } from "../services";
 import { DrawingNotSavedError, DrawingSavedError, type MemoSaveOperations, mergeUploadedAttachments } from "../services/memoService";
 import { useEditorContext } from "../state";
+import type { Discussion } from "../types/components";
 import { renameUploadedKeys } from "../utils/attachmentOrder";
 import { restampDefaultCreateTime } from "../utils/deriveDefaultCreateTime";
 
 interface UseMemoSaveOptions {
-  discussion?: { tag: string; title: string };
+  discussion?: Discussion;
   memoName?: string;
   /** The memo as the edit began: a save sends only the fields the draft changed from it. */
   baseMemo?: Memo;
@@ -81,9 +83,13 @@ export function useMemoSave({
       showErrorToast(t("editor.validation.cannot-save"));
       return;
     }
+    const header = discussion?.prepare?.(
+      state.localFiles.some(({ file }) => isImage(file.type)) || state.metadata.attachments.some((file) => isImage(file.type)),
+    );
+    if (header === null) return;
     // Keep the event title inert in Markdown, even when it was submitted by another user.
     const content = discussion
-      ? "#" + discussion.tag + "\n\n`" + discussion.title.replace(/[`\r\n]/g, " ") + "`\n\n" + state.content
+      ? "#" + discussion.tag + "\n\n`" + discussion.title.replace(/[`\r\n]/g, " ") + "`\n\n" + (header ?? "") + state.content
       : state.content;
     // A memo headed for the outbox is checked against the size limits now. The server would
     // refuse it all the same, but only when the queue reaches it.

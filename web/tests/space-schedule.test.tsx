@@ -579,10 +579,10 @@ describe("Space schedules", () => {
     fireEvent.click(screen.getByRole("button", { name: "新建日程" }));
     const choose = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
     fireEvent.change(screen.getByLabelText("标题"), { target: { value: "摄影会" } });
-    choose("漫展 / Cosplay");
+    choose("漫展");
     fireEvent.change(screen.getByLabelText("展馆、摊位或摄影区"), { target: { value: "东厅" } });
     choose("普通");
-    choose("漫展 / Cosplay");
+    choose("漫展");
     expect(screen.getByLabelText("展馆、摊位或摄影区")).toHaveValue("东厅");
     fireEvent.change(screen.getByLabelText("来源链接（HTTPS）"), { target: { value: "http://example.org" } });
     choose("发布");

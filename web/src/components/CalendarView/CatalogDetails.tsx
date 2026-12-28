@@ -17,12 +17,16 @@ type Navigation = {
 export function CatalogDiscussion({
   space,
   tag,
+  start,
+  end,
   title,
   lang,
   children,
 }: {
   space: string;
   tag: string;
+  start?: string;
+  end?: string;
   title: string;
   lang: FanLocale;
   children?: ReactNode;
@@ -41,7 +45,15 @@ export function CatalogDiscussion({
       </div>
       {tag && open && (
         <Suspense fallback={<Spinner />}>
-          <EventDiscussion key={space + ":" + tag} space={space} tag={tag} title={title} lang={lang} />
+          <EventDiscussion
+            key={space + ":" + tag}
+            space={space}
+            tag={tag}
+            title={title}
+            lang={lang}
+            start={start ? Date.parse(start) : undefined}
+            end={end ? Date.parse(end) : undefined}
+          />
         </Suspense>
       )}
     </div>

@@ -97,7 +97,7 @@ const ja = {
     artists: "出演者・サークル",
     following: "フォロー中",
     mine: "参加予定",
-    popular: "話題のコスイベ・即売会",
+    popular: "話題の即売会",
   },
   planHint: "このグループの今後90日間の予定です。フォローすると新着通知が届きます。参加予定は自分だけに表示されます。",
   unfollow: "フォローを解除",
@@ -148,14 +148,6 @@ const ja = {
   historyTitle: "推し活記録",
   close: "閉じる",
   separate: "公開範囲はグループごとに設定できます。",
-  topics: { chat: "トーク", companion: "同行者募集", photo: "コスプレ撮影募集" },
-  drafts: {
-    chat: "",
-    companion:
-      "#同行者募集\n\n一緒に参加する方を募集しています。\n\n- イベント名・日時：\n- 待ち合わせ場所：\n- 人数・当日の予定：\n- 一緒にしたいこと：",
-    photo:
-      "#撮影募集\n\n- 自分の役割・募集相手（レイヤー／カメラマン）：\n- 作品名・キャラクター：\n- 衣装・小道具：\n- 日時・待ち合わせ場所：\n- 撮影内容・費用：\n- データの受け渡し・掲載許可：",
-  },
   postHint: "下書きを編集して保存するとグループに投稿されます。個人の連絡先やチケット番号は記載しないでください。",
   reasons: {
     FOLLOW: "フォロー中の出演者",
@@ -235,7 +227,7 @@ const ja = {
   outdated: "最新情報を取得できていません。掲載元をご確認ください。",
   checkStatus: "延期・中止の可能性があります。掲載元をご確認ください。",
   timeNeeded: "時間未登録",
-  convention: "即売会・コスイベ",
+  convention: "即売会",
   show: "ライブ",
   artistCount: "組出演",
   sameDayLink: "同日開催",
@@ -299,7 +291,7 @@ const ja = {
   fields: {
     general: "その他",
     concert: "ライブ・特典会",
-    convention: "同人即売会・コスプレ",
+    convention: "同人即売会",
     artists: "出演者・声優・グループ",
     doors: "開場時間（会場の現地時間）",
     booth: "ホール・スペース番号・撮影エリア",
@@ -323,7 +315,7 @@ const ja = {
     time: "日時",
     all: "すべて",
   },
-  circleNotes: "サークル参加エリアです。入場時間はチケットの種類によって異なります。コスプレ参加の方は更衣室の利用登録をご確認ください。",
+  circleNotes: "サークル参加エリアです。入場時間はチケットの種類によって異なります。",
   clubNotes: "ファンクラブ会員限定。本人確認があります。終演時間はEventernoteを参考にした目安で、公式発表ではありません。",
   newNotice: "フォロー中の出演者の新着イベント",
   reminder: "予定のリマインダー",
@@ -484,13 +476,6 @@ const zh: typeof ja = {
   historyTitle: "我的追星足迹",
   close: "关闭",
   separate: "各群足迹和展示设置相互独立。",
-  topics: { chat: "普通讨论", companion: "寻找同行", photo: "Cosplay 约拍" },
-  drafts: {
-    chat: "",
-    companion: "#同行约伴\n\n想找同行的伙伴\n\n- 场次与时间：\n- 集合地点：\n- 人数和行程：\n- 希望一起做的事：",
-    photo:
-      "#Cosplay约拍\n\n- 我是 / 寻找（Coser、摄影师）：\n- 作品与角色：\n- 服装与道具：\n- 时间和集合地点：\n- 拍摄需求与费用：\n- 返图及发布授权：",
-  },
   postHint: "编辑下方草稿并保存后才会发到本群。请勿填写私人联系方式或票码。",
   reasons: {
     FOLLOW: "你关注的艺人",
@@ -626,7 +611,7 @@ const zh: typeof ja = {
   fields: {
     general: "普通",
     concert: "演出 / 见面会",
-    convention: "漫展 / Cosplay",
+    convention: "漫展",
     artists: "明星、声优或组合",
     doors: "入场时间（场馆当地）",
     booth: "展馆、摊位或摄影区",
@@ -650,7 +635,7 @@ const zh: typeof ja = {
     time: "时间",
     all: "全部",
   },
-  circleNotes: "同人社团展区。入场时段依票种而定，Cosplay 请核对更衣室登记要求。",
+  circleNotes: "同人社团展区。入场时段依票种而定。",
   clubNotes: "会员活动，需核验身份。结束时间参考 Eventernote，非官方确认。",
   newNotice: "关注对象有新活动",
   reminder: "日程提醒",
@@ -811,13 +796,6 @@ const en: typeof ja = {
   historyTitle: "My fan profile",
   close: "Close",
   separate: "History and sharing are separate for each space.",
-  topics: { chat: "Discussion", companion: "Find companions", photo: "Cosplay shoot" },
-  drafts: {
-    chat: "",
-    companion: "#companions\n\nLooking for company\n\n- Session and time: \n- Meeting place: \n- Group size and plans: \n- Activities: ",
-    photo:
-      "#cosplayShoot\n\n- My role / seeking (cosplayer, photographer): \n- Series and character: \n- Costume and props: \n- Time and meeting place: \n- Shoot requirements and fees: \n- Photo delivery and publishing consent: ",
-  },
   postHint: "Edit the draft and save to post in this space. Leave out private contact details and ticket codes.",
   reasons: {
     FOLLOW: "You follow",
@@ -961,7 +939,7 @@ const en: typeof ja = {
   fields: {
     general: "General",
     concert: "Concert / fan event",
-    convention: "Convention / cosplay",
+    convention: "Convention",
     artists: "Performers or groups",
     doors: "Doors (venue time)",
     booth: "Hall, booth or photo area",
@@ -985,7 +963,7 @@ const en: typeof ja = {
     time: "Time",
     all: "All",
   },
-  circleNotes: "Circle area. Check admission by ticket type and changing room registration for cosplay.",
+  circleNotes: "Circle area. Check admission by ticket type.",
   clubNotes: "Fan club members only. ID required. End time estimated from Eventernote.",
   newNotice: "New event for an artist you follow",
   reminder: "Reminder",

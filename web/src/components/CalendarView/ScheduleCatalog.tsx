@@ -376,7 +376,16 @@ export function ScheduleCatalog({ viewer, parent, admin, lang, plans, time, pick
                       {e.subscribed && <span>{fanCopy[lang].subscribedSource}</span>}
                     </div>
                   )}
-                  {active && <CatalogDiscussion space={parent} tag={e.discussionTag} title={item.title} lang={lang} />}
+                  {active && (
+                    <CatalogDiscussion
+                      space={parent}
+                      tag={e.discussionTag}
+                      start={item.startTime}
+                      end={item.endTime}
+                      title={item.title}
+                      lang={lang}
+                    />
+                  )}
                   <div className="flex flex-wrap items-center gap-2">
                     <Button size="sm" variant="ghost" aria-expanded={active} onClick={() => setExpanded(active ? "" : e.key)}>
                       {active ? fanCopy[lang].collapse : fanCopy[lang].showDetails}
