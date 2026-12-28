@@ -701,6 +701,15 @@ message ListScheduleCatalogResponse {
   repeated ScheduleCatalogProfile profiles = 2;
   int32 total = 3;
   int32 next_offset = 4;
+  // Public discovery health, independent of any space subscription.
+  repeated ScheduleDiscoveryStatus discovery = 5;
+}
+
+message ScheduleDiscoveryStatus {
+  string source = 1;
+  string status = 2;
+  string synced_at = 3;
+  string next_check = 4;
 }
 
 message ListScheduleFeedsRequest {

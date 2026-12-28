@@ -5083,6 +5083,11 @@ components:
                 nextOffset:
                     type: integer
                     format: int32
+                discovery:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ScheduleDiscoveryStatus'
+                    description: Public discovery health, independent of any space subscription.
         ListScheduleEventsResponse:
             type: object
             properties:
@@ -5828,6 +5833,17 @@ components:
                 eventCount:
                     type: integer
                     format: int32
+        ScheduleDiscoveryStatus:
+            type: object
+            properties:
+                source:
+                    type: string
+                status:
+                    type: string
+                syncedAt:
+                    type: string
+                nextCheck:
+                    type: string
         ScheduleEvent:
             type: object
             properties:

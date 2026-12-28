@@ -68,9 +68,16 @@ func (s *Store) SaveCatalogSource(ctx context.Context, c CatalogSource) error {
 	return nil
 }
 
-// CatalogSources returns recent public snapshots without membership or subscription details.
+// HasCatalogAudience reports whether a space exists before fetching discovery pages.
+func (s *Store) HasCatalogAudience(ctx context.Context) (bool, error) {
+	var present bool
+	err := s.driver.GetDB().QueryRowContext(ctx, "SELECT EXISTS (SELECT 1 FROM space)").Scan(&present)
+	return present, err
+}
+
+// CatalogSources also returns failed first attempts, so the UI can report backoff.
 func (s *Store) CatalogSources(ctx context.Context, since int64) ([]CatalogSource, error) {
-	rows, err := s.driver.GetDB().QueryContext(ctx, s.scheduleSQL("SELECT "+catalogColumns+" FROM schedule_catalog WHERE synced_ts>0 AND synced_ts>=? ORDER BY synced_ts DESC,source"), since)
+	rows, err := s.driver.GetDB().QueryContext(ctx, s.scheduleSQL("SELECT "+catalogColumns+" FROM schedule_catalog WHERE synced_ts>=? OR checked_ts>=? ORDER BY synced_ts DESC,source"), since, since)
 	if err != nil {
 		return nil, err
 	}

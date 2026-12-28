@@ -40,6 +40,7 @@ type CatalogEvent struct {
 
 // CatalogPage contains a stable page of one directory.
 type CatalogPage struct {
+	Discovery   []DiscoveryInfo
 	Events      []CatalogEvent
 	Profiles    []CatalogProfile
 	Total, Next int
@@ -56,11 +57,11 @@ func catalogName(s string) string {
 }
 
 func isCatalogSource(source string) bool {
-	return source == "comiket" || source == "nana" || source == "lovelive" || EventernoteID(source) != ""
+	return isDiscovery(source) || source == "comiket" || source == "nana" || source == "lovelive" || EventernoteID(source) != ""
 }
 
 func catalogKey(source string, l Listing) string {
-	if EventernoteID(source) != "" {
+	if isDiscovery(source) || EventernoteID(source) != "" {
 		return "eventernote:" + l.Key
 	}
 	return source + ":" + l.Key
@@ -69,14 +70,22 @@ func catalogKey(source string, l Listing) string {
 func profilesFor(l Listing) ([]CatalogProfile, CatalogProfile) {
 	var people []CatalogProfile
 	seen := map[string]bool{}
-	for _, name := range strings.FieldsFunc(l.Cast, artistSeparator) {
-		name = strings.TrimSpace(name)
+	lineup := l.Lineup
+	if len(lineup) == 0 {
+		// Older snapshots and sources without artist links have a flat lineup.
+		for _, name := range strings.FieldsFunc(l.Cast, artistSeparator) {
+			name = strings.TrimSpace(name)
+			lineup = append(lineup, Performer{Name: name, ID: l.PerformerIDs[name]})
+		}
+	}
+	for _, performer := range lineup {
+		name := performer.Name
 		key := catalogName(name)
 		if key == "" {
 			continue
 		}
 		person := CatalogProfile{Key: "name:" + key, Name: name}
-		id := l.PerformerIDs[name]
+		id := performer.ID
 		if id == "" && key == "水樹奈々" {
 			id = "28"
 		}
@@ -102,6 +111,8 @@ func profilesFor(l Listing) ([]CatalogProfile, CatalogProfile) {
 
 func catalogLabel(source string, l Listing) string {
 	switch source {
+	case discoveryLatest, discoveryWeek:
+		return "Eventernote"
 	case "nana":
 		return "水樹奈々"
 	case "comiket":
@@ -117,6 +128,7 @@ func catalogLabel(source string, l Listing) string {
 // snapshots as the event index. No group-created event is ever a catalog input.
 func SearchCatalog(ctx context.Context, s *store.Store, spaceID int32, q CatalogQuery, now time.Time) (CatalogPage, error) {
 	var page CatalogPage
+	page.Discovery = discoveryInfo()
 	sources, err := s.CatalogSources(ctx, now.Add(-catalogRetention).Unix())
 	if err != nil {
 		return page, err
@@ -148,6 +160,16 @@ func SearchCatalog(ctx context.Context, s *store.Store, spaceID int32, q Catalog
 		if !isCatalogSource(src.Source) {
 			continue
 		}
+		if isDiscovery(src.Source) {
+			for i, info := range page.Discovery {
+				if info.Source == src.Source && info.Status != "OFF" {
+					page.Discovery[i] = DiscoveryInfo{Source: src.Source, Status: src.Status, Synced: src.Synced, Next: src.Next}
+				}
+			}
+		}
+		if src.Synced < now.Add(-catalogRetention).Unix() {
+			continue
+		}
 		var entries []Listing
 		if err = json.Unmarshal([]byte(src.Snapshot), &entries); err != nil {
 			return page, err
@@ -157,9 +179,22 @@ func SearchCatalog(ctx context.Context, s *store.Store, spaceID int32, q Catalog
 				continue
 			}
 			key := catalogKey(src.Source, l)
-			stale := src.Status != "OK" || src.Next <= now.Unix()
-			if previous, ok := events[key]; ok && (!previous.Stale || stale) {
+			synced := src.Synced
+			if l.Observed != 0 {
+				synced = l.Observed
+			}
+			if synced < now.Add(-catalogRetention).Unix() {
 				continue
+			}
+			stale := src.Status != "OK" || src.Next <= now.Unix() || synced < now.Add(-24*time.Hour).Unix()
+			if previous, ok := events[key]; ok {
+				first := earliestDiscovery(previous.Item.Discovered, l.Discovered)
+				if (!previous.Stale && stale) || (previous.Stale == stale && previous.Synced >= synced) {
+					previous.Item.Discovered = first
+					events[key] = previous
+					continue
+				}
+				l.Discovered = first
 			}
 			l.UID = ""
 			l.Status = "AVAILABLE"
@@ -178,7 +213,7 @@ func SearchCatalog(ctx context.Context, s *store.Store, spaceID int32, q Catalog
 				}
 			}
 			people, venue := profilesFor(l)
-			events[key] = CatalogEvent{Key: key, Source: src.Source, Label: catalogLabel(src.Source, l), Synced: src.Synced, Stale: stale, Subscribed: active[src.Source], Item: l, Artists: people, Venue: venue}
+			events[key] = CatalogEvent{Key: key, Source: src.Source, Label: catalogLabel(src.Source, l), Synced: synced, Stale: stale, Subscribed: active[src.Source], Item: l, Artists: people, Venue: venue}
 		}
 	}
 	needle := catalogName(q.Query)
@@ -198,6 +233,9 @@ func SearchCatalog(ctx context.Context, s *store.Store, spaceID int32, q Catalog
 		directory[p.Key] = before
 	}
 	for _, e := range events {
+		if q.View == "LATEST" && e.Item.Discovered == 0 {
+			continue
+		}
 		if q.VenueKey != "" && e.Venue.Key != q.VenueKey {
 			continue
 		}
@@ -227,6 +265,9 @@ func SearchCatalog(ctx context.Context, s *store.Store, spaceID int32, q Catalog
 		return cmp.Or(cmp.Compare(b.Count, a.Count), strings.Compare(a.Name, b.Name), strings.Compare(a.Key, b.Key))
 	})
 	slices.SortFunc(page.Events, func(a, b CatalogEvent) int {
+		if q.View == "LATEST" && a.Item.Discovered != b.Item.Discovered {
+			return cmp.Compare(b.Item.Discovered, a.Item.Discovered)
+		}
 		return cmp.Or(strings.Compare(a.Item.Day, b.Item.Day), cmp.Compare(max(a.Item.Start, a.Item.PartialStart), max(b.Item.Start, b.Item.PartialStart)), strings.Compare(a.Key, b.Key))
 	})
 	page.Total = len(page.Events) + len(page.Profiles)

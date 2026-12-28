@@ -38,6 +38,9 @@ const (
 // Listing is an official entry and its most recent binding to a Space event.
 // A day without a confirmed start remains in the feed only.
 type Listing struct {
+	Lineup                                                []Performer       `json:",omitempty"`
+	Discovered                                            int64             `json:",omitempty"`
+	Observed                                              int64             `json:",omitempty"`
 	PerformerIDs                                          map[string]string `json:",omitempty"`
 	VenueID                                               string            `json:",omitempty"`
 	Artist                                                string

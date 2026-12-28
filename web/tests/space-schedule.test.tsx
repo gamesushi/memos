@@ -119,6 +119,35 @@ describe("Space schedules", () => {
     expect(rpc.createScheduleEvent).not.toHaveBeenCalled();
     expect(rpc.setScheduleFeed).not.toHaveBeenCalled();
   });
+  it("discovers recent shows and lets admins subscribe to an artist without entering an ID", async () => {
+    setup(true);
+    rpc.listScheduleCatalog.mockResolvedValue({
+      events: [{ ...show, source: "eventernote:latest", sourceLabel: "Eventernote" }],
+      profiles: [],
+      total: 1,
+      nextOffset: 0,
+      discovery: [
+        { source: "eventernote:latest", status: "OK", syncedAt: "2027-03-02T01:00:00Z" },
+        { source: "eventernote:week", status: "BLOCKED", nextCheck: "2027-03-03T01:00:00Z" },
+      ],
+    });
+    rpc.listScheduleFeeds.mockResolvedValue({ feeds: [] });
+    rpc.setScheduleFeed.mockResolvedValue({});
+    fireEvent.click(screen.getByRole("button", { name: "共享资料库" }));
+    fireEvent.click(screen.getByRole("button", { name: "最新收录" }));
+    expect(await screen.findByText(/未来七天轮询 · 访问受限/)).toBeVisible();
+    expect(rpc.listScheduleCatalog).toHaveBeenLastCalledWith(expect.objectContaining({ view: "LATEST" }), expect.anything());
+    fireEvent.click(screen.getByRole("button", { name: "场次详情" }));
+    expect(screen.queryByRole("button", { name: /本群订阅/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "创建单场草稿" })).toBeVisible();
+    expect(rpc.setScheduleFeed).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: artist.name }));
+    fireEvent.click(await screen.findByRole("button", { name: "本群订阅并自动发布该艺人场次" }));
+    await waitFor(() =>
+      expect(rpc.setScheduleFeed).toHaveBeenCalledWith({ parent: "spaces/campus", source: "eventernote:28", enabled: true }),
+    );
+    expect(rpc.createScheduleEvent).not.toHaveBeenCalled();
+  });
   it("subscribes only the current group to the selected public source", async () => {
     setup(true);
     library();

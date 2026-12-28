@@ -107,6 +107,7 @@ func TestScheduleFollowPublication(t *testing.T) {
 }
 
 func TestScheduleFeedLifecycle(t *testing.T) {
+	t.Setenv("MEMOS_EVENTERNOTE_DISCOVERY", "off")
 	ctx := t.Context()
 	s := newIntegrationService(t)
 	owner := createSpaceTestUser(ctx, t, s, "festival-owner", store.RoleUser)
@@ -128,6 +129,9 @@ func TestScheduleFeedLifecycle(t *testing.T) {
 	require.Equal(t, codes.PermissionDenied, status.Code(toggle(member, "calendar", true)))
 	require.Equal(t, codes.InvalidArgument, status.Code(toggle(admin, "https://example.org/", true)))
 	require.Equal(t, codes.InvalidArgument, status.Code(toggle(admin, "eventernote:28/../users", true)))
+	for _, source := range []string{"eventernote:latest", "eventernote:week"} {
+		require.Equal(t, codes.InvalidArgument, status.Code(toggle(admin, source, true)))
+	}
 	require.Equal(t, codes.PermissionDenied, status.Code(toggle(member, "eventernote:28", true)))
 	require.NoError(t, toggle(admin, "eventernote:28", true))
 	require.NoError(t, toggle(admin, "eventernote:28", false))

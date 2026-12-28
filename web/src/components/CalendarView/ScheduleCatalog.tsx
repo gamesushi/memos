@@ -2,7 +2,7 @@ import { Button, Input, Link, Spinner } from "@usememos/ui";
 import { useState } from "react";
 import type { FanPlans } from "@/hooks/useFanPlans";
 import { type CatalogView, useScheduleCatalog } from "@/hooks/useScheduleCatalog";
-import { useToggleScheduleFeed } from "@/hooks/useScheduleFeeds";
+import { useScheduleFeeds, useToggleScheduleFeed } from "@/hooks/useScheduleFeeds";
 import type { ScheduleCatalogProfile } from "@/types/proto/api/space_service_pb";
 import { type Featured, normalizeSearch, sourceURL } from "./fanEvents";
 
@@ -18,7 +18,32 @@ type Props = {
   manage: () => void;
 };
 type Focus = { kind: "ARTISTS" | "VENUES"; profile: ScheduleCatalogProfile };
-const views = ["EVENTS", "ARTISTS", "VENUES"] as const;
+const views = ["EVENTS", "LATEST", "ARTISTS", "VENUES"] as const;
+
+function ArtistSubscription({
+  viewer,
+  parent,
+  zh,
+  profile,
+}: {
+  viewer: string;
+  parent: string;
+  zh: boolean;
+  profile: ScheduleCatalogProfile;
+}) {
+  const { query, toggle } = useScheduleFeeds(viewer, parent, zh);
+  if (!query.data) return null;
+  const enabled = query.data.feeds.filter((f) => f.enabled && f.source.startsWith("eventernote:"));
+  if (enabled.some((f) => f.source === profile.key))
+    return <span className="mu-caption">{zh ? "本群已订阅该艺人" : "Subscribed in this space"}</span>;
+  if (enabled.length >= 24)
+    return <span className="mu-caption">{zh ? "本群艺人订阅已满，请先暂停其他订阅。" : "Pause another artist before subscribing."}</span>;
+  return (
+    <Button size="sm" variant="ghost" disabled={toggle.isPending} onClick={() => toggle.mutate({ source: profile.key, enabled: true })}>
+      {zh ? "本群订阅并自动发布该艺人场次" : "Subscribe and publish this artist’s events"}
+    </Button>
+  );
+}
 
 export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, onEvent, manage }: Props) {
   const [view, setView] = useState<CatalogView>("EVENTS");
@@ -39,8 +64,8 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
   );
   const toggle = useToggleScheduleFeed(viewer, parent, zh);
   const labels = zh
-    ? { EVENTS: "演出与活动", ARTISTS: "明星与组合", VENUES: "场馆" }
-    : { EVENTS: "Events", ARTISTS: "Artists", VENUES: "Venues" };
+    ? { EVENTS: "演出与活动", LATEST: "最新收录", ARTISTS: "明星与组合", VENUES: "场馆" }
+    : { EVENTS: "Events", LATEST: "New arrivals", ARTISTS: "Artists", VENUES: "Venues" };
   const choose = (tab: CatalogView, next?: Focus) => {
     setView(tab);
     setFocus(next);
@@ -62,9 +87,47 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
       </div>
       <p className="mu-caption text-mu-text-secondary">
         {zh
-          ? "各群共享公开资料。订阅来源后自动发布到本群，单场草稿仍需手动确认。"
-          : "Shared public listings. Subscribing publishes a source in this space. Single drafts require confirmation."}
+          ? "公开资料由各群共享。自动发现的活动不会直接发布到本群。"
+          : "Public listings are shared across spaces. Discovered events stay out of this calendar until published."}
       </p>
+      {view === "LATEST" &&
+        page?.discovery?.map((d) => {
+          const title =
+            d.source === "eventernote:latest" ? (zh ? "Eventernote 新着" : "Eventernote latest") : zh ? "未来七天轮询" : "Next seven days";
+          const status =
+            d.status === "BLOCKED"
+              ? zh
+                ? "访问受限"
+                : "Access limited"
+              : d.status === "ERROR"
+                ? zh
+                  ? "读取失败"
+                  : "Update failed"
+                : d.status === "OFF"
+                  ? zh
+                    ? "已关闭"
+                    : "Off"
+                  : d.status === "OK"
+                    ? zh
+                      ? "已更新"
+                      : "Updated"
+                    : zh
+                      ? "等待首次检查"
+                      : "Awaiting first check";
+          return (
+            <div key={d.source} className="flex flex-wrap justify-between gap-1 mu-caption text-mu-text-secondary">
+              <span>
+                {title} · {status}
+                {d.syncedAt && " · " + time(Date.parse(d.syncedAt))}
+              </span>
+              {d.nextCheck && (
+                <span>
+                  {zh ? "下次检查" : "Next check"} · {time(Date.parse(d.nextCheck))}
+                </span>
+              )}
+            </div>
+          );
+        })}
       {focus && (
         <div className="flex flex-col gap-1 rounded-mu-md bg-mu-well/50 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -92,6 +155,9 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
               </Button>
             )}
           </div>
+          {artist && admin && /^eventernote:[1-9]\d{0,9}$/.test(artist.key) && (
+            <ArtistSubscription profile={artist} viewer={viewer} parent={parent} zh={zh} />
+          )}
           {artist && (
             <p className="mu-caption text-mu-text-secondary">
               {zh ? "个人关注只提醒本群新发布的场次。" : "Personal follows notify you of new events published in this space."}
@@ -133,8 +199,8 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
                     ? "没有匹配的资料"
                     : "No matches"
                   : zh
-                    ? "暂无近期资料。群管理员开启公开来源后，资料将在这里自动更新。"
-                    : "No upcoming entries. Enable a public source in a space to populate this directory."}
+                    ? "暂无近期资料，可在「最新收录」查看自动发现状态。"
+                    : "No upcoming entries. Check New arrivals for discovery status."}
               </p>
             )}
             {page.profiles.map((p) => (
@@ -155,12 +221,16 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
               if (!item) return null;
               const link = sourceURL(item.url);
               const venue = e.venue;
+              const discovered = e.source === "eventernote:latest" || e.source === "eventernote:week";
               const active = expanded === e.key;
               return (
                 <section key={e.key} className="flex flex-col gap-2 border-t border-mu-line pt-3">
                   <div className="flex flex-wrap items-center justify-between gap-1 mu-caption text-mu-text-secondary">
                     <span>{item.startTime ? time(Date.parse(item.startTime)) : item.date}</span>
-                    <span>{e.sourceLabel}</span>
+                    <span>
+                      {e.sourceLabel}
+                      {discovered && (zh ? " · 自动发现" : " · Discovered")}
+                    </span>
                   </div>
                   <strong className="mu-heading">{item.title}</strong>
                   {venue && (
@@ -219,7 +289,7 @@ export function ScheduleCatalog({ viewer, parent, admin, zh, plans, time, pick, 
                       <span className="text-mu-text-secondary">
                         {zh ? "资料更新" : "Updated"} · {time(Date.parse(e.syncedAt))}
                       </span>
-                      {admin && !e.subscribed && (
+                      {admin && !discovered && !e.subscribed && (
                         <>
                           <span>
                             {zh ? "订阅将自动发布该来源全部时间完整的场次。" : "Subscribing publishes all timed events from this source."}

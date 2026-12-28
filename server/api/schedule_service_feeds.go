@@ -33,7 +33,7 @@ func (s *APIService) ListScheduleCatalog(ctx context.Context, r *apipb.ListSched
 	if err != nil {
 		return nil, err
 	}
-	if !slices.Contains([]string{"", "EVENTS", "ARTISTS", "VENUES"}, r.View) || r.Offset < 0 || len(r.Query) > 1024 || len(r.ArtistKey) > 2048 || len(r.VenueKey) > 2048 {
+	if !slices.Contains([]string{"", "EVENTS", "ARTISTS", "VENUES", "LATEST"}, r.View) || r.Offset < 0 || len(r.Query) > 1024 || len(r.ArtistKey) > 2048 || len(r.VenueKey) > 2048 {
 		return nil, status.Error(codes.InvalidArgument, "invalid catalog query")
 	}
 	page, err := schedule.SearchCatalog(ctx, s.Store, m.SpaceID, schedule.CatalogQuery{View: r.View, Query: r.Query, ArtistKey: r.ArtistKey, VenueKey: r.VenueKey, Offset: int(r.Offset)}, time.Now())
@@ -44,6 +44,9 @@ func (s *APIService) ListScheduleCatalog(ctx context.Context, r *apipb.ListSched
 		return &apipb.ScheduleCatalogProfile{Key: p.Key, Name: p.Name, Url: p.URL, EventCount: int32(p.Count)}
 	}
 	out := &apipb.ListScheduleCatalogResponse{Total: int32(page.Total), NextOffset: int32(page.Next)}
+	for _, d := range page.Discovery {
+		out.Discovery = append(out.Discovery, &apipb.ScheduleDiscoveryStatus{Source: d.Source, Status: d.Status, SyncedAt: feedTime(d.Synced), NextCheck: feedTime(d.Next)})
+	}
 	for _, p := range page.Profiles {
 		out.Profiles = append(out.Profiles, profile(p))
 	}

@@ -12,6 +12,9 @@ import (
 
 const eventernoteSite = "https://www.eventernote.com"
 
+// Performer keeps an artist link separate from the display text, which can contain punctuation.
+type Performer struct{ Name, ID string }
+
 // EventernoteID accepts only a canonical numeric actor ID, never a member-supplied URL.
 func EventernoteID(source string) string {
 	id, ok := strings.CutPrefix(source, "eventernote:")
@@ -53,6 +56,10 @@ func loadEventernote(ctx context.Context, id string, read pageReader) ([]Listing
 		return nil, errors.New("unrecognized artist schedule")
 	}
 
+	return parseEventernoteRows(list, artist, id)
+}
+
+func parseEventernoteRows(list *html.Node, artist, id string) ([]Listing, error) {
 	artistLink := regexp.MustCompile("^/actors/(?:[^/]+/)?([1-9][0-9]{0,9})$")
 	venueLink := regexp.MustCompile("^/places/([1-9][0-9]{0,11})$")
 	eventLink := regexp.MustCompile("^/events/([1-9][0-9]{0,11})$")
@@ -64,7 +71,7 @@ func loadEventernote(ctx context.Context, id string, read pageReader) ([]Listing
 			continue
 		}
 		l := Listing{Kind: "concert", Artist: artist, Notes: "Eventernote 社区资料 · 时间请以主办方为准 / Community listing, verify times with the organizer."}
-		l.PerformerIDs = map[string]string{artist: id}
+		seenArtists := map[string]bool{}
 		var cast []string
 		var clock []string
 		for n := range row.Descendants() {
@@ -84,20 +91,26 @@ func loadEventernote(ctx context.Context, id string, read pageReader) ([]Listing
 					l.Venue = pageText(n)
 					l.VenueID = strings.TrimPrefix(href, "/places/")
 				case strings.HasPrefix(href, "/actors/"):
-					if name := pageText(n); name != "" {
-						cast = append(cast, name)
-						if parts := artistLink.FindStringSubmatch(href); parts != nil {
-							l.PerformerIDs[name] = parts[1]
+					parts := artistLink.FindStringSubmatch(href)
+					if len(parts) == 2 && !seenArtists[parts[1]] {
+						if name := pageText(n); name != "" {
+							seenArtists[parts[1]] = true
+							cast = append(cast, name)
+							l.Lineup = append(l.Lineup, Performer{Name: name, ID: parts[1]})
 						}
 					}
 				}
 			}
 		}
 		if l.Key == "" || l.Day == "" || l.Title == "" {
+			if id == "" {
+				continue
+			}
 			return nil, errors.New("invalid Eventernote event")
 		}
-		if len(cast) == 0 {
+		if len(cast) == 0 && artist != "" {
 			cast = append(cast, artist)
+			l.Lineup = append(l.Lineup, Performer{Name: artist, ID: id})
 		}
 		l.Cast = strings.Join(cast, "、")
 		if clock != nil {
@@ -115,6 +128,9 @@ func loadEventernote(ctx context.Context, id string, read pageReader) ([]Listing
 		if strings.Contains(l.Title, "中止") || strings.Contains(l.Title, "延期") || strings.Contains(l.Title, "キャンセル") || utf8.RuneCountInString(l.Title) > 200 || utf8.RuneCountInString(l.Venue) > 300 || utf8.RuneCountInString(l.Cast) > 7000 {
 			l.NeedsCheck = true
 			l.Start, l.End = 0, 0
+		}
+		if strings.Contains(l.Title, "コミックマーケット") || strings.Contains(l.Title, "コミケ") || strings.Contains(strings.ToLower(l.Title), "comiket") {
+			l.Kind = "convention"
 		}
 		items = append(items, l)
 	}

@@ -275,8 +275,9 @@ func publicListings(ctx context.Context, s *store.Store, cache map[string]cached
 	var result cachedListings
 	if !claimed {
 		if c.Next <= now.Unix() {
+			// Another worker is fetching this source.
 			return result, nil
-		} // Another worker is fetching this source.
+		}
 		result.expires = time.Unix(c.Next, 0)
 		switch c.Status {
 		case "OK":
@@ -291,7 +292,7 @@ func publicListings(ctx context.Context, s *store.Store, cache map[string]cached
 		cache[source] = result
 		return result, nil
 	}
-	actor := EventernoteID(source) != ""
+	actor := EventernoteID(source) != "" || isDiscovery(source)
 	const host = "eventernote"
 	if actor && cache[host].err != nil {
 		result = cache[host]
@@ -306,7 +307,11 @@ func publicListings(ctx context.Context, s *store.Store, cache map[string]cached
 			}
 		}
 		loadCtx, cancel := context.WithTimeout(ctx, 90*time.Second)
-		result.items, result.err = loadOfficial(loadCtx, source, read)
+		if isDiscovery(source) {
+			result.items, result.err = loadDiscovery(loadCtx, source, read, now, c.Snapshot)
+		} else {
+			result.items, result.err = loadOfficial(loadCtx, source, read)
+		}
 		cancel()
 		if ctx.Err() != nil {
 			return result, ctx.Err()
@@ -337,6 +342,9 @@ func publicListings(ctx context.Context, s *store.Store, cache map[string]cached
 		c.Snapshot = string(raw)
 		c.Synced = c.Checked
 		result.expires = now.Add(6 * time.Hour)
+		if isDiscovery(source) {
+			result.expires = now.Add(time.Hour)
+		}
 	}
 	c.Next = result.expires.Unix()
 	if err := s.SaveCatalogSource(ctx, c); err != nil {
@@ -426,6 +434,9 @@ func RunFeeds(ctx context.Context, s *store.Store) {
 		}
 		if err := syncDue(ctx, s, cache, readPage, time.Now()); err != nil && ctx.Err() == nil {
 			slog.Warn("could not refresh schedule feeds", "error", err)
+		}
+		if err := syncDiscovery(ctx, s, cache, readPage, time.Now()); err != nil && ctx.Err() == nil {
+			slog.Warn("could not refresh Eventernote discovery", "error", err)
 		}
 		select {
 		case <-ctx.Done():

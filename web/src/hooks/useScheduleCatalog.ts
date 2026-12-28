@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { spaceServiceClient } from "@/connect";
 
-export type CatalogView = "EVENTS" | "ARTISTS" | "VENUES";
+export type CatalogView = "EVENTS" | "LATEST" | "ARTISTS" | "VENUES";
 
 export function useScheduleCatalog(
   viewer: string,
