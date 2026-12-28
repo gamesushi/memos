@@ -39,7 +39,7 @@ func (s *APIService) SetFanPlan(ctx context.Context, r *apipb.SetFanPlanRequest)
 		}
 	case uid != "" && len(uid) <= 32:
 		switch r.Choice {
-		case "", "INTERESTED", "TICKETED", "GOING":
+		case "", "INTERESTED", "TICKETED", "GOING", "ATTENDED":
 		default:
 			return nil, status.Error(codes.InvalidArgument, "invalid attendance choice")
 		}

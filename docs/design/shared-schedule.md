@@ -149,7 +149,7 @@
 - 资料库只写入公开网站的解析结果。群内手填内容、投稿、讨论、个人计划、关注和本地 ICS 文件不进入资料库。只有本群的日程标识和订阅状态会随查询返回。管理员暂停订阅只影响本群。至少一个群仍在订阅时，后台继续维护该来源。
 - 数据库版本 26.12.7。三种驱动的 `06__add_schedule_catalog.sql` 增加实例级 `schedule_catalog` 表，按来源保存最近成功的公开快照、检查状态和下次检查时间。刷新任务先取得两分钟的数据库租约，超时可由其他进程接手。发布时保留各群独立的日程版本与关联。升级后已有的公开订阅会在下一轮检查时填充资料库。
 - 检查失败时提示资料过期，最多保留最近七天成功获取的结果。失去全部订阅的按群来源停止刷新，后台每日清理超过七天未检查的闲置记录。已结束的演出会从近期目录隐藏。清理资料库不会删除群日程。
-- 活跃群成员经 `GET /api/spaces/{uid}/scheduleCatalog` 查询。支持 `view`（EVENTS、LATEST、ARTISTS、VENUES、HISTORY、FORWARD、ALL_ARTISTS、ALL_VENUES、STATS、TIMELINE）、`query`、`artistKey`、`venueKey` 和 `offset`，下一页使用响应的 `nextOffset`。没有匿名读取入口。
+- 活跃群成员经 `GET /api/spaces/{uid}/scheduleCatalog` 查询。支持 `view`（EVENTS、LATEST、ARTISTS、VENUES、HISTORY、FORWARD、ALL_ARTISTS、ALL_VENUES、STATS、TIMELINE、RECOMMENDED）、`query`、`artistKey`、`venueKey` 和 `offset`，下一页使用响应的 `nextOffset`。没有匿名读取入口。
 
 ### Eventernote 自动发现
 
@@ -175,12 +175,24 @@
 - 艺人、场馆、演出均可打开「群内讨论」，不用先发布日程。资料库话题以 `catalog/对象类型/标识摘要` 作为标签，近期和历史使用同一资料编号。已有群日程的 `event/日程编号` 讨论独立保留。讨论沿用群内帖子、回复、同行和约拍模板，发帖固定本群可见，读取时同时限定当前群、群内可见性和话题。跨群共享资料不会共享讨论。
 - 成员调用 `ListScheduleCatalog` 时，`view=STATS` 可选填 `artistKey` 或 `venueKey` 之一。统计按整个范围计算，不受列表分页与搜索框影响。`view=TIMELINE` 使用 `period` 指定四位年份或 `YYYY-MM-DD` 日期，支持继续按艺人、场馆或关键字筛选。页面打开时统计每两分钟刷新一次。
 
+### 为你推荐与讨论动态
+
+打开「群日历 → 活动发现 → 为你推荐」。默认看推荐演出，切换「讨论动态」查看与当前群内兴趣有关的新帖。推荐不会自动投稿、发布、订阅、发提醒或将偏好写入共享资料库。
+
+- 在「明星与社团」关注艺人。在已经结束的群日程上选择「标记参加过」，可再次点击撤销。该操作会替换原来的个人意向。想去、购票和确定参加不会自动计为到场。一个系列共用一条记录，首场结束后可标记，整组计一次。仅本人在当前群的已发布活动参与计算。
+- 从本群未来 90 天已发布的演唱会、漫展及 Eventernote 档案选择最多 12 场。优先显示关注的艺人，其次是看过的艺人、参加过至少两个不同活动系列的场馆、相同类型的活动。每条显示最主要的匹配原因，同等条件下优先新发现和较早开演的场次。缺少匹配时提供近期活动。按规范化名称匹配，可能存在同名或别名差异。
+- 已有计划的活动保留讨论入口，不再当作新场次推荐。群活动带有标准 Eventernote 活动链接时优先显示群日程，避免重复。排除已知已开演、已取消或档案中需核对的场次。没有开演时间时按日本日期筛选并提示时间待定。
+- 讨论动态从近期推荐、已选计划、参加记录、艺人及场馆中交替取最多 32 个不同话题，按发帖时间倒序，每页 10 条。使用当前群、群内可见性和主帖过滤条件。打开推荐页时，每两分钟刷新推荐，每 30 秒刷新有关讨论。没有话题时不查询版面。
+- `ListScheduleCatalog` 的 `RECOMMENDED` 视图使用服务端登录身份和有效群成员关系，返回推荐理由和话题标签。发帖、评论、阅读权限沿用群内帖子接口。个人推荐仅按需计算，不向站外发送个人偏好。
+- 数据库版本 26.12.9。三种驱动的 `08__index_schedule_archive_names.sql` 为艺人和场馆的规范化名称建立前缀索引，匹配时仍核对全名。查询档案时按兴趣优先级最多使用 128 个名称、256 条匹配资料。按关注、其他匹配和必要的近期补充，每批最多读取 96 条候选。
+
 ## 验证入口
 
 - 运行 `go test ./core/schedule -run TestDiscovery` 检查零订阅发现、跨群读取、去重、失效和退避。设置 `MEMOS_TEST_DISCOVERY=1` 后运行 `go test -v ./core/schedule -run '^TestDiscoveryLive$' -count=1` 会用临时测试库读取两个公开页面。
 
 - 跨群同步、缓存、并发接管、权限、分页与隔离用例运行 `go test ./core/schedule ./server/api -run 'TestCatalog|TestScheduleCatalog|TestScheduleFeedLifecycle'`。
 
+- 个性化推荐验证运行 `go test ./core/schedule ./server/api ./server/api/test -run "TestScheduleRecommendations|TestPrivateFanPlans|TestScheduleCatalogDiscussionIsolation"`。
 - 统计、时间范围和讨论隔离验证运行 `go test ./core/schedule ./server/api ./server/api/test -run "TestArchiveStatisticsAndTimeline|TestScheduleCatalog"`。
 - 历史档案离线测试运行 `go test ./core/schedule -run TestArchive`。设置 `MEMOS_TEST_ARCHIVE=1` 后运行 `go test -v ./core/schedule -run TestArchiveLive -count=1`，会用临时测试库核对 2025 年 12 月 28 日前两页，测试不填充部署库。
 - Eventernote 离线用例运行 `go test ./core/schedule -run TestEventernote`。设置 `MEMOS_TEST_EVENTERNOTE=1` 后运行 `go test -v ./core/schedule -run TestEventernoteLive -count=1` 会请求一次公开艺人页。

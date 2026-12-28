@@ -5101,6 +5101,11 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/ScheduleCatalogStats'
                     description: Archive-wide or scoped to one artist or venue, only in the STATS view.
+                topics:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ScheduleDiscussionTopic'
+                    description: Topics to read through the current space's memo permissions.
         ListScheduleEventsResponse:
             type: object
             properties:
@@ -5861,6 +5866,11 @@ components:
                     $ref: '#/components/schemas/ScheduleCatalogProfile'
                 discussionTag:
                     type: string
+                matchReason:
+                    type: string
+                    description: Only returned in the signed-in member’s RECOMMENDED view.
+                matchName:
+                    type: string
         ScheduleCatalogProfile:
             type: object
             properties:
@@ -5924,6 +5934,13 @@ components:
                 syncedAt:
                     type: string
                 nextCheck:
+                    type: string
+        ScheduleDiscussionTopic:
+            type: object
+            properties:
+                tag:
+                    type: string
+                title:
                     type: string
         ScheduleEvent:
             type: object
@@ -6065,7 +6082,7 @@ components:
                     type: string
                 choice:
                     type: string
-                    description: FOLLOW for artists, INTERESTED, TICKETED or GOING for events. Empty removes the preference.
+                    description: FOLLOW for artists, INTERESTED, TICKETED, GOING or ATTENDED for events. Empty removes the preference.
         SetFanPlanResponse:
             type: object
             properties: {}

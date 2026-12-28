@@ -44,6 +44,10 @@ func TestScheduleCatalogDiscussionIsolation(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, page.Memos, 1)
 		require.Equal(t, "#"+show+"\n\nMeet at "+uid, page.Memos[0].Content)
+		combined := fmt.Sprintf(`(space == %q) && (parent == null) && (visibility in ["SPACE"]) && (tag in [%q,%q])`, name, artist, show)
+		feed, err := ts.Service.ListMemos(host, &apipb.ListMemosRequest{Filter: combined})
+		require.NoError(t, err)
+		require.Len(t, feed.Memos, 2)
 		if uid == "festival-b" {
 			_, err = ts.Service.ListMemos(fan, &apipb.ListMemosRequest{Filter: filter})
 			require.Equal(t, codes.NotFound, status.Code(err))

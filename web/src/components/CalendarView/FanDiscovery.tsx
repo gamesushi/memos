@@ -1,18 +1,55 @@
 import { Button, Input, Spinner } from "@usememos/ui";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { type FanPlans, useUpcomingEvents } from "@/hooks/useFanPlans";
 import { useFilteredMemoStats } from "@/hooks/useFilteredMemoStats";
 import { buildCollectionScopeFilter, combineCELFilters, TOP_LEVEL_MEMO_FILTER } from "@/lib/cel-filter";
 import { Categories } from "./FanFields";
 import { type Kind, labels, matches, normalizeSearch, readFanInfo } from "./fanEvents";
 
+const RecommendationFeed = lazy(() => import("./RecommendationFeed"));
 const choices = ["INTERESTED", "TICKETED", "GOING"] as const;
 const statusLabel = (zh: boolean) =>
   zh
-    ? { INTERESTED: "想去", TICKETED: "已购票", GOING: "确定参加" }
-    : { INTERESTED: "Interested", TICKETED: "Have tickets", GOING: "Going" };
-export function Attendance({ plans, uid, zh, series }: { plans: FanPlans; uid: string; zh: boolean; series: boolean }) {
+    ? { INTERESTED: "想去", TICKETED: "已购票", GOING: "确定参加", ATTENDED: "参加过" }
+    : { INTERESTED: "Interested", TICKETED: "Have tickets", GOING: "Going", ATTENDED: "Attended" };
+export function Attendance({
+  plans,
+  uid,
+  zh,
+  series,
+  ended,
+}: {
+  ended: boolean;
+  plans: FanPlans;
+  uid: string;
+  zh: boolean;
+  series: boolean;
+}) {
   const selected = plans.attendance[uid];
+  if (ended || selected === "ATTENDED") {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          disabled={!plans.ready || plans.busy}
+          aria-pressed={selected === "ATTENDED"}
+          variant={selected === "ATTENDED" ? "primary" : "ghost"}
+          onClick={() => plans.save({ uid, choice: selected === "ATTENDED" ? "" : "ATTENDED" })}
+        >
+          {selected === "ATTENDED" ? (zh ? "已参加 · 点击撤销" : "Attended · Undo") : zh ? "标记参加过" : "Mark attended"}
+        </Button>
+        <span className="mu-caption text-mu-text-secondary">
+          {zh ? "仅自己可见，用于本群推荐。" : "Private. Used for recommendations in this space."}
+          {series && (zh ? " 整个系列计一次。" : " Counts once per series.")}
+        </span>
+        {selected && selected !== "ATTENDED" && (
+          <Button variant="ghost" size="sm" disabled={!plans.ready || plans.busy} onClick={() => plans.save({ uid, choice: "" })}>
+            {zh ? "清除原计划" : "Clear previous plan"}
+          </Button>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-1">
       <span className="mu-caption text-mu-text-secondary">
@@ -46,7 +83,7 @@ type Props = {
   onEvent: (start: string, uid: string) => void;
   time: (start: number) => string;
 };
-const sections = ["upcoming", "artists", "following", "mine", "popular"] as const;
+const sections = ["recommended", "upcoming", "artists", "following", "mine", "popular"] as const;
 type Section = (typeof sections)[number];
 const splitArtists = (raw?: string) =>
   raw
@@ -54,10 +91,10 @@ const splitArtists = (raw?: string) =>
     .map((a) => a.trim())
     .filter(Boolean) ?? [];
 export default function FanDiscovery({ parent, viewer, zh, plans, artist, onArtist, onEvent, time }: Props) {
-  const [tab, setTab] = useState<Section>(artist ? "artists" : "upcoming");
+  const [tab, setTab] = useState<Section>(artist ? "artists" : "recommended");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Kind>("general");
-  const events = useUpcomingEvents(viewer, parent);
+  const events = useUpcomingEvents(viewer, parent, tab !== "recommended");
   const stats = useFilteredMemoStats({
     context: "collection",
     enabled: tab === "popular",
@@ -69,8 +106,15 @@ export default function FanDiscovery({ parent, viewer, zh, plans, artist, onArti
   });
   const l = labels(zh);
   const tabs = zh
-    ? { upcoming: "近期活动", artists: "明星与社团", following: "我的关注", mine: "我的计划", popular: "热门漫展" }
-    : { upcoming: "Upcoming", artists: "Artists & circles", following: "Following", mine: "My plans", popular: "Popular conventions" };
+    ? { recommended: "为你推荐", upcoming: "近期活动", artists: "明星与社团", following: "我的关注", mine: "我的计划", popular: "热门漫展" }
+    : {
+        recommended: "For you",
+        upcoming: "Upcoming",
+        artists: "Artists & circles",
+        following: "Following",
+        mine: "My plans",
+        popular: "Popular conventions",
+      };
   const followed = new Map(plans.artists.map((name) => [normalizeSearch(name), name]));
   const names = new Map(followed);
   const rows = (events.isError ? [] : (events.data ?? [])).map(({ event, start }) => {
@@ -95,25 +139,37 @@ export default function FanDiscovery({ parent, viewer, zh, plans, artist, onArti
     directory && query.trim() && Array.from(query.trim()).length <= 160 && !names.has(normalizeSearch(query)) && !/[、,，]/.test(query);
   const loading = events.isLoading || (tab === "popular" && stats.loading);
   const failed = events.isError || (tab === "popular" && stats.error);
+  const navigation = (
+    <div className="flex gap-1 flex-wrap">
+      {sections.map((key) => (
+        <Button
+          key={key}
+          size="sm"
+          variant={key === tab ? "primary" : "ghost"}
+          aria-pressed={key === tab}
+          onClick={() => {
+            setTab(key);
+            setQuery("");
+            onArtist("");
+          }}
+        >
+          {tabs[key]}
+        </Button>
+      ))}
+    </div>
+  );
+  if (tab === "recommended")
+    return (
+      <>
+        {navigation}
+        <Suspense fallback={<Spinner />}>
+          <RecommendationFeed viewer={viewer} parent={parent} zh={zh} time={time} onEvent={onEvent} />
+        </Suspense>
+      </>
+    );
   return (
     <>
-      <div className="flex gap-1 flex-wrap">
-        {sections.map((key) => (
-          <Button
-            key={key}
-            size="sm"
-            variant={key === tab ? "primary" : "ghost"}
-            aria-pressed={key === tab}
-            onClick={() => {
-              setTab(key);
-              setQuery("");
-              onArtist("");
-            }}
-          >
-            {tabs[key]}
-          </Button>
-        ))}
-      </div>
+      {navigation}
       <p className="mu-caption text-mu-text-secondary">
         {zh
           ? "本群未来 90 天 · 关注后收到新活动提醒，个人计划仅自己可见"
@@ -209,7 +265,7 @@ export default function FanDiscovery({ parent, viewer, zh, plans, artist, onArti
             </p>
           )}
           {visible.map(({ event, start, info, artists, posts }) => {
-            const choice = choices.find((k) => k === plans.attendance[event.uid]);
+            const choice = [...choices, "ATTENDED" as const].find((k) => k === plans.attendance[event.uid]);
             return (
               <article className="flex flex-col gap-2 py-3 border-t border-mu-line" key={event.uid + start}>
                 <p className="mu-caption text-mu-text-secondary">

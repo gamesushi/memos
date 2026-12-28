@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
@@ -51,6 +52,21 @@ func TestPrivateFanPlans(t *testing.T) {
 	attend := func(uid, choice string, want codes.Code) {
 		set(&apipb.SetFanPlanRequest{Parent: space.Name, Target: &apipb.SetFanPlanRequest_EventUid{EventUid: uid}, Choice: choice}, want)
 	}
+	recommend := func(actor context.Context) *apipb.ListScheduleCatalogResponse {
+		res, err := s.ListScheduleCatalog(actor, &apipb.ListScheduleCatalogRequest{Parent: space.Name, View: "RECOMMENDED"})
+		require.NoError(t, err)
+		return res
+	}
+	future := time.Now().Add(72 * time.Hour)
+	draft.StartTime = future.Format(time.RFC3339)
+	draft.EndTime = future.Add(time.Hour).Format(time.RFC3339)
+	draft.Description = "[Fan event: concert]\nartists: 水樹奈々\n\n"
+	show := create(admin, space.Name)
+	attend(show, "ATTENDED", codes.NotFound)
+	require.Equal(t, "FOLLOW", recommend(user).Events[0].MatchReason)
+	require.Equal(t, "event/"+show, recommend(user).Events[0].DiscussionTag)
+	require.Equal(t, "UPCOMING", recommend(admin).Events[0].MatchReason)
+	require.Empty(t, recommend(admin).Topics)
 	attend(create(admin, other.Name), "GOING", codes.NotFound)
 	attend(create(user, space.Name), "GOING", codes.NotFound)
 	uid := create(admin, space.Name)
@@ -70,6 +86,8 @@ func TestPrivateFanPlans(t *testing.T) {
 	attend(uid, "GOING", codes.NotFound)
 	_, err = s.DeleteSpaceMember(user, &apipb.DeleteSpaceMemberRequest{Name: membership.Name})
 	require.NoError(t, err)
+	_, err = s.ListScheduleCatalog(user, &apipb.ListScheduleCatalogRequest{Parent: space.Name, View: "RECOMMENDED"})
+	require.Equal(t, codes.NotFound, status.Code(err))
 	inviteAndAcceptSpaceTestUser(ctx, t, s, a, b, space, apipb.SpaceMember_USER)
 	require.Empty(t, get(user).Artists)
 }

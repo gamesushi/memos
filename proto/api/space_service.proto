@@ -662,7 +662,7 @@ message SetFanPlanRequest {
     string artist = 2;
     string event_uid = 3;
   }
-  // FOLLOW for artists, INTERESTED, TICKETED or GOING for events. Empty removes the preference.
+  // FOLLOW for artists, INTERESTED, TICKETED, GOING or ATTENDED for events. Empty removes the preference.
   string choice = 4;
 }
 
@@ -698,6 +698,9 @@ message ScheduleCatalogEvent {
   repeated ScheduleCatalogProfile artists = 8;
   ScheduleCatalogProfile venue = 9;
   string discussion_tag = 10;
+  // Only returned in the signed-in member’s RECOMMENDED view.
+  string match_reason = 11;
+  string match_name = 12;
 }
 
 message ListScheduleCatalogResponse {
@@ -711,6 +714,13 @@ message ListScheduleCatalogResponse {
   ScheduleArchiveProgress archive = 6;
   // Archive-wide or scoped to one artist or venue, only in the STATS view.
   ScheduleCatalogStats stats = 7;
+  // Topics to read through the current space's memo permissions.
+  repeated ScheduleDiscussionTopic topics = 8;
+}
+
+message ScheduleDiscussionTopic {
+  string tag = 1;
+  string title = 2;
 }
 
 message ScheduleCatalogYear {

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { spaceServiceClient } from "@/connect";
 import { showErrorToast } from "@/lib/toast";
 
-type Choice = { artist: string; choice: "FOLLOW" | "" } | { uid: string; choice: "INTERESTED" | "TICKETED" | "GOING" | "" };
+type Choice = { artist: string; choice: "FOLLOW" | "" } | { uid: string; choice: "INTERESTED" | "TICKETED" | "GOING" | "ATTENDED" | "" };
 
 export function useFanPlans(viewer: string, parent: string, enabled: boolean, zh: boolean) {
   const client = useQueryClient();
@@ -21,7 +21,12 @@ export function useFanPlans(viewer: string, parent: string, enabled: boolean, zh
         choice: item.choice,
         target: "artist" in item ? { case: "artist", value: item.artist } : { case: "eventUid", value: item.uid },
       }),
-    onSuccess: () => client.invalidateQueries({ queryKey: key }),
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: key }),
+        client.invalidateQueries({ queryKey: ["schedule", viewer, parent, "recommended"] }),
+      ]);
+    },
     onError: () => showErrorToast(zh ? "未能保存个人计划，请重试。" : "Could not save your plans. Try again."),
   });
   return {
@@ -37,9 +42,21 @@ export function useFanPlans(viewer: string, parent: string, enabled: boolean, zh
 
 export type FanPlans = ReturnType<typeof useFanPlans>;
 
-export function useUpcomingEvents(viewer: string, parent: string) {
+export function useRecommendations(viewer: string, parent: string) {
+  return useQuery({
+    queryKey: ["schedule", viewer, parent, "recommended"],
+    enabled: !!viewer && !!parent,
+    retry: false,
+    gcTime: 0,
+    refetchInterval: 120000,
+    queryFn: ({ signal }) => spaceServiceClient.listScheduleCatalog({ parent, view: "RECOMMENDED" }, { signal }),
+  });
+}
+
+export function useUpcomingEvents(viewer: string, parent: string, enabled: boolean) {
   return useQuery({
     queryKey: ["schedule", viewer, parent, "upcoming"],
+    enabled,
     gcTime: 0,
     retry: false,
     refetchInterval: 60000,

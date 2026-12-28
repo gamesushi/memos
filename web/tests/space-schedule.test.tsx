@@ -376,6 +376,52 @@ describe("Space schedules", () => {
     expect(screen.getByLabelText("明星、声优或组合")).toHaveValue("水樹奈々");
     expect(rpc.createScheduleEvent).not.toHaveBeenCalled();
   });
+  it("recommends shows privately and loads related space posts across topic types", async () => {
+    setup(false);
+    const tag = "catalog/show/ef";
+    rpc.listScheduleCatalog.mockResolvedValue({
+      events: [{ ...show, discussionTag: tag, matchReason: "FOLLOW", matchName: artist.name }],
+      topics: [
+        { tag, title: show.item.title },
+        { tag: "event/local", title: "Local" },
+      ],
+    });
+    thread.mockReturnValue({ data: { pages: [{ memos: [{ name: "memos/one", content: "南门集合", tags: [tag] }] }] } });
+    fireEvent.click(screen.getByRole("button", { name: "活动发现" }));
+    expect(await screen.findByText("你关注的艺人 · 水樹奈々")).toBeVisible();
+    expect(rpc.listScheduleCatalog).toHaveBeenCalledWith({ parent: "spaces/campus", view: "RECOMMENDED" }, expect.anything());
+    fireEvent.click(screen.getByRole("button", { name: "讨论动态" }));
+    expect(await screen.findByText("南门集合")).toBeVisible();
+    const request = thread.mock.lastCall?.[0];
+    expect(request.filter).toContain('space == "spaces/campus"');
+    expect(request.filter).toContain('visibility in ["SPACE"]');
+    expect(request.filter).toContain('tag in ["catalog/show/ef","event/local"]');
+    expect(request.orderBy).toBe("create_time desc");
+    fireEvent.click(screen.getByRole("button", { name: "群内讨论" }));
+    expect(await screen.findByTestId("composer")).toHaveTextContent("spaces/campus|catalog/show/ef");
+    expect(rpc.createScheduleEvent).not.toHaveBeenCalled();
+    expect(rpc.setFanPlan).not.toHaveBeenCalled();
+  });
+  it("records a past visit only on explicit confirmation", async () => {
+    const clock = vi.spyOn(Date, "now").mockReturnValue(new Date(2027, 4, 1).getTime());
+    try {
+      setup(false, true);
+      fireEvent.click(await screen.findByRole("button", { name: /群日程.*\(1\)/ }));
+      const attended = await screen.findByRole("button", { name: "标记参加过" });
+      await waitFor(() => expect(attended).toBeEnabled());
+      expect(rpc.setFanPlan).not.toHaveBeenCalled();
+      fireEvent.click(attended);
+      await waitFor(() =>
+        expect(rpc.setFanPlan).toHaveBeenCalledWith({
+          parent: "spaces/campus",
+          choice: "ATTENDED",
+          target: { case: "eventUid", value: "exam" },
+        }),
+      );
+    } finally {
+      clock.mockRestore();
+    }
+  });
   it("follows a performer before any events have been announced", async () => {
     setup(false);
     fireEvent.click(screen.getByRole("button", { name: "活动发现" }));

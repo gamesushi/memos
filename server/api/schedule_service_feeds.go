@@ -29,11 +29,11 @@ func scheduleFeedItem(l schedule.Listing) *apipb.ScheduleFeedItem {
 
 // ListScheduleCatalog searches public listings with links to this space only.
 func (s *APIService) ListScheduleCatalog(ctx context.Context, r *apipb.ListScheduleCatalogRequest) (*apipb.ListScheduleCatalogResponse, error) {
-	_, m, err := s.scheduleActor(ctx, r.Parent)
+	user, m, err := s.scheduleActor(ctx, r.Parent)
 	if err != nil {
 		return nil, err
 	}
-	if !slices.Contains([]string{"", "EVENTS", "ARTISTS", "VENUES", "LATEST", "HISTORY", "FORWARD", "ALL_ARTISTS", "ALL_VENUES", "STATS", "TIMELINE"}, r.View) || r.Offset < 0 || len(r.Query) > 1024 || len(r.ArtistKey) > 2048 || len(r.VenueKey) > 2048 {
+	if !slices.Contains([]string{"", "RECOMMENDED", "EVENTS", "ARTISTS", "VENUES", "LATEST", "HISTORY", "FORWARD", "ALL_ARTISTS", "ALL_VENUES", "STATS", "TIMELINE"}, r.View) || r.Offset < 0 || len(r.Query) > 1024 || len(r.ArtistKey) > 2048 || len(r.VenueKey) > 2048 {
 		return nil, status.Error(codes.InvalidArgument, "invalid catalog query")
 	}
 	if r.View == "TIMELINE" {
@@ -50,7 +50,15 @@ func (s *APIService) ListScheduleCatalog(ctx context.Context, r *apipb.ListSched
 	if r.View == "STATS" && (r.ArtistKey != "" && r.VenueKey != "" || r.Offset != 0 || r.Query != "") {
 		return nil, status.Error(codes.InvalidArgument, "invalid statistics scope")
 	}
-	page, err := schedule.SearchCatalog(ctx, s.Store, m.SpaceID, schedule.CatalogQuery{Period: r.Period, View: r.View, Query: r.Query, ArtistKey: r.ArtistKey, VenueKey: r.VenueKey, Offset: int(r.Offset)}, time.Now())
+	var page schedule.CatalogPage
+	if r.View == "RECOMMENDED" {
+		if r.Offset != 0 || r.ArtistKey != "" || r.VenueKey != "" || r.Query != "" {
+			return nil, status.Error(codes.InvalidArgument, "unexpected recommendation filters")
+		}
+		page, err = schedule.Recommend(ctx, s.Store, m.SpaceID, user.ID, time.Now())
+	} else {
+		page, err = schedule.SearchCatalog(ctx, s.Store, m.SpaceID, schedule.CatalogQuery{Period: r.Period, View: r.View, Query: r.Query, ArtistKey: r.ArtistKey, VenueKey: r.VenueKey, Offset: int(r.Offset)}, time.Now())
+	}
 	if err != nil {
 		return nil, status.Error(codes.Internal, "cannot load shared catalog")
 	}
@@ -58,6 +66,9 @@ func (s *APIService) ListScheduleCatalog(ctx context.Context, r *apipb.ListSched
 		return &apipb.ScheduleCatalogProfile{DiscussionTag: schedule.CatalogDiscussionTag(kind, p.Key), Key: p.Key, Name: p.Name, Url: p.URL, EventCount: int32(p.Count)}
 	}
 	out := &apipb.ListScheduleCatalogResponse{Total: int32(page.Total), NextOffset: int32(page.Next)}
+	for _, topic := range page.Topics {
+		out.Topics = append(out.Topics, &apipb.ScheduleDiscussionTopic{Tag: topic.Tag, Title: topic.Title})
+	}
 	if p := page.Archive; p != nil {
 		out.Archive = &apipb.ScheduleArchiveProgress{Status: p.Status, HistoryDay: p.History.Day, HistoryPage: int32(p.History.Page), UpcomingDay: p.Upcoming.Day, UpcomingPage: int32(p.Upcoming.Page), SyncedAt: feedTime(p.Synced), NextCheck: feedTime(p.Next), PendingRetries: int32(len(p.Retries)), PagesRead: int32(p.Pages)}
 	}
@@ -86,6 +97,10 @@ func (s *APIService) ListScheduleCatalog(ctx context.Context, r *apipb.ListSched
 	}
 	for _, e := range page.Events {
 		entry := &apipb.ScheduleCatalogEvent{DiscussionTag: schedule.CatalogDiscussionTag("show", e.Key), Key: e.Key, Source: e.Source, SourceLabel: e.Label, SyncedAt: feedTime(e.Synced), Stale: e.Stale, Subscribed: e.Subscribed, Item: scheduleFeedItem(e.Item)}
+		entry.MatchReason, entry.MatchName = e.MatchReason, e.MatchName
+		if e.Source == "space" {
+			entry.DiscussionTag = "event/" + e.Item.UID
+		}
 		if e.Venue.Key != "" {
 			entry.Venue = profile("venue", e.Venue)
 		}

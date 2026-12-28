@@ -362,6 +362,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
             )}
             {screen === "discovery" && (
               <FanDiscovery
+                key={data.viewer + "/" + data.parent}
                 viewer={data.viewer}
                 parent={data.parent}
                 zh={l === zh}
@@ -571,7 +572,9 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                     <p className="mu-caption text-mu-text-secondary">
                       {event.creator.replace(/^users\//, "@")} {review && (event.state === "PENDING" ? l.pending : l.rejected)}
                     </p>
-                    {!review && <Attendance uid={event.uid} plans={plans} zh={l === zh} series={event.weeklyCount > 1} />}
+                    {!review && (
+                      <Attendance ended={end <= Date.now()} uid={event.uid} plans={plans} zh={l === zh} series={event.weeklyCount > 1} />
+                    )}
                     {event.reviewNote && <p>{event.reviewNote}</p>}
                     {!review && (
                       <ReminderControl key={event.uid + ":" + event.reminderMinutes} event={event} reminder={data.reminder} zh={l === zh} />

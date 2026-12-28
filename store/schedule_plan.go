@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"time"
 )
 
 // FanPlans contains only the requesting member's private choices in one Space.
@@ -51,8 +52,13 @@ func (s *Store) SetFanPlan(ctx context.Context, spaceID, userID int32, artist, u
 		check := "SELECT 1 FROM space_member WHERE space_id=? AND user_id=? AND status='ACTIVE'"
 		args := []any{spaceID, userID}
 		if uid != "" {
-			check += " AND EXISTS (SELECT 1 FROM schedule_event WHERE space_id=? AND uid=? AND state='PUBLISHED')"
+			check += " AND EXISTS (SELECT 1 FROM schedule_event WHERE space_id=? AND uid=? AND state='PUBLISHED'"
 			args = append(args, spaceID, uid)
+			if choice == "ATTENDED" {
+				check += " AND end_ts<=?"
+				args = append(args, time.Now().Unix())
+			}
+			check += ")"
 		}
 		var one int
 		err := tx.QueryRowContext(ctx, s.scheduleSQL(check), args...).Scan(&one)

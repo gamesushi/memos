@@ -32,16 +32,18 @@ type CatalogProfile struct {
 
 // CatalogEvent has public facts and an optional link scoped to the requesting space.
 type CatalogEvent struct {
-	Key, Source, Label string
-	Synced             int64
-	Stale, Subscribed  bool
-	Item               Listing
-	Artists            []CatalogProfile
-	Venue              CatalogProfile
+	MatchReason, MatchName string
+	Key, Source, Label     string
+	Synced                 int64
+	Stale, Subscribed      bool
+	Item                   Listing
+	Artists                []CatalogProfile
+	Venue                  CatalogProfile
 }
 
 // CatalogPage contains a stable page of one directory.
 type CatalogPage struct {
+	Topics      []DiscussionTopic
 	Archive     *ArchiveProgress
 	Stats       *store.ArchiveStats
 	Discovery   []DiscoveryInfo

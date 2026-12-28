@@ -294,3 +294,4 @@ CREATE TABLE schedule_archive_credit (
 );
 
 CREATE INDEX idx_archive_credit_profile ON schedule_archive_credit(kind, profile_key, event_key);
+CREATE INDEX idx_archive_credit_search ON schedule_archive_credit(search_name(96));
