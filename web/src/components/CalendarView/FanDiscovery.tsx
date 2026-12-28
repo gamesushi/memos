@@ -115,7 +115,9 @@ export default function FanDiscovery({ parent, viewer, zh, plans, artist, onArti
         ))}
       </div>
       <p className="mu-caption text-mu-text-secondary">
-        {zh ? "本群未来 90 天 · 关注与计划仅自己可见" : "Next 90 days in this space · follows and plans are private"}
+        {zh
+          ? "本群未来 90 天 · 关注后收到新活动提醒，个人计划仅自己可见"
+          : "Next 90 days · follow for new event alerts. Plans are private."}
       </p>
       {tab === "upcoming" && <Categories filter kind={category} onChange={setCategory} zh={zh} />}
       {artist ? (

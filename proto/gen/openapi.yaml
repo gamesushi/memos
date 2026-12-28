@@ -2315,6 +2315,110 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/scheduleCatalog:
+        get:
+            tags:
+                - SpaceService
+            description: ListScheduleCatalog searches shared public listings for an active space member.
+            operationId: SpaceService_ListScheduleCatalog
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+                - name: view
+                  in: query
+                  schema:
+                    type: string
+                - name: query
+                  in: query
+                  schema:
+                    type: string
+                - name: artistKey
+                  in: query
+                  schema:
+                    type: string
+                - name: venueKey
+                  in: query
+                  schema:
+                    type: string
+                - name: offset
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListScheduleCatalogResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/scheduleFeeds:
+        get:
+            tags:
+                - SpaceService
+            description: ListScheduleFeeds lists supported official sources and their last successful results.
+            operationId: SpaceService_ListScheduleFeeds
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListScheduleFeedsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - SpaceService
+            description: SetScheduleFeed lets an administrator authorize or stop automatic publication.
+            operationId: SpaceService_SetScheduleFeed
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SetScheduleFeedRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SetScheduleFeedResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/users:
         get:
             tags:
@@ -4962,6 +5066,23 @@ components:
                     type: string
                     description: A token to retrieve the next page. Empty when there are no more pages.
             description: Response message for UserService.ListPersonalAccessTokens.
+        ListScheduleCatalogResponse:
+            type: object
+            properties:
+                events:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ScheduleCatalogEvent'
+                profiles:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ScheduleCatalogProfile'
+                total:
+                    type: integer
+                    format: int32
+                nextOffset:
+                    type: integer
+                    format: int32
         ListScheduleEventsResponse:
             type: object
             properties:
@@ -4969,6 +5090,13 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/ScheduleEvent'
+        ListScheduleFeedsResponse:
+            type: object
+            properties:
+                feeds:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ScheduleFeed'
         ListScheduleNoticesResponse:
             type: object
             properties:
@@ -5665,6 +5793,41 @@ components:
             type: object
             properties: {}
             description: Response message for UserService.ReorderSpaces.
+        ScheduleCatalogEvent:
+            type: object
+            properties:
+                key:
+                    type: string
+                source:
+                    type: string
+                sourceLabel:
+                    type: string
+                syncedAt:
+                    type: string
+                stale:
+                    type: boolean
+                subscribed:
+                    type: boolean
+                item:
+                    $ref: '#/components/schemas/ScheduleFeedItem'
+                artists:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ScheduleCatalogProfile'
+                venue:
+                    $ref: '#/components/schemas/ScheduleCatalogProfile'
+        ScheduleCatalogProfile:
+            type: object
+            properties:
+                key:
+                    type: string
+                name:
+                    type: string
+                url:
+                    type: string
+                eventCount:
+                    type: integer
+                    format: int32
         ScheduleEvent:
             type: object
             properties:
@@ -5714,6 +5877,54 @@ components:
                     type: integer
                     description: Only the caller's reminder. Zero means off.
                     format: int32
+        ScheduleFeed:
+            type: object
+            properties:
+                source:
+                    type: string
+                enabled:
+                    type: boolean
+                checkedAt:
+                    type: string
+                syncedAt:
+                    type: string
+                status:
+                    type: string
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ScheduleFeedItem'
+                nextCheck:
+                    type: string
+                artist:
+                    type: string
+        ScheduleFeedItem:
+            type: object
+            properties:
+                title:
+                    type: string
+                date:
+                    type: string
+                url:
+                    type: string
+                uid:
+                    type: string
+                status:
+                    type: string
+                venue:
+                    type: string
+                artists:
+                    type: string
+                doors:
+                    type: string
+                startTime:
+                    type: string
+                endTime:
+                    type: string
+                kind:
+                    type: string
+                notes:
+                    type: string
         ScheduleNotice:
             type: object
             properties:
@@ -5795,6 +6006,18 @@ components:
                         $ref: '#/components/schemas/MemoRelation'
                     description: Required. The complete set of relations for the memo.
             description: Request message for MemoService.SetMemoRelations.
+        SetScheduleFeedRequest:
+            type: object
+            properties:
+                parent:
+                    type: string
+                source:
+                    type: string
+                enabled:
+                    type: boolean
+        SetScheduleFeedResponse:
+            type: object
+            properties: {}
         SetSchedulePushRequest:
             type: object
             properties:

@@ -14,6 +14,8 @@ type ScheduleEvent struct {
 	Start, End, LastEnd                         int64
 	State, ReviewNote                           string
 	ReminderMinutes                             int32
+	// Artists is supplied only when a new event is published.
+	Artists []string
 }
 
 // scheduleSQL adapts the positional parameters in the fixed queries below.
@@ -32,12 +34,25 @@ const scheduleColumns = "uid,space_id,creator_id,title,description,location,star
 // CreateScheduleEvent checks the actor's role in the same statement as the insert.
 func (s *Store) CreateScheduleEvent(ctx context.Context, e *ScheduleEvent, role SpaceMemberRole) (bool, error) {
 	q := "INSERT INTO schedule_event (" + scheduleColumns + ") SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? FROM space_member WHERE space_id=? AND user_id=? AND status='ACTIVE' AND role=?"
-	r, err := s.driver.GetDB().ExecContext(ctx, s.scheduleSQL(q), e.UID, e.SpaceID, e.CreatorID, e.Title, e.Description, e.Location, e.Start, e.End, e.LastEnd, e.TimeZone, e.WeeklyCount, e.State, e.Version, e.ReviewNote, e.SpaceID, e.CreatorID, role)
+	tx, err := s.driver.GetDB().BeginTx(ctx, nil)
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	r, err := tx.ExecContext(ctx, s.scheduleSQL(q), e.UID, e.SpaceID, e.CreatorID, e.Title, e.Description, e.Location, e.Start, e.End, e.LastEnd, e.TimeZone, e.WeeklyCount, e.State, e.Version, e.ReviewNote, e.SpaceID, e.CreatorID, role)
 	if err != nil {
 		return false, err
 	}
 	n, err := r.RowsAffected()
-	return n == 1, err
+	if err != nil || n != 1 {
+		return false, err
+	}
+	if e.State == "PUBLISHED" {
+		if err := s.notifyFollowers(ctx, tx, e, time.Now().Unix()); err != nil {
+			return false, err
+		}
+	}
+	return true, tx.Commit()
 }
 
 // FindScheduleEvents restricts each query to one space and a member's visibility.
@@ -98,6 +113,9 @@ func (s *Store) UpdateScheduleEvent(ctx context.Context, e *ScheduleEvent, admin
 		next := *e
 		next.Version++
 		if err := s.reschedule(ctx, tx, &next, time.Now().Unix()); err != nil {
+			return false, err
+		}
+		if err := s.notifyFollowers(ctx, tx, &next, time.Now().Unix()); err != nil {
 			return false, err
 		}
 	}

@@ -94,7 +94,7 @@ func (s *Store) ClaimSchedulePush(ctx context.Context, id, now int64) (*Schedule
 		return nil, err
 	}
 	d := &ScheduleDelivery{ID: id}
-	q = "SELECT n.user_id,n.attempts,p.endpoint,p.auth_secret,p.p256dh" + s.pushJoins() + "WHERE n.id=? AND n.is_read=0 AND (n.kind<>'REMINDER' OR n.start_ts>?)"
+	q = "SELECT n.user_id,n.attempts,p.endpoint,p.auth_secret,p.p256dh" + s.pushJoins() + "WHERE n.id=? AND n.is_read=0 AND (n.kind NOT IN ('REMINDER','NEW') OR n.start_ts>?)"
 	err = s.driver.GetDB().QueryRowContext(ctx, s.scheduleSQL(q), id, now).Scan(&d.UserID, &d.Attempts, &d.Endpoint, &d.Auth, &d.P256dh)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil

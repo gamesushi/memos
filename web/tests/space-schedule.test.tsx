@@ -9,6 +9,9 @@ import { ScheduleEventSchema } from "@/types/proto/api/space_service_pb";
 
 const rpc = vi.hoisted(() => ({
   listScheduleEvents: vi.fn(),
+  listScheduleFeeds: vi.fn(),
+  listScheduleCatalog: vi.fn(),
+  setScheduleFeed: vi.fn(),
   getFanPlans: vi.fn(),
   setFanPlan: vi.fn(),
   setScheduleReminder: vi.fn(),
@@ -58,6 +61,176 @@ function setup(admin: boolean, published = false) {
 }
 
 describe("Space schedules", () => {
+  const artist = { key: "eventernote:28", name: "水樹奈々", eventCount: 1 };
+  const venue = { key: "place:12", name: "Festival Hall", eventCount: 1 };
+  const show = {
+    key: "eventernote:/events/2",
+    source: "eventernote:28",
+    sourceLabel: "Eventernote · 水樹奈々",
+    syncedAt: "2027-03-01T01:00:00Z",
+    artists: [artist],
+    venue,
+    item: {
+      title: "Spring tour",
+      venue: venue.name,
+      artists: artist.name,
+      doors: "16:00 JST",
+      kind: "concert",
+      url: "https://www.eventernote.com/events/2",
+      startTime: "2027-03-02T10:00:00Z",
+      endTime: "2027-03-02T12:00:00Z",
+      status: "AVAILABLE",
+      notes: "Community",
+    },
+  };
+  const library = () =>
+    rpc.listScheduleCatalog.mockImplementation(async ({ view }) => ({
+      events: view === "EVENTS" ? [show] : [],
+      profiles: view === "EVENTS" ? [] : [view === "ARTISTS" ? artist : venue],
+      total: 1,
+      nextOffset: 0,
+    }));
+  it("opens shared artist and venue schedules and lets members prepare a submission without publishing", async () => {
+    setup(false);
+    library();
+    fireEvent.click(screen.getByRole("button", { name: "共享资料库" }));
+    await screen.findByText("Spring tour");
+    fireEvent.click(screen.getByRole("button", { name: "明星与组合" }));
+    fireEvent.click(await screen.findByRole("button", { name: artist.name }));
+    await screen.findByText("Spring tour");
+    expect(rpc.listScheduleCatalog).toHaveBeenLastCalledWith(
+      expect.objectContaining({ parent: "spaces/campus", artistKey: artist.key }),
+      expect.anything(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "个人关注" }));
+    await waitFor(() => expect(rpc.setFanPlan).toHaveBeenCalledWith(expect.objectContaining({ choice: "FOLLOW" })));
+    fireEvent.click(screen.getByRole("button", { name: venue.name }));
+    await screen.findByText("Spring tour");
+    expect(rpc.listScheduleCatalog).toHaveBeenLastCalledWith(
+      expect.objectContaining({ venueKey: venue.key, artistKey: "" }),
+      expect.anything(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "场次详情" }));
+    expect(screen.queryByRole("button", { name: /本群订阅/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "填写投稿" }));
+    expect(screen.getByLabelText("标题")).toHaveValue("Spring tour");
+    expect(screen.getByDisplayValue(venue.name)).toBeVisible();
+    expect(screen.getByLabelText("明星、声优或组合")).toHaveValue(artist.name);
+    expect(rpc.createScheduleEvent).not.toHaveBeenCalled();
+    expect(rpc.setScheduleFeed).not.toHaveBeenCalled();
+  });
+  it("subscribes only the current group to the selected public source", async () => {
+    setup(true);
+    library();
+    rpc.setScheduleFeed.mockResolvedValue({});
+    fireEvent.click(screen.getByRole("button", { name: "共享资料库" }));
+    fireEvent.click(await screen.findByRole("button", { name: "场次详情" }));
+    fireEvent.click(screen.getByRole("button", { name: /本群订阅/ }));
+    await waitFor(() => expect(rpc.setScheduleFeed).toHaveBeenCalledWith({ parent: "spaces/campus", source: show.source, enabled: true }));
+    expect(rpc.createScheduleEvent).not.toHaveBeenCalled();
+  });
+  it("allows admins to subscribe to approved sources only", async () => {
+    setup(true);
+    rpc.listScheduleFeeds.mockResolvedValue({ feeds: [{ source: "comiket", enabled: false, status: "OFF", items: [] }] });
+    rpc.setScheduleFeed.mockResolvedValue({});
+    fireEvent.click(screen.getByRole("button", { name: "自动更新" }));
+    fireEvent.click(await screen.findByRole("button", { name: "开启自动发布" }));
+    await waitFor(() => expect(rpc.setScheduleFeed).toHaveBeenCalledWith({ parent: "spaces/campus", source: "comiket", enabled: true }));
+  });
+  it("only sends the numeric Eventernote artist key and rejects unrelated URLs", async () => {
+    setup(true);
+    rpc.listScheduleFeeds.mockResolvedValue({
+      feeds: [{ source: "eventernote:28", artist: "水樹奈々", enabled: true, status: "OK", items: [] }],
+    });
+    rpc.setScheduleFeed.mockResolvedValue({});
+    fireEvent.click(screen.getByRole("button", { name: "自动更新" }));
+    const field = await screen.findByLabelText("Eventernote 艺人主页或 ID");
+    const button = screen.getByRole("button", { name: /订阅并自动发布/ });
+    fireEvent.change(field, { target: { value: "https://www.eventernote.com.example.org/actors/28" } });
+    fireEvent.click(button);
+    expect(await screen.findByText(/请粘贴 Eventernote/)).toBeVisible();
+    fireEvent.change(field, { target: { value: "28" } });
+    fireEvent.click(button);
+    expect(await screen.findByText(/已订阅该艺人/)).toBeVisible();
+    expect(rpc.setScheduleFeed).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: "https://www.eventernote.com/actors/水瀬いのり/2890?ref=home" } });
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(rpc.setScheduleFeed).toHaveBeenCalledWith({ parent: "spaces/campus", source: "eventernote:2890", enabled: true }),
+    );
+  });
+  it("keeps the lineup, venue and known start when drafting an incomplete Eventernote listing", async () => {
+    setup(false);
+    rpc.listScheduleFeeds.mockResolvedValue({
+      feeds: [
+        {
+          source: "eventernote:28",
+          artist: "水樹奈々",
+          enabled: true,
+          status: "OK",
+          items: [
+            {
+              title: "Concert",
+              date: "2027-01-23",
+              url: "https://www.eventernote.com/events/123",
+              status: "DATE_ONLY",
+              artists: "Nova、Luna",
+              venue: "Hall A",
+              startTime: "2027-01-23T08:30:00Z",
+              doors: "16:00 JST",
+            },
+          ],
+        },
+      ],
+    });
+    fireEvent.click(screen.getByRole("button", { name: "自动更新" }));
+    expect(await screen.findByText("Hall A")).toBeVisible();
+    expect(screen.queryByLabelText("Eventernote 艺人主页或 ID")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "核对并补充时间" }));
+    expect(screen.getByLabelText("开始时间")).not.toHaveValue("");
+    expect(screen.getByLabelText("结束时间")).toHaveValue("");
+    expect(screen.getByLabelText("明星、声优或组合")).toHaveValue("Nova、Luna");
+    expect(screen.getByDisplayValue("Hall A")).toBeVisible();
+  });
+  it("opens a synced event in the group instead of leaving for the external source", async () => {
+    setup(false, true);
+    rpc.listScheduleFeeds.mockResolvedValue({
+      feeds: [
+        {
+          source: "eventernote:28",
+          artist: "水樹奈々",
+          enabled: true,
+          status: "OK",
+          items: [{ title: "Concert", date: "2027-03-02", uid: "exam", status: "SYNCED", startTime: "2027-03-02T10:00:00Z" }],
+        },
+      ],
+    });
+    fireEvent.click(screen.getByRole("button", { name: "自动更新" }));
+    fireEvent.click(await screen.findByRole("button", { name: "查看群日程与讨论" }));
+    expect(await screen.findByText("期中考试")).toBeVisible();
+  });
+  it("leaves missing times empty for member submissions and never grants source controls", async () => {
+    setup(false);
+    rpc.listScheduleFeeds.mockResolvedValue({
+      feeds: [
+        {
+          source: "nana",
+          enabled: true,
+          status: "ERROR",
+          items: [{ date: "2027-01-23", title: "Meetup", status: "DATE_ONLY", url: "https://www.mizukinana.jp/schedule/" }],
+        },
+      ],
+    });
+    fireEvent.click(screen.getByRole("button", { name: "自动更新" }));
+    expect(await screen.findByText(/更新失败/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "暂停更新" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "核对并补充时间" }));
+    expect(screen.getByLabelText("标题")).toHaveValue("Meetup");
+    expect(screen.getByLabelText("开始时间")).toHaveValue("");
+    expect(screen.getByLabelText("结束时间")).toHaveValue("");
+    expect(screen.getByLabelText("明星、声优或组合")).toHaveValue("水樹奈々");
+    expect(rpc.createScheduleEvent).not.toHaveBeenCalled();
+  });
   it("follows a performer before any events have been announced", async () => {
     setup(false);
     fireEvent.click(screen.getByRole("button", { name: "活动发现" }));

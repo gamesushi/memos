@@ -543,6 +543,30 @@ func (s *ConnectServiceHandler) BatchGetLinkMetadata(ctx context.Context, req *c
 }
 
 // SpaceService
+func (s *ConnectServiceHandler) ListScheduleCatalog(ctx context.Context, req *connect.Request[apipb.ListScheduleCatalogRequest]) (*connect.Response[apipb.ListScheduleCatalogResponse], error) {
+	resp, err := s.APIService.ListScheduleCatalog(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListScheduleFeeds(ctx context.Context, req *connect.Request[apipb.ListScheduleFeedsRequest]) (*connect.Response[apipb.ListScheduleFeedsResponse], error) {
+	resp, err := s.APIService.ListScheduleFeeds(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) SetScheduleFeed(ctx context.Context, req *connect.Request[apipb.SetScheduleFeedRequest]) (*connect.Response[apipb.SetScheduleFeedResponse], error) {
+	resp, err := s.APIService.SetScheduleFeed(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (s *ConnectServiceHandler) GetFanPlans(ctx context.Context, req *connect.Request[apipb.GetFanPlansRequest]) (*connect.Response[apipb.GetFanPlansResponse], error) {
 	resp, err := s.APIService.GetFanPlans(ctx, req.Msg)
 	if err != nil {

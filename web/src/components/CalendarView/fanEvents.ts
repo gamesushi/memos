@@ -95,7 +95,7 @@ export function readFanInfo(description: string): FanInfo {
   return info;
 }
 
-export type Featured = { title: string; location: string; startTime: string; endTime?: string; info: FanInfo };
+export type Featured = { officialDay?: string; title: string; location: string; startTime: string; endTime?: string; info: FanInfo };
 export function featured(zh: boolean): Featured[] {
   const list: Featured[] = [];
   for (const [day, n] of [29, 30, 31].map((d, i) => [d, i + 1])) {

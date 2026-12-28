@@ -20,6 +20,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	SpaceService_ListScheduleCatalog_FullMethodName      = "/memos.api.SpaceService/ListScheduleCatalog"
+	SpaceService_ListScheduleFeeds_FullMethodName        = "/memos.api.SpaceService/ListScheduleFeeds"
+	SpaceService_SetScheduleFeed_FullMethodName          = "/memos.api.SpaceService/SetScheduleFeed"
 	SpaceService_GetFanPlans_FullMethodName              = "/memos.api.SpaceService/GetFanPlans"
 	SpaceService_SetFanPlan_FullMethodName               = "/memos.api.SpaceService/SetFanPlan"
 	SpaceService_SetScheduleReminder_FullMethodName      = "/memos.api.SpaceService/SetScheduleReminder"
@@ -53,6 +56,12 @@ const (
 //
 // SpaceService manages collaborative spaces, their members and their invitations.
 type SpaceServiceClient interface {
+	// ListScheduleCatalog searches shared public listings for an active space member.
+	ListScheduleCatalog(ctx context.Context, in *ListScheduleCatalogRequest, opts ...grpc.CallOption) (*ListScheduleCatalogResponse, error)
+	// ListScheduleFeeds lists supported official sources and their last successful results.
+	ListScheduleFeeds(ctx context.Context, in *ListScheduleFeedsRequest, opts ...grpc.CallOption) (*ListScheduleFeedsResponse, error)
+	// SetScheduleFeed lets an administrator authorize or stop automatic publication.
+	SetScheduleFeed(ctx context.Context, in *SetScheduleFeedRequest, opts ...grpc.CallOption) (*SetScheduleFeedResponse, error)
 	// GetFanPlans reads only the current member's follows and attendance decisions.
 	GetFanPlans(ctx context.Context, in *GetFanPlansRequest, opts ...grpc.CallOption) (*GetFanPlansResponse, error)
 	// SetFanPlan changes one private preference for an active member.
@@ -125,6 +134,36 @@ type spaceServiceClient struct {
 
 func NewSpaceServiceClient(cc grpc.ClientConnInterface) SpaceServiceClient {
 	return &spaceServiceClient{cc}
+}
+
+func (c *spaceServiceClient) ListScheduleCatalog(ctx context.Context, in *ListScheduleCatalogRequest, opts ...grpc.CallOption) (*ListScheduleCatalogResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListScheduleCatalogResponse)
+	err := c.cc.Invoke(ctx, SpaceService_ListScheduleCatalog_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) ListScheduleFeeds(ctx context.Context, in *ListScheduleFeedsRequest, opts ...grpc.CallOption) (*ListScheduleFeedsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListScheduleFeedsResponse)
+	err := c.cc.Invoke(ctx, SpaceService_ListScheduleFeeds_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) SetScheduleFeed(ctx context.Context, in *SetScheduleFeedRequest, opts ...grpc.CallOption) (*SetScheduleFeedResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetScheduleFeedResponse)
+	err := c.cc.Invoke(ctx, SpaceService_SetScheduleFeed_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *spaceServiceClient) GetFanPlans(ctx context.Context, in *GetFanPlansRequest, opts ...grpc.CallOption) (*GetFanPlansResponse, error) {
@@ -383,6 +422,12 @@ func (c *spaceServiceClient) DeclineSpaceInvitation(ctx context.Context, in *Dec
 //
 // SpaceService manages collaborative spaces, their members and their invitations.
 type SpaceServiceServer interface {
+	// ListScheduleCatalog searches shared public listings for an active space member.
+	ListScheduleCatalog(context.Context, *ListScheduleCatalogRequest) (*ListScheduleCatalogResponse, error)
+	// ListScheduleFeeds lists supported official sources and their last successful results.
+	ListScheduleFeeds(context.Context, *ListScheduleFeedsRequest) (*ListScheduleFeedsResponse, error)
+	// SetScheduleFeed lets an administrator authorize or stop automatic publication.
+	SetScheduleFeed(context.Context, *SetScheduleFeedRequest) (*SetScheduleFeedResponse, error)
 	// GetFanPlans reads only the current member's follows and attendance decisions.
 	GetFanPlans(context.Context, *GetFanPlansRequest) (*GetFanPlansResponse, error)
 	// SetFanPlan changes one private preference for an active member.
@@ -457,6 +502,15 @@ type SpaceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedSpaceServiceServer struct{}
 
+func (UnimplementedSpaceServiceServer) ListScheduleCatalog(context.Context, *ListScheduleCatalogRequest) (*ListScheduleCatalogResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListScheduleCatalog not implemented")
+}
+func (UnimplementedSpaceServiceServer) ListScheduleFeeds(context.Context, *ListScheduleFeedsRequest) (*ListScheduleFeedsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListScheduleFeeds not implemented")
+}
+func (UnimplementedSpaceServiceServer) SetScheduleFeed(context.Context, *SetScheduleFeedRequest) (*SetScheduleFeedResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetScheduleFeed not implemented")
+}
 func (UnimplementedSpaceServiceServer) GetFanPlans(context.Context, *GetFanPlansRequest) (*GetFanPlansResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetFanPlans not implemented")
 }
@@ -551,6 +605,60 @@ func RegisterSpaceServiceServer(s grpc.ServiceRegistrar, srv SpaceServiceServer)
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&SpaceService_ServiceDesc, srv)
+}
+
+func _SpaceService_ListScheduleCatalog_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListScheduleCatalogRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).ListScheduleCatalog(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_ListScheduleCatalog_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).ListScheduleCatalog(ctx, req.(*ListScheduleCatalogRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_ListScheduleFeeds_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListScheduleFeedsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).ListScheduleFeeds(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_ListScheduleFeeds_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).ListScheduleFeeds(ctx, req.(*ListScheduleFeedsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_SetScheduleFeed_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetScheduleFeedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).SetScheduleFeed(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_SetScheduleFeed_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).SetScheduleFeed(ctx, req.(*SetScheduleFeedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _SpaceService_GetFanPlans_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -1010,6 +1118,18 @@ var SpaceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "memos.api.SpaceService",
 	HandlerType: (*SpaceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "ListScheduleCatalog",
+			Handler:    _SpaceService_ListScheduleCatalog_Handler,
+		},
+		{
+			MethodName: "ListScheduleFeeds",
+			Handler:    _SpaceService_ListScheduleFeeds_Handler,
+		},
+		{
+			MethodName: "SetScheduleFeed",
+			Handler:    _SpaceService_SetScheduleFeed_Handler,
+		},
 		{
 			MethodName: "GetFanPlans",
 			Handler:    _SpaceService_GetFanPlans_Handler,

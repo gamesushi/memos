@@ -65,6 +65,9 @@ func (s *APIService) CreateScheduleEvent(ctx context.Context, r *apipb.CreateSch
 	if err := setScheduleDraft(e, r.Event); err != nil {
 		return nil, err
 	}
+	if e.State == "PUBLISHED" {
+		e.Artists = schedule.Artists(e.Description)
+	}
 	ok, err := s.Store.CreateScheduleEvent(ctx, e, m.Role)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to create schedule event")
@@ -158,6 +161,7 @@ func (s *APIService) UpdateScheduleEvent(ctx context.Context, r *apipb.UpdateSch
 	switch {
 	case e.State == "PENDING" && r.Action == "APPROVE":
 		e.State = "PUBLISHED"
+		e.Artists = schedule.Artists(e.Description)
 	case e.State == "PENDING" && r.Action == "REJECT":
 		e.ReviewNote = strings.TrimSpace(r.ReviewNote)
 		if e.ReviewNote == "" || utf8.RuneCountInString(e.ReviewNote) > 500 {

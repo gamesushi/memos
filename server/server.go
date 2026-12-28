@@ -171,6 +171,7 @@ func (s *Server) Start() error {
 func (s *Server) startBackgroundJobs() {
 	ctx, cancel := context.WithCancel(context.Background())
 	s.backgroundCancel = cancel
+	s.backgroundJobs.Go(func() { schedule.RunFeeds(ctx, s.Store) })
 	s.backgroundJobs.Go(func() { schedule.RunPush(ctx, s.Store, schedule.LoadPushConfig()) })
 	s.backgroundJobs.Go(func() {
 		s.apiService.MemoEmbedding.Run(ctx)

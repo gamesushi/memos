@@ -12,6 +12,8 @@ import FanDiscovery, { Attendance } from "./FanDiscovery";
 import { Categories, FanDetails, FanFields, FeaturedEvents } from "./FanFields";
 import { attributes, describe, type Featured, type Kind, labels, matches, readFanInfo, sourceURL } from "./fanEvents";
 import { ReminderControl } from "./ReminderControl";
+import { ScheduleCatalog } from "./ScheduleCatalog";
+import { ScheduleFeeds } from "./ScheduleFeeds";
 
 const EventDiscussion = lazy(() => import("./EventDiscussion"));
 const en = {
@@ -101,7 +103,7 @@ type Props = {
   initialDiscovery?: boolean;
   onPublished?: (start: string, uid: string) => void;
 };
-type Screen = "discovery" | "catalog" | "discussion" | "list" | "queue" | "form" | "reject" | "cancel";
+type Screen = "library" | "feeds" | "discovery" | "catalog" | "discussion" | "list" | "queue" | "form" | "reject" | "cancel";
 
 export function Schedule({ data, admin, date, month, compact = false, initialUid, initialDiscovery, onPublished }: Props) {
   const { i18n } = useTranslation();
@@ -112,8 +114,10 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Kind>("general");
   const [screen, setScreen] = useState<Screen | undefined>(initialUid ? "list" : initialDiscovery ? "discovery" : undefined);
-  const plans = useFanPlans(data.viewer, data.parent, screen === "list" || screen === "discovery", l === zh);
+  const plans = useFanPlans(data.viewer, data.parent, screen === "list" || screen === "discovery" || screen === "library", l === zh);
   const [artist, setArtist] = useState("");
+  const library = l === zh ? "共享资料库" : "Shared catalog";
+  const feeds = l === zh ? "自动更新" : "Auto updates";
   const discover = l === zh ? "活动发现" : "Discover";
   const [focusUid, setFocusUid] = useState(initialUid);
   const [queueFilter, setQueueFilter] = useState<"PENDING" | "REJECTED">("PENDING");
@@ -141,6 +145,12 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
     fieldsState.clear("end");
     fieldsState.clear("reason");
     setScreen(next);
+  };
+  const showEvent = (start: string, uid: string) => {
+    setAll(false);
+    setFocusUid(uid);
+    open("list");
+    onPublished?.(start, uid);
   };
   const save = async (input: ScheduleChange) => {
     try {
@@ -201,7 +211,9 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
   const start = selected
     ? dayjs(selected.startTime).format("YYYY-MM-DDTHH:mm")
     : pick
-      ? dayjs(pick.startTime).format("YYYY-MM-DDTHH:mm")
+      ? !pick.startTime
+        ? ""
+        : dayjs(pick.startTime).format("YYYY-MM-DDTHH:mm")
       : date + "T09:00";
   const end = selected
     ? dayjs(selected.endTime).format("YYYY-MM-DDTHH:mm")
@@ -263,8 +275,14 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
       >
         {discover}
       </Button>
+      <Button variant="ghost" size="sm" onClick={() => open("library")}>
+        {library}
+      </Button>
       <Button variant="ghost" size="sm" onClick={() => open("catalog")}>
         {f.catalog}
+      </Button>
+      <Button size="sm" variant="ghost" onClick={() => open("feeds")}>
+        {feeds}
       </Button>
       <Button variant="ghost" size="sm" onClick={() => open("queue")}>
         {admin ? l.queue : l.mine} ({pending})
@@ -312,30 +330,34 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
         <Dialog.Popup closeLabel={t("common.close")}>
           <div key={screen} className="flex min-w-0 flex-col gap-3 max-h-[78dvh] overflow-y-auto overscroll-contain break-words">
             <Dialog.Title>
-              {screen === "discovery"
-                ? discover
-                : screen === "discussion"
-                  ? f.discuss
-                  : screen === "catalog"
-                    ? f.catalog
-                    : review
-                      ? admin
-                        ? l.queue
-                        : l.mine
-                      : screen === "form"
-                        ? editing
-                          ? l.edit
-                          : l.newEvent
-                        : screen === "reject"
-                          ? l.reject
-                          : screen === "cancel"
-                            ? l.cancel
-                            : l.schedule}
+              {screen === "library"
+                ? library
+                : screen === "feeds"
+                  ? feeds
+                  : screen === "discovery"
+                    ? discover
+                    : screen === "discussion"
+                      ? f.discuss
+                      : screen === "catalog"
+                        ? f.catalog
+                        : review
+                          ? admin
+                            ? l.queue
+                            : l.mine
+                          : screen === "form"
+                            ? editing
+                              ? l.edit
+                              : l.newEvent
+                            : screen === "reject"
+                              ? l.reject
+                              : screen === "cancel"
+                                ? l.cancel
+                                : l.schedule}
             </Dialog.Title>
             <Dialog.Description>
               {l.zone} · {zone}
             </Dialog.Description>
-            {(screen === "list" || screen === "discovery") && plans.error && (
+            {(screen === "list" || screen === "discovery" || screen === "library") && plans.error && (
               <Button onClick={() => void plans.retry()}>{l === zh ? "个人计划加载失败，点击重试" : "Retry loading private plans"}</Button>
             )}
             {screen === "discovery" && (
@@ -347,11 +369,36 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                 artist={artist}
                 onArtist={setArtist}
                 time={time}
-                onEvent={(start, uid) => {
-                  setAll(false);
-                  setFocusUid(uid);
-                  open("list");
-                  onPublished?.(start, uid);
+                onEvent={showEvent}
+              />
+            )}
+            {screen === "library" && (
+              <ScheduleCatalog
+                viewer={data.viewer}
+                parent={data.parent}
+                admin={admin}
+                zh={l === zh}
+                plans={plans}
+                time={time}
+                manage={() => open("feeds")}
+                onEvent={showEvent}
+                pick={(item) => {
+                  open("form");
+                  setPick(item);
+                }}
+              />
+            )}
+            {screen === "feeds" && (
+              <ScheduleFeeds
+                onEvent={showEvent}
+                parent={data.parent}
+                viewer={data.viewer}
+                admin={admin}
+                zh={l === zh}
+                time={time}
+                pick={(item) => {
+                  open("form");
+                  setPick(item);
                 }}
               />
             )}
@@ -390,11 +437,16 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
                   {l.location}
                   <Input name="location" maxLength={300} defaultValue={selected?.location ?? pick?.location} />
                 </label>
+                {pick?.officialDay && (
+                  <p className="mu-caption">
+                    {l === zh ? "来源日期，请核实并换算为本地时间" : "Source date. Verify and enter local times"} · {pick.officialDay}
+                  </p>
+                )}
                 <label>
                   {l.start}
                   <Input name="start" type="datetime-local" required defaultValue={start} onChange={() => fieldsState.clear("end")} />
                 </label>
-                {pick && !pick.endTime && <p className="mu-caption">{f.endHint}</p>}
+                {pick && !pick.officialDay && !pick.endTime && <p className="mu-caption">{f.endHint}</p>}
                 <Field.Root invalid={!!fieldsState.errors.end}>
                   <Field.Label>{l.end}</Field.Label>
                   <Input name="end" type="datetime-local" required defaultValue={end} onChange={() => fieldsState.clear("end")} />

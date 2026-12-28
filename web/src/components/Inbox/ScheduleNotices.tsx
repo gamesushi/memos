@@ -20,17 +20,21 @@ export function ScheduleNotices({ data, visible }: { data: ReturnType<typeof use
     "Notification" in window &&
     import.meta.env.PROD;
   const label = (kind: string) =>
-    kind === "REMINDER"
+    kind === "NEW"
       ? zh
-        ? "日程提醒"
-        : "Reminder"
-      : kind === "CANCELLED"
+        ? "关注对象有新活动"
+        : "New event for an artist you follow"
+      : kind === "REMINDER"
         ? zh
-          ? "已取消"
-          : "Cancelled"
-        : zh
-          ? "日程有变更"
-          : "Schedule changed";
+          ? "日程提醒"
+          : "Reminder"
+        : kind === "CANCELLED"
+          ? zh
+            ? "已取消"
+            : "Cancelled"
+          : zh
+            ? "日程有变更"
+            : "Schedule changed";
   if (data.loading) return null;
   if (data.error)
     return (

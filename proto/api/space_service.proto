@@ -13,6 +13,24 @@ option go_package = "gen/api";
 
 // SpaceService manages collaborative spaces, their members and their invitations.
 service SpaceService {
+  // ListScheduleCatalog searches shared public listings for an active space member.
+  rpc ListScheduleCatalog(ListScheduleCatalogRequest) returns (ListScheduleCatalogResponse) {
+    option (google.api.http) = {get: "/api/{parent=spaces/*}/scheduleCatalog"};
+  }
+
+  // ListScheduleFeeds lists supported official sources and their last successful results.
+  rpc ListScheduleFeeds(ListScheduleFeedsRequest) returns (ListScheduleFeedsResponse) {
+    option (google.api.http) = {get: "/api/{parent=spaces/*}/scheduleFeeds"};
+  }
+
+  // SetScheduleFeed lets an administrator authorize or stop automatic publication.
+  rpc SetScheduleFeed(SetScheduleFeedRequest) returns (SetScheduleFeedResponse) {
+    option (google.api.http) = {
+      post: "/api/{parent=spaces/*}/scheduleFeeds"
+      body: "*"
+    };
+  }
+
   // GetFanPlans reads only the current member's follows and attendance decisions.
   rpc GetFanPlans(GetFanPlansRequest) returns (GetFanPlansResponse) {
     option (google.api.http) = {get: "/api/{parent=spaces/*}/fanPlans"};
@@ -649,3 +667,80 @@ message SetFanPlanRequest {
 }
 
 message SetFanPlanResponse {}
+
+message ListScheduleCatalogRequest {
+  string parent = 1;
+  string view = 2;
+  string query = 3;
+  string artist_key = 4;
+  string venue_key = 5;
+  int32 offset = 6;
+}
+
+message ScheduleCatalogProfile {
+  string key = 1;
+  string name = 2;
+  string url = 3;
+  int32 event_count = 4;
+}
+
+message ScheduleCatalogEvent {
+  string key = 1;
+  string source = 2;
+  string source_label = 3;
+  string synced_at = 4;
+  bool stale = 5;
+  bool subscribed = 6;
+  ScheduleFeedItem item = 7;
+  repeated ScheduleCatalogProfile artists = 8;
+  ScheduleCatalogProfile venue = 9;
+}
+
+message ListScheduleCatalogResponse {
+  repeated ScheduleCatalogEvent events = 1;
+  repeated ScheduleCatalogProfile profiles = 2;
+  int32 total = 3;
+  int32 next_offset = 4;
+}
+
+message ListScheduleFeedsRequest {
+  string parent = 1;
+}
+
+message ScheduleFeed {
+  string source = 1;
+  bool enabled = 2;
+  string checked_at = 3;
+  string synced_at = 4;
+  string status = 5;
+  repeated ScheduleFeedItem items = 6;
+  string next_check = 7;
+  string artist = 8;
+}
+
+message ScheduleFeedItem {
+  string title = 1;
+  string date = 2;
+  string url = 3;
+  string uid = 4;
+  string status = 5;
+  string venue = 6;
+  string artists = 7;
+  string doors = 8;
+  string start_time = 9;
+  string end_time = 10;
+  string kind = 11;
+  string notes = 12;
+}
+
+message ListScheduleFeedsResponse {
+  repeated ScheduleFeed feeds = 1;
+}
+
+message SetScheduleFeedRequest {
+  string parent = 1;
+  string source = 2;
+  bool enabled = 3;
+}
+
+message SetScheduleFeedResponse {}

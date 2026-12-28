@@ -1,0 +1,126 @@
+package api
+
+import (
+	"context"
+	"slices"
+	"time"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
+	"github.com/usememos/memos/core/schedule"
+	apipb "github.com/usememos/memos/proto/gen/api"
+)
+
+func feedTime(t int64) string {
+	if t == 0 {
+		return ""
+	}
+	return time.Unix(t, 0).UTC().Format(time.RFC3339)
+}
+
+func scheduleFeedItem(l schedule.Listing) *apipb.ScheduleFeedItem {
+	return &apipb.ScheduleFeedItem{
+		Title: l.Title, Date: l.Day, Url: l.URL, Uid: l.UID, Status: l.Status,
+		Venue: l.Venue, Artists: l.Cast, Doors: l.Doors, Kind: l.Kind, Notes: l.Notes,
+		StartTime: feedTime(max(l.Start, l.PartialStart)), EndTime: feedTime(l.End),
+	}
+}
+
+// ListScheduleCatalog searches public listings with links to this space only.
+func (s *APIService) ListScheduleCatalog(ctx context.Context, r *apipb.ListScheduleCatalogRequest) (*apipb.ListScheduleCatalogResponse, error) {
+	_, m, err := s.scheduleActor(ctx, r.Parent)
+	if err != nil {
+		return nil, err
+	}
+	if !slices.Contains([]string{"", "EVENTS", "ARTISTS", "VENUES"}, r.View) || r.Offset < 0 || len(r.Query) > 1024 || len(r.ArtistKey) > 2048 || len(r.VenueKey) > 2048 {
+		return nil, status.Error(codes.InvalidArgument, "invalid catalog query")
+	}
+	page, err := schedule.SearchCatalog(ctx, s.Store, m.SpaceID, schedule.CatalogQuery{View: r.View, Query: r.Query, ArtistKey: r.ArtistKey, VenueKey: r.VenueKey, Offset: int(r.Offset)}, time.Now())
+	if err != nil {
+		return nil, status.Error(codes.Internal, "cannot load shared catalog")
+	}
+	profile := func(p schedule.CatalogProfile) *apipb.ScheduleCatalogProfile {
+		return &apipb.ScheduleCatalogProfile{Key: p.Key, Name: p.Name, Url: p.URL, EventCount: int32(p.Count)}
+	}
+	out := &apipb.ListScheduleCatalogResponse{Total: int32(page.Total), NextOffset: int32(page.Next)}
+	for _, p := range page.Profiles {
+		out.Profiles = append(out.Profiles, profile(p))
+	}
+	for _, e := range page.Events {
+		entry := &apipb.ScheduleCatalogEvent{Key: e.Key, Source: e.Source, SourceLabel: e.Label, SyncedAt: feedTime(e.Synced), Stale: e.Stale, Subscribed: e.Subscribed, Item: scheduleFeedItem(e.Item)}
+		if e.Venue.Key != "" {
+			entry.Venue = profile(e.Venue)
+		}
+		for _, a := range e.Artists {
+			entry.Artists = append(entry.Artists, profile(a))
+		}
+		out.Events = append(out.Events, entry)
+	}
+	return out, nil
+}
+
+// ListScheduleFeeds exposes only public listing metadata to current members.
+func (s *APIService) ListScheduleFeeds(ctx context.Context, r *apipb.ListScheduleFeedsRequest) (*apipb.ListScheduleFeedsResponse, error) {
+	_, m, err := s.scheduleActor(ctx, r.Parent)
+	if err != nil {
+		return nil, err
+	}
+	feeds, err := s.Store.ScheduleFeeds(ctx, m.SpaceID, 0)
+	if err != nil {
+		return nil, status.Error(codes.Internal, "cannot list schedule sources")
+	}
+	out := &apipb.ListScheduleFeedsResponse{}
+	sources := schedule.Sources()
+	for _, f := range feeds {
+		if !slices.Contains(sources, f.Source) {
+			sources = append(sources, f.Source)
+		}
+	}
+	for _, source := range sources {
+		info := &apipb.ScheduleFeed{Source: source, Status: "OFF"}
+		for _, f := range feeds {
+			if f.Source != source {
+				continue
+			}
+			info.Enabled = f.Enabled
+			info.Status = f.Status
+			info.CheckedAt = feedTime(f.Checked)
+			info.SyncedAt = feedTime(f.Synced)
+			info.NextCheck = feedTime(f.Next)
+			items, err := schedule.FeedListings(f)
+			if err != nil {
+				return nil, status.Error(codes.Internal, "cannot read schedule source")
+			}
+			if len(items) > 0 {
+				info.Artist = items[0].Artist
+			}
+			if !f.Enabled {
+				break
+			}
+			for _, l := range items {
+				info.Items = append(info.Items, scheduleFeedItem(l))
+			}
+		}
+		out.Feeds = append(out.Feeds, info)
+	}
+	return out, nil
+}
+
+// SetScheduleFeed authorizes background imports without fetching a client-provided URL.
+func (s *APIService) SetScheduleFeed(ctx context.Context, r *apipb.SetScheduleFeedRequest) (*apipb.SetScheduleFeedResponse, error) {
+	u, m, err := s.scheduleActor(ctx, r.Parent)
+	if err != nil {
+		return nil, err
+	}
+	if err := requireSpaceAdministrator(m); err != nil {
+		return nil, err
+	}
+	if schedule.EventernoteID(r.Source) == "" && !slices.Contains(schedule.Sources(), r.Source) && !(r.Source == "calendar" && !r.Enabled) {
+		return nil, status.Error(codes.InvalidArgument, "unknown schedule source")
+	}
+	if err := s.Store.ConfigureScheduleFeed(ctx, m.SpaceID, u.ID, r.Source, r.Enabled); err != nil {
+		return nil, status.Error(codes.Aborted, "membership changed or source unavailable")
+	}
+	return &apipb.SetScheduleFeedResponse{}, nil
+}

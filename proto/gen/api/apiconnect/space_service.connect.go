@@ -34,6 +34,15 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// SpaceServiceListScheduleCatalogProcedure is the fully-qualified name of the SpaceService's
+	// ListScheduleCatalog RPC.
+	SpaceServiceListScheduleCatalogProcedure = "/memos.api.SpaceService/ListScheduleCatalog"
+	// SpaceServiceListScheduleFeedsProcedure is the fully-qualified name of the SpaceService's
+	// ListScheduleFeeds RPC.
+	SpaceServiceListScheduleFeedsProcedure = "/memos.api.SpaceService/ListScheduleFeeds"
+	// SpaceServiceSetScheduleFeedProcedure is the fully-qualified name of the SpaceService's
+	// SetScheduleFeed RPC.
+	SpaceServiceSetScheduleFeedProcedure = "/memos.api.SpaceService/SetScheduleFeed"
 	// SpaceServiceGetFanPlansProcedure is the fully-qualified name of the SpaceService's GetFanPlans
 	// RPC.
 	SpaceServiceGetFanPlansProcedure = "/memos.api.SpaceService/GetFanPlans"
@@ -110,6 +119,12 @@ const (
 
 // SpaceServiceClient is a client for the memos.api.SpaceService service.
 type SpaceServiceClient interface {
+	// ListScheduleCatalog searches shared public listings for an active space member.
+	ListScheduleCatalog(context.Context, *connect.Request[api.ListScheduleCatalogRequest]) (*connect.Response[api.ListScheduleCatalogResponse], error)
+	// ListScheduleFeeds lists supported official sources and their last successful results.
+	ListScheduleFeeds(context.Context, *connect.Request[api.ListScheduleFeedsRequest]) (*connect.Response[api.ListScheduleFeedsResponse], error)
+	// SetScheduleFeed lets an administrator authorize or stop automatic publication.
+	SetScheduleFeed(context.Context, *connect.Request[api.SetScheduleFeedRequest]) (*connect.Response[api.SetScheduleFeedResponse], error)
 	// GetFanPlans reads only the current member's follows and attendance decisions.
 	GetFanPlans(context.Context, *connect.Request[api.GetFanPlansRequest]) (*connect.Response[api.GetFanPlansResponse], error)
 	// SetFanPlan changes one private preference for an active member.
@@ -187,6 +202,24 @@ func NewSpaceServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 	baseURL = strings.TrimRight(baseURL, "/")
 	spaceServiceMethods := api.File_api_space_service_proto.Services().ByName("SpaceService").Methods()
 	return &spaceServiceClient{
+		listScheduleCatalog: connect.NewClient[api.ListScheduleCatalogRequest, api.ListScheduleCatalogResponse](
+			httpClient,
+			baseURL+SpaceServiceListScheduleCatalogProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("ListScheduleCatalog")),
+			connect.WithClientOptions(opts...),
+		),
+		listScheduleFeeds: connect.NewClient[api.ListScheduleFeedsRequest, api.ListScheduleFeedsResponse](
+			httpClient,
+			baseURL+SpaceServiceListScheduleFeedsProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("ListScheduleFeeds")),
+			connect.WithClientOptions(opts...),
+		),
+		setScheduleFeed: connect.NewClient[api.SetScheduleFeedRequest, api.SetScheduleFeedResponse](
+			httpClient,
+			baseURL+SpaceServiceSetScheduleFeedProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("SetScheduleFeed")),
+			connect.WithClientOptions(opts...),
+		),
 		getFanPlans: connect.NewClient[api.GetFanPlansRequest, api.GetFanPlansResponse](
 			httpClient,
 			baseURL+SpaceServiceGetFanPlansProcedure,
@@ -342,6 +375,9 @@ func NewSpaceServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 
 // spaceServiceClient implements SpaceServiceClient.
 type spaceServiceClient struct {
+	listScheduleCatalog      *connect.Client[api.ListScheduleCatalogRequest, api.ListScheduleCatalogResponse]
+	listScheduleFeeds        *connect.Client[api.ListScheduleFeedsRequest, api.ListScheduleFeedsResponse]
+	setScheduleFeed          *connect.Client[api.SetScheduleFeedRequest, api.SetScheduleFeedResponse]
 	getFanPlans              *connect.Client[api.GetFanPlansRequest, api.GetFanPlansResponse]
 	setFanPlan               *connect.Client[api.SetFanPlanRequest, api.SetFanPlanResponse]
 	setScheduleReminder      *connect.Client[api.SetScheduleReminderRequest, api.SetScheduleReminderResponse]
@@ -367,6 +403,21 @@ type spaceServiceClient struct {
 	deleteSpaceInvitation    *connect.Client[api.DeleteSpaceInvitationRequest, emptypb.Empty]
 	acceptSpaceInvitation    *connect.Client[api.AcceptSpaceInvitationRequest, api.SpaceMember]
 	declineSpaceInvitation   *connect.Client[api.DeclineSpaceInvitationRequest, emptypb.Empty]
+}
+
+// ListScheduleCatalog calls memos.api.SpaceService.ListScheduleCatalog.
+func (c *spaceServiceClient) ListScheduleCatalog(ctx context.Context, req *connect.Request[api.ListScheduleCatalogRequest]) (*connect.Response[api.ListScheduleCatalogResponse], error) {
+	return c.listScheduleCatalog.CallUnary(ctx, req)
+}
+
+// ListScheduleFeeds calls memos.api.SpaceService.ListScheduleFeeds.
+func (c *spaceServiceClient) ListScheduleFeeds(ctx context.Context, req *connect.Request[api.ListScheduleFeedsRequest]) (*connect.Response[api.ListScheduleFeedsResponse], error) {
+	return c.listScheduleFeeds.CallUnary(ctx, req)
+}
+
+// SetScheduleFeed calls memos.api.SpaceService.SetScheduleFeed.
+func (c *spaceServiceClient) SetScheduleFeed(ctx context.Context, req *connect.Request[api.SetScheduleFeedRequest]) (*connect.Response[api.SetScheduleFeedResponse], error) {
+	return c.setScheduleFeed.CallUnary(ctx, req)
 }
 
 // GetFanPlans calls memos.api.SpaceService.GetFanPlans.
@@ -496,6 +547,12 @@ func (c *spaceServiceClient) DeclineSpaceInvitation(ctx context.Context, req *co
 
 // SpaceServiceHandler is an implementation of the memos.api.SpaceService service.
 type SpaceServiceHandler interface {
+	// ListScheduleCatalog searches shared public listings for an active space member.
+	ListScheduleCatalog(context.Context, *connect.Request[api.ListScheduleCatalogRequest]) (*connect.Response[api.ListScheduleCatalogResponse], error)
+	// ListScheduleFeeds lists supported official sources and their last successful results.
+	ListScheduleFeeds(context.Context, *connect.Request[api.ListScheduleFeedsRequest]) (*connect.Response[api.ListScheduleFeedsResponse], error)
+	// SetScheduleFeed lets an administrator authorize or stop automatic publication.
+	SetScheduleFeed(context.Context, *connect.Request[api.SetScheduleFeedRequest]) (*connect.Response[api.SetScheduleFeedResponse], error)
 	// GetFanPlans reads only the current member's follows and attendance decisions.
 	GetFanPlans(context.Context, *connect.Request[api.GetFanPlansRequest]) (*connect.Response[api.GetFanPlansResponse], error)
 	// SetFanPlan changes one private preference for an active member.
@@ -569,6 +626,24 @@ type SpaceServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	spaceServiceMethods := api.File_api_space_service_proto.Services().ByName("SpaceService").Methods()
+	spaceServiceListScheduleCatalogHandler := connect.NewUnaryHandler(
+		SpaceServiceListScheduleCatalogProcedure,
+		svc.ListScheduleCatalog,
+		connect.WithSchema(spaceServiceMethods.ByName("ListScheduleCatalog")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceListScheduleFeedsHandler := connect.NewUnaryHandler(
+		SpaceServiceListScheduleFeedsProcedure,
+		svc.ListScheduleFeeds,
+		connect.WithSchema(spaceServiceMethods.ByName("ListScheduleFeeds")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceSetScheduleFeedHandler := connect.NewUnaryHandler(
+		SpaceServiceSetScheduleFeedProcedure,
+		svc.SetScheduleFeed,
+		connect.WithSchema(spaceServiceMethods.ByName("SetScheduleFeed")),
+		connect.WithHandlerOptions(opts...),
+	)
 	spaceServiceGetFanPlansHandler := connect.NewUnaryHandler(
 		SpaceServiceGetFanPlansProcedure,
 		svc.GetFanPlans,
@@ -721,6 +796,12 @@ func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOpti
 	)
 	return "/memos.api.SpaceService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case SpaceServiceListScheduleCatalogProcedure:
+			spaceServiceListScheduleCatalogHandler.ServeHTTP(w, r)
+		case SpaceServiceListScheduleFeedsProcedure:
+			spaceServiceListScheduleFeedsHandler.ServeHTTP(w, r)
+		case SpaceServiceSetScheduleFeedProcedure:
+			spaceServiceSetScheduleFeedHandler.ServeHTTP(w, r)
 		case SpaceServiceGetFanPlansProcedure:
 			spaceServiceGetFanPlansHandler.ServeHTTP(w, r)
 		case SpaceServiceSetFanPlanProcedure:
@@ -779,6 +860,18 @@ func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOpti
 
 // UnimplementedSpaceServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSpaceServiceHandler struct{}
+
+func (UnimplementedSpaceServiceHandler) ListScheduleCatalog(context.Context, *connect.Request[api.ListScheduleCatalogRequest]) (*connect.Response[api.ListScheduleCatalogResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.ListScheduleCatalog is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) ListScheduleFeeds(context.Context, *connect.Request[api.ListScheduleFeedsRequest]) (*connect.Response[api.ListScheduleFeedsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.ListScheduleFeeds is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) SetScheduleFeed(context.Context, *connect.Request[api.SetScheduleFeedRequest]) (*connect.Response[api.SetScheduleFeedResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.SetScheduleFeed is not implemented"))
+}
 
 func (UnimplementedSpaceServiceHandler) GetFanPlans(context.Context, *connect.Request[api.GetFanPlansRequest]) (*connect.Response[api.GetFanPlansResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.GetFanPlans is not implemented"))

@@ -49,7 +49,7 @@ func (s *Store) SetScheduleReminder(ctx context.Context, spaceID, userID int32, 
 			}
 		}
 	} else {
-		if previous == 0 {
+		if errors.Is(err, sql.ErrNoRows) {
 			_, err = tx.ExecContext(ctx, s.scheduleSQL("INSERT INTO schedule_reminder(event_uid,user_id,space_id,minutes) VALUES(?,?,?,?)"), uid, userID, spaceID, minutes)
 		} else {
 			_, err = tx.ExecContext(ctx, s.scheduleSQL("UPDATE schedule_reminder SET minutes=? WHERE event_uid=? AND user_id=?"), minutes, uid, userID)
@@ -70,6 +70,10 @@ func (s *Store) SetScheduleReminder(ctx context.Context, spaceID, userID int32, 
 // A change supersedes all outstanding alerts, including a previous change notice.
 func (s *Store) reschedule(ctx context.Context, tx *sql.Tx, e *ScheduleEvent, now int64) error {
 	if _, err := tx.ExecContext(ctx, s.scheduleSQL("DELETE FROM schedule_notice WHERE event_uid=?"), e.UID); err != nil {
+		return err
+	}
+	// A zero-minute row only anchors a new-artist announcement. It is not an opt-in to event reminders.
+	if _, err := tx.ExecContext(ctx, s.scheduleSQL("DELETE FROM schedule_reminder WHERE event_uid=? AND minutes=0"), e.UID); err != nil {
 		return err
 	}
 	kind := "CHANGED"
