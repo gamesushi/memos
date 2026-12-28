@@ -12,6 +12,8 @@ const rpc = vi.hoisted(() => ({
   listScheduleFeeds: vi.fn(),
   listScheduleCatalog: vi.fn(),
   setScheduleFeed: vi.fn(),
+  getFanProfile: vi.fn(),
+  setFanProfileSharing: vi.fn(),
   getFanPlans: vi.fn(),
   setFanPlan: vi.fn(),
   setScheduleReminder: vi.fn(),
@@ -402,6 +404,84 @@ describe("Space schedules", () => {
     expect(rpc.createScheduleEvent).not.toHaveBeenCalled();
     expect(rpc.setFanPlan).not.toHaveBeenCalled();
   });
+  it("filters personal history, saves explicit sharing and shows a peer summary without identifiers", async () => {
+    setup(false);
+    const first = {
+      uid: "gig",
+      title: "First stage",
+      venue: "Garden",
+      artists: ["Nova"],
+      day: "2024-12-31",
+      startTime: "2024-12-31T04:00:00Z",
+    };
+    const other = {
+      ...first,
+      uid: "other",
+      title: "Second stage",
+      venue: "Arena",
+      artists: ["Sun"],
+      day: "2025-02-03",
+      startTime: "2025-02-03T12:00:00Z",
+    };
+    const totals = {
+      year: "",
+      shows: 2,
+      artists: 2,
+      venues: 2,
+      performances: [
+        { name: "Nova", count: 1 },
+        { name: "Sun", count: 1 },
+      ],
+      checkins: [
+        { name: "Garden", count: 1 },
+        { name: "Arena", count: 1 },
+      ],
+    };
+    let visibility = "PRIVATE";
+    const peer = { user: "users/bob", nickname: "Bobby" };
+    rpc.getFanProfile.mockImplementation(async ({ user }) =>
+      user
+        ? { member: peer, visibility: "SUMMARY", periods: [{ ...totals, performances: [], checkins: [] }], visits: [], sharedMembers: [] }
+        : {
+            member: { user: "users/alice" },
+            visibility,
+            periods: [totals, { ...totals, year: "2024", shows: 1, artists: 1, venues: 1 }],
+            visits: [other, first],
+            sharedMembers: [peer],
+          },
+    );
+    rpc.setFanProfileSharing.mockImplementation(async (r) => {
+      visibility = r.visibility;
+      return {};
+    });
+    fireEvent.click(screen.getByRole("button", { name: "我的追星足迹" }));
+    expect(await screen.findByText("本群展示 · 仅自己")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "2024 · 1" }));
+    expect(screen.getByText(first.title)).toBeVisible();
+    expect(screen.queryByText(other.title)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /全部年份/ }));
+    fireEvent.click(screen.getByRole("button", { name: "艺人见面次数" }));
+    fireEvent.click(screen.getByRole("button", { name: /Nova.*1 次/ }));
+    expect(screen.queryByText(other.title)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "场馆打卡" }));
+    fireEvent.click(screen.getByRole("button", { name: /Arena.*1 次/ }));
+    expect(screen.getByText(other.title)).toBeVisible();
+    expect(screen.queryByText(first.title)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "设置可见范围" }));
+    fireEvent.click(screen.getByRole("button", { name: "仅统计" }));
+    expect(rpc.setFanProfileSharing).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "保存展示设置" }));
+    expect(await screen.findByText("本群展示 · 仅统计")).toBeVisible();
+    expect(rpc.setFanProfileSharing).toHaveBeenCalledWith({ parent: "spaces/campus", visibility: "SUMMARY" });
+    fireEvent.click(screen.getByRole("button", { name: "群友足迹" }));
+    fireEvent.click(screen.getByRole("button", { name: /Bobby/ }));
+    expect(await screen.findByText("这位群友只分享了统计数字。")).toBeVisible();
+    expect(screen.queryByText(first.title)).toBeNull();
+    expect(screen.queryByText(other.title)).toBeNull();
+    expect(screen.queryByRole("button", { name: "设置可见范围" })).toBeNull();
+    expect(rpc.getFanProfile).toHaveBeenLastCalledWith({ parent: "spaces/campus", user: "users/bob" }, expect.anything());
+  });
+
   it("records a past visit only on explicit confirmation", async () => {
     const clock = vi.spyOn(Date, "now").mockReturnValue(new Date(2027, 4, 1).getTime());
     try {

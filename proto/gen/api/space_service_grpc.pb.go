@@ -23,6 +23,8 @@ const (
 	SpaceService_ListScheduleCatalog_FullMethodName      = "/memos.api.SpaceService/ListScheduleCatalog"
 	SpaceService_ListScheduleFeeds_FullMethodName        = "/memos.api.SpaceService/ListScheduleFeeds"
 	SpaceService_SetScheduleFeed_FullMethodName          = "/memos.api.SpaceService/SetScheduleFeed"
+	SpaceService_GetFanProfile_FullMethodName            = "/memos.api.SpaceService/GetFanProfile"
+	SpaceService_SetFanProfileSharing_FullMethodName     = "/memos.api.SpaceService/SetFanProfileSharing"
 	SpaceService_GetFanPlans_FullMethodName              = "/memos.api.SpaceService/GetFanPlans"
 	SpaceService_SetFanPlan_FullMethodName               = "/memos.api.SpaceService/SetFanPlan"
 	SpaceService_SetScheduleReminder_FullMethodName      = "/memos.api.SpaceService/SetScheduleReminder"
@@ -62,6 +64,10 @@ type SpaceServiceClient interface {
 	ListScheduleFeeds(ctx context.Context, in *ListScheduleFeedsRequest, opts ...grpc.CallOption) (*ListScheduleFeedsResponse, error)
 	// SetScheduleFeed lets an administrator authorize or stop automatic publication.
 	SetScheduleFeed(ctx context.Context, in *SetScheduleFeedRequest, opts ...grpc.CallOption) (*SetScheduleFeedResponse, error)
+	// GetFanProfile reads the caller's own or another consenting member's concert history.
+	GetFanProfile(ctx context.Context, in *GetFanProfileRequest, opts ...grpc.CallOption) (*GetFanProfileResponse, error)
+	// SetFanProfileSharing changes only the caller's profile visibility in this space.
+	SetFanProfileSharing(ctx context.Context, in *SetFanProfileSharingRequest, opts ...grpc.CallOption) (*SetFanProfileSharingResponse, error)
 	// GetFanPlans reads only the current member's follows and attendance decisions.
 	GetFanPlans(ctx context.Context, in *GetFanPlansRequest, opts ...grpc.CallOption) (*GetFanPlansResponse, error)
 	// SetFanPlan changes one private preference for an active member.
@@ -160,6 +166,26 @@ func (c *spaceServiceClient) SetScheduleFeed(ctx context.Context, in *SetSchedul
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SetScheduleFeedResponse)
 	err := c.cc.Invoke(ctx, SpaceService_SetScheduleFeed_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) GetFanProfile(ctx context.Context, in *GetFanProfileRequest, opts ...grpc.CallOption) (*GetFanProfileResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetFanProfileResponse)
+	err := c.cc.Invoke(ctx, SpaceService_GetFanProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) SetFanProfileSharing(ctx context.Context, in *SetFanProfileSharingRequest, opts ...grpc.CallOption) (*SetFanProfileSharingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetFanProfileSharingResponse)
+	err := c.cc.Invoke(ctx, SpaceService_SetFanProfileSharing_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -428,6 +454,10 @@ type SpaceServiceServer interface {
 	ListScheduleFeeds(context.Context, *ListScheduleFeedsRequest) (*ListScheduleFeedsResponse, error)
 	// SetScheduleFeed lets an administrator authorize or stop automatic publication.
 	SetScheduleFeed(context.Context, *SetScheduleFeedRequest) (*SetScheduleFeedResponse, error)
+	// GetFanProfile reads the caller's own or another consenting member's concert history.
+	GetFanProfile(context.Context, *GetFanProfileRequest) (*GetFanProfileResponse, error)
+	// SetFanProfileSharing changes only the caller's profile visibility in this space.
+	SetFanProfileSharing(context.Context, *SetFanProfileSharingRequest) (*SetFanProfileSharingResponse, error)
 	// GetFanPlans reads only the current member's follows and attendance decisions.
 	GetFanPlans(context.Context, *GetFanPlansRequest) (*GetFanPlansResponse, error)
 	// SetFanPlan changes one private preference for an active member.
@@ -510,6 +540,12 @@ func (UnimplementedSpaceServiceServer) ListScheduleFeeds(context.Context, *ListS
 }
 func (UnimplementedSpaceServiceServer) SetScheduleFeed(context.Context, *SetScheduleFeedRequest) (*SetScheduleFeedResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetScheduleFeed not implemented")
+}
+func (UnimplementedSpaceServiceServer) GetFanProfile(context.Context, *GetFanProfileRequest) (*GetFanProfileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetFanProfile not implemented")
+}
+func (UnimplementedSpaceServiceServer) SetFanProfileSharing(context.Context, *SetFanProfileSharingRequest) (*SetFanProfileSharingResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetFanProfileSharing not implemented")
 }
 func (UnimplementedSpaceServiceServer) GetFanPlans(context.Context, *GetFanPlansRequest) (*GetFanPlansResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetFanPlans not implemented")
@@ -657,6 +693,42 @@ func _SpaceService_SetScheduleFeed_Handler(srv interface{}, ctx context.Context,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(SpaceServiceServer).SetScheduleFeed(ctx, req.(*SetScheduleFeedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_GetFanProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetFanProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).GetFanProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_GetFanProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).GetFanProfile(ctx, req.(*GetFanProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_SetFanProfileSharing_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetFanProfileSharingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).SetFanProfileSharing(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_SetFanProfileSharing_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).SetFanProfileSharing(ctx, req.(*SetFanProfileSharingRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1129,6 +1201,14 @@ var SpaceService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetScheduleFeed",
 			Handler:    _SpaceService_SetScheduleFeed_Handler,
+		},
+		{
+			MethodName: "GetFanProfile",
+			Handler:    _SpaceService_GetFanProfile_Handler,
+		},
+		{
+			MethodName: "SetFanProfileSharing",
+			Handler:    _SpaceService_SetFanProfileSharing_Handler,
 		},
 		{
 			MethodName: "GetFanPlans",

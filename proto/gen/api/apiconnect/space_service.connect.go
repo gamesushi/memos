@@ -43,6 +43,12 @@ const (
 	// SpaceServiceSetScheduleFeedProcedure is the fully-qualified name of the SpaceService's
 	// SetScheduleFeed RPC.
 	SpaceServiceSetScheduleFeedProcedure = "/memos.api.SpaceService/SetScheduleFeed"
+	// SpaceServiceGetFanProfileProcedure is the fully-qualified name of the SpaceService's
+	// GetFanProfile RPC.
+	SpaceServiceGetFanProfileProcedure = "/memos.api.SpaceService/GetFanProfile"
+	// SpaceServiceSetFanProfileSharingProcedure is the fully-qualified name of the SpaceService's
+	// SetFanProfileSharing RPC.
+	SpaceServiceSetFanProfileSharingProcedure = "/memos.api.SpaceService/SetFanProfileSharing"
 	// SpaceServiceGetFanPlansProcedure is the fully-qualified name of the SpaceService's GetFanPlans
 	// RPC.
 	SpaceServiceGetFanPlansProcedure = "/memos.api.SpaceService/GetFanPlans"
@@ -125,6 +131,10 @@ type SpaceServiceClient interface {
 	ListScheduleFeeds(context.Context, *connect.Request[api.ListScheduleFeedsRequest]) (*connect.Response[api.ListScheduleFeedsResponse], error)
 	// SetScheduleFeed lets an administrator authorize or stop automatic publication.
 	SetScheduleFeed(context.Context, *connect.Request[api.SetScheduleFeedRequest]) (*connect.Response[api.SetScheduleFeedResponse], error)
+	// GetFanProfile reads the caller's own or another consenting member's concert history.
+	GetFanProfile(context.Context, *connect.Request[api.GetFanProfileRequest]) (*connect.Response[api.GetFanProfileResponse], error)
+	// SetFanProfileSharing changes only the caller's profile visibility in this space.
+	SetFanProfileSharing(context.Context, *connect.Request[api.SetFanProfileSharingRequest]) (*connect.Response[api.SetFanProfileSharingResponse], error)
 	// GetFanPlans reads only the current member's follows and attendance decisions.
 	GetFanPlans(context.Context, *connect.Request[api.GetFanPlansRequest]) (*connect.Response[api.GetFanPlansResponse], error)
 	// SetFanPlan changes one private preference for an active member.
@@ -218,6 +228,18 @@ func NewSpaceServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			httpClient,
 			baseURL+SpaceServiceSetScheduleFeedProcedure,
 			connect.WithSchema(spaceServiceMethods.ByName("SetScheduleFeed")),
+			connect.WithClientOptions(opts...),
+		),
+		getFanProfile: connect.NewClient[api.GetFanProfileRequest, api.GetFanProfileResponse](
+			httpClient,
+			baseURL+SpaceServiceGetFanProfileProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("GetFanProfile")),
+			connect.WithClientOptions(opts...),
+		),
+		setFanProfileSharing: connect.NewClient[api.SetFanProfileSharingRequest, api.SetFanProfileSharingResponse](
+			httpClient,
+			baseURL+SpaceServiceSetFanProfileSharingProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("SetFanProfileSharing")),
 			connect.WithClientOptions(opts...),
 		),
 		getFanPlans: connect.NewClient[api.GetFanPlansRequest, api.GetFanPlansResponse](
@@ -378,6 +400,8 @@ type spaceServiceClient struct {
 	listScheduleCatalog      *connect.Client[api.ListScheduleCatalogRequest, api.ListScheduleCatalogResponse]
 	listScheduleFeeds        *connect.Client[api.ListScheduleFeedsRequest, api.ListScheduleFeedsResponse]
 	setScheduleFeed          *connect.Client[api.SetScheduleFeedRequest, api.SetScheduleFeedResponse]
+	getFanProfile            *connect.Client[api.GetFanProfileRequest, api.GetFanProfileResponse]
+	setFanProfileSharing     *connect.Client[api.SetFanProfileSharingRequest, api.SetFanProfileSharingResponse]
 	getFanPlans              *connect.Client[api.GetFanPlansRequest, api.GetFanPlansResponse]
 	setFanPlan               *connect.Client[api.SetFanPlanRequest, api.SetFanPlanResponse]
 	setScheduleReminder      *connect.Client[api.SetScheduleReminderRequest, api.SetScheduleReminderResponse]
@@ -418,6 +442,16 @@ func (c *spaceServiceClient) ListScheduleFeeds(ctx context.Context, req *connect
 // SetScheduleFeed calls memos.api.SpaceService.SetScheduleFeed.
 func (c *spaceServiceClient) SetScheduleFeed(ctx context.Context, req *connect.Request[api.SetScheduleFeedRequest]) (*connect.Response[api.SetScheduleFeedResponse], error) {
 	return c.setScheduleFeed.CallUnary(ctx, req)
+}
+
+// GetFanProfile calls memos.api.SpaceService.GetFanProfile.
+func (c *spaceServiceClient) GetFanProfile(ctx context.Context, req *connect.Request[api.GetFanProfileRequest]) (*connect.Response[api.GetFanProfileResponse], error) {
+	return c.getFanProfile.CallUnary(ctx, req)
+}
+
+// SetFanProfileSharing calls memos.api.SpaceService.SetFanProfileSharing.
+func (c *spaceServiceClient) SetFanProfileSharing(ctx context.Context, req *connect.Request[api.SetFanProfileSharingRequest]) (*connect.Response[api.SetFanProfileSharingResponse], error) {
+	return c.setFanProfileSharing.CallUnary(ctx, req)
 }
 
 // GetFanPlans calls memos.api.SpaceService.GetFanPlans.
@@ -553,6 +587,10 @@ type SpaceServiceHandler interface {
 	ListScheduleFeeds(context.Context, *connect.Request[api.ListScheduleFeedsRequest]) (*connect.Response[api.ListScheduleFeedsResponse], error)
 	// SetScheduleFeed lets an administrator authorize or stop automatic publication.
 	SetScheduleFeed(context.Context, *connect.Request[api.SetScheduleFeedRequest]) (*connect.Response[api.SetScheduleFeedResponse], error)
+	// GetFanProfile reads the caller's own or another consenting member's concert history.
+	GetFanProfile(context.Context, *connect.Request[api.GetFanProfileRequest]) (*connect.Response[api.GetFanProfileResponse], error)
+	// SetFanProfileSharing changes only the caller's profile visibility in this space.
+	SetFanProfileSharing(context.Context, *connect.Request[api.SetFanProfileSharingRequest]) (*connect.Response[api.SetFanProfileSharingResponse], error)
 	// GetFanPlans reads only the current member's follows and attendance decisions.
 	GetFanPlans(context.Context, *connect.Request[api.GetFanPlansRequest]) (*connect.Response[api.GetFanPlansResponse], error)
 	// SetFanPlan changes one private preference for an active member.
@@ -642,6 +680,18 @@ func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOpti
 		SpaceServiceSetScheduleFeedProcedure,
 		svc.SetScheduleFeed,
 		connect.WithSchema(spaceServiceMethods.ByName("SetScheduleFeed")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceGetFanProfileHandler := connect.NewUnaryHandler(
+		SpaceServiceGetFanProfileProcedure,
+		svc.GetFanProfile,
+		connect.WithSchema(spaceServiceMethods.ByName("GetFanProfile")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceSetFanProfileSharingHandler := connect.NewUnaryHandler(
+		SpaceServiceSetFanProfileSharingProcedure,
+		svc.SetFanProfileSharing,
+		connect.WithSchema(spaceServiceMethods.ByName("SetFanProfileSharing")),
 		connect.WithHandlerOptions(opts...),
 	)
 	spaceServiceGetFanPlansHandler := connect.NewUnaryHandler(
@@ -802,6 +852,10 @@ func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOpti
 			spaceServiceListScheduleFeedsHandler.ServeHTTP(w, r)
 		case SpaceServiceSetScheduleFeedProcedure:
 			spaceServiceSetScheduleFeedHandler.ServeHTTP(w, r)
+		case SpaceServiceGetFanProfileProcedure:
+			spaceServiceGetFanProfileHandler.ServeHTTP(w, r)
+		case SpaceServiceSetFanProfileSharingProcedure:
+			spaceServiceSetFanProfileSharingHandler.ServeHTTP(w, r)
 		case SpaceServiceGetFanPlansProcedure:
 			spaceServiceGetFanPlansHandler.ServeHTTP(w, r)
 		case SpaceServiceSetFanPlanProcedure:
@@ -871,6 +925,14 @@ func (UnimplementedSpaceServiceHandler) ListScheduleFeeds(context.Context, *conn
 
 func (UnimplementedSpaceServiceHandler) SetScheduleFeed(context.Context, *connect.Request[api.SetScheduleFeedRequest]) (*connect.Response[api.SetScheduleFeedResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.SetScheduleFeed is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) GetFanProfile(context.Context, *connect.Request[api.GetFanProfileRequest]) (*connect.Response[api.GetFanProfileResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.GetFanProfile is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) SetFanProfileSharing(context.Context, *connect.Request[api.SetFanProfileSharingRequest]) (*connect.Response[api.SetFanProfileSharingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.SetFanProfileSharing is not implemented"))
 }
 
 func (UnimplementedSpaceServiceHandler) GetFanPlans(context.Context, *connect.Request[api.GetFanPlansRequest]) (*connect.Response[api.GetFanPlansResponse], error) {

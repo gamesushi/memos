@@ -567,6 +567,24 @@ func (s *ConnectServiceHandler) SetScheduleFeed(ctx context.Context, req *connec
 	return connect.NewResponse(resp), nil
 }
 
+// GetFanProfile forwards the authenticated space request.
+func (s *ConnectServiceHandler) GetFanProfile(ctx context.Context, req *connect.Request[apipb.GetFanProfileRequest]) (*connect.Response[apipb.GetFanProfileResponse], error) {
+	resp, err := s.APIService.GetFanProfile(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+// SetFanProfileSharing forwards the authenticated space request.
+func (s *ConnectServiceHandler) SetFanProfileSharing(ctx context.Context, req *connect.Request[apipb.SetFanProfileSharingRequest]) (*connect.Response[apipb.SetFanProfileSharingResponse], error) {
+	resp, err := s.APIService.SetFanProfileSharing(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (s *ConnectServiceHandler) GetFanPlans(ctx context.Context, req *connect.Request[apipb.GetFanPlansRequest]) (*connect.Response[apipb.GetFanPlansResponse], error) {
 	resp, err := s.APIService.GetFanPlans(ctx, req.Msg)
 	if err != nil {

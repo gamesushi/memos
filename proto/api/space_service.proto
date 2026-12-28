@@ -31,6 +31,19 @@ service SpaceService {
     };
   }
 
+  // GetFanProfile reads the caller's own or another consenting member's concert history.
+  rpc GetFanProfile(GetFanProfileRequest) returns (GetFanProfileResponse) {
+    option (google.api.http) = {get: "/api/{parent=spaces/*}/fanProfile"};
+  }
+
+  // SetFanProfileSharing changes only the caller's profile visibility in this space.
+  rpc SetFanProfileSharing(SetFanProfileSharingRequest) returns (SetFanProfileSharingResponse) {
+    option (google.api.http) = {
+      post: "/api/{parent=spaces/*}/fanProfile:share"
+      body: "*"
+    };
+  }
+
   // GetFanPlans reads only the current member's follows and attendance decisions.
   rpc GetFanPlans(GetFanPlansRequest) returns (GetFanPlansResponse) {
     option (google.api.http) = {get: "/api/{parent=spaces/*}/fanPlans"};
@@ -646,6 +659,59 @@ message SetSchedulePushRequest {
 }
 
 message SetSchedulePushResponse {}
+
+message GetFanProfileRequest {
+  string parent = 1;
+  // User resource name. Empty selects the caller.
+  string user = 2;
+}
+
+message FanProfileMember {
+  string user = 1;
+  string nickname = 2;
+}
+
+message FanProfileVisit {
+  string uid = 1;
+  string title = 2;
+  string day = 3;
+  string start_time = 4;
+  string venue = 5;
+  repeated string artists = 6;
+  bool series = 7;
+}
+
+message FanProfileCount {
+  string name = 1;
+  int32 count = 2;
+}
+
+message FanProfilePeriod {
+  // Empty for all years, otherwise the year at the event location.
+  string year = 1;
+  int32 shows = 2;
+  int32 artists = 3;
+  int32 venues = 4;
+  repeated FanProfileCount performances = 5;
+  repeated FanProfileCount checkins = 6;
+}
+
+message GetFanProfileResponse {
+  FanProfileMember member = 1;
+  string visibility = 2;
+  repeated FanProfilePeriod periods = 3;
+  repeated FanProfileVisit visits = 4;
+  // Other members sharing in this space. Returned only with the caller's profile.
+  repeated FanProfileMember shared_members = 5;
+}
+
+message SetFanProfileSharingRequest {
+  string parent = 1;
+  // PRIVATE, SUMMARY or DETAILS.
+  string visibility = 2;
+}
+
+message SetFanProfileSharingResponse {}
 
 message GetFanPlansRequest {
   string parent = 1;

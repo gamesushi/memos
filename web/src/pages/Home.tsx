@@ -2,6 +2,7 @@ import { buttonClasses } from "@usememos/ui";
 import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { FanProfileButton } from "@/components/CalendarView/FanProfileButton";
 import { buildCalendarPath } from "@/components/CalendarView/paths";
 import { MemoEditor } from "@/components/MemoEditor";
 import { deriveDefaultCreateTimeFromFilters } from "@/components/MemoEditor/edit/utils/deriveDefaultCreateTime";
@@ -31,7 +32,7 @@ const Home = () => {
   const { isUserSettingsInitialized } = useAuth();
   const { claimHomeAutoFocus } = useGlobalMemoEditor();
   const { filters } = useMemoFilterContext();
-  const { memoFilter: contextFilter, selectedSpaceName, creatorUsername } = useSpaceContext();
+  const { memoFilter: contextFilter, selectedSpaceName, creatorUsername, spaces } = useSpaceContext();
   const defaultCreateTime = useMemo(() => deriveDefaultCreateTimeFromFilters(filters), [filters]);
 
   const memoFilter = useMemoFilters({
@@ -90,10 +91,26 @@ const Home = () => {
             />
           }
           renderLeading={({ useGrid }) => {
-            if (!isUserSettingsInitialized || !canComposeInScope) return null;
+            if (!isUserSettingsInitialized || !user) return null;
+            if (!canComposeInScope) {
+              return selectedSpaceName && creatorUsername ? (
+                <FanProfileButton viewer={user.name} parent={selectedSpaceName} user={"users/" + creatorUsername} zh={!!zh} />
+              ) : null;
+            }
 
             return (
               <>
+                {onOwnHome && !selectedSpaceName && !!spaces?.length && (
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-mu-md bg-mu-well/50 p-3">
+                    <div>
+                      <strong className="mu-label">{user.displayName || "@" + user.username}</strong>
+                      <p className="mu-caption text-mu-text-secondary">
+                        {zh ? "年度观演、艺人见面和场馆打卡" : "Annual highlights, artists and venues"}
+                      </p>
+                    </div>
+                    <FanProfileButton viewer={user.name} spaces={spaces} zh={!!zh} />
+                  </div>
+                )}
                 {selectedSpaceName && (
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3 p-3 rounded-mu-md bg-mu-well/50">
                     <div>
@@ -102,6 +119,7 @@ const Home = () => {
                         {zh ? "近期演出、热门漫展与我的计划" : "Shows, conventions and my plans"}
                       </p>
                     </div>
+                    <FanProfileButton viewer={user.name} parent={selectedSpaceName} zh={!!zh} />
                     <Link
                       className={buttonClasses({ size: "sm", variant: "neutral" })}
                       to={buildCollectionPath(buildCalendarPath(getToday().slice(0, 7)), selectedSpaceName)}

@@ -1950,6 +1950,69 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/fanProfile:
+        get:
+            tags:
+                - SpaceService
+            description: GetFanProfile reads the caller's own or another consenting member's concert history.
+            operationId: SpaceService_GetFanProfile
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+                - name: user
+                  in: query
+                  description: User resource name. Empty selects the caller.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GetFanProfileResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/fanProfile:share:
+        post:
+            tags:
+                - SpaceService
+            description: SetFanProfileSharing changes only the caller's profile visibility in this space.
+            operationId: SpaceService_SetFanProfileSharing
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SetFanProfileSharingRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SetFanProfileSharingResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/spaces/{space}/invitations:
         get:
             tags:
@@ -4237,6 +4300,63 @@ components:
                     description: When the last failed provider call happened. Unset when last_failure_reason is empty.
                     format: date-time
             description: EmbeddingIndexStatus is the progress of the index that MemoService.SemanticSearchMemos reads.
+        FanProfileCount:
+            type: object
+            properties:
+                name:
+                    type: string
+                count:
+                    type: integer
+                    format: int32
+        FanProfileMember:
+            type: object
+            properties:
+                user:
+                    type: string
+                nickname:
+                    type: string
+        FanProfilePeriod:
+            type: object
+            properties:
+                year:
+                    type: string
+                    description: Empty for all years, otherwise the year at the event location.
+                shows:
+                    type: integer
+                    format: int32
+                artists:
+                    type: integer
+                    format: int32
+                venues:
+                    type: integer
+                    format: int32
+                performances:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/FanProfileCount'
+                checkins:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/FanProfileCount'
+        FanProfileVisit:
+            type: object
+            properties:
+                uid:
+                    type: string
+                title:
+                    type: string
+                day:
+                    type: string
+                startTime:
+                    type: string
+                venue:
+                    type: string
+                artists:
+                    type: array
+                    items:
+                        type: string
+                series:
+                    type: boolean
         FieldMapping:
             type: object
             properties:
@@ -4287,6 +4407,26 @@ components:
                     type: object
                     additionalProperties:
                         type: string
+        GetFanProfileResponse:
+            type: object
+            properties:
+                member:
+                    $ref: '#/components/schemas/FanProfileMember'
+                visibility:
+                    type: string
+                periods:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/FanProfilePeriod'
+                visits:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/FanProfileVisit'
+                sharedMembers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/FanProfileMember'
+                    description: Other members sharing in this space. Returned only with the caller's profile.
         GetUserWebhookSigningSecretResponse:
             type: object
             properties:
@@ -6084,6 +6224,17 @@ components:
                     type: string
                     description: FOLLOW for artists, INTERESTED, TICKETED, GOING or ATTENDED for events. Empty removes the preference.
         SetFanPlanResponse:
+            type: object
+            properties: {}
+        SetFanProfileSharingRequest:
+            type: object
+            properties:
+                parent:
+                    type: string
+                visibility:
+                    type: string
+                    description: PRIVATE, SUMMARY or DETAILS.
+        SetFanProfileSharingResponse:
             type: object
             properties: {}
         SetMemoAttachmentsRequest:

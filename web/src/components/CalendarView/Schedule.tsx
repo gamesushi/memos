@@ -10,6 +10,7 @@ import type { ScheduleEvent } from "@/types/proto/api/space_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import FanDiscovery, { Attendance } from "./FanDiscovery";
 import { Categories, FanDetails, FanFields, FeaturedEvents } from "./FanFields";
+import { FanProfileButton } from "./FanProfileButton";
 import { attributes, describe, type Featured, type Kind, labels, matches, readFanInfo, sourceURL } from "./fanEvents";
 import { ReminderControl } from "./ReminderControl";
 import { ScheduleCatalog } from "./ScheduleCatalog";
@@ -275,6 +276,7 @@ export function Schedule({ data, admin, date, month, compact = false, initialUid
       >
         {discover}
       </Button>
+      <FanProfileButton viewer={data.viewer} parent={data.parent} zh={l === zh} onEvent={showEvent} />
       <Button variant="ghost" size="sm" onClick={() => open("library")}>
         {library}
       </Button>

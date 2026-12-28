@@ -186,12 +186,23 @@
 - `ListScheduleCatalog` 的 `RECOMMENDED` 视图使用服务端登录身份和有效群成员关系，返回推荐理由和话题标签。发帖、评论、阅读权限沿用群内帖子接口。个人推荐仅按需计算，不向站外发送个人偏好。
 - 数据库版本 26.12.9。三种驱动的 `08__index_schedule_archive_names.sql` 为艺人和场馆的规范化名称建立前缀索引，匹配时仍核对全名。查询档案时按兴趣优先级最多使用 128 个名称、256 条匹配资料。按关注、其他匹配和必要的近期补充，每批最多读取 96 条候选。
 
+### 个人主页与追星足迹
+
+登录后通过个人主页的「我的追星足迹」选择群组，或从群首页、群日历直接打开当前群的足迹。点击年份查看当年参加的演出和漫展、不同艺人数量及不同场馆数量。点「艺人见面次数」或「场馆打卡」中的一行可以查看对应场次，再回到群日程。
+
+- 仅计算本人在当前群明确标记为「参加过」且已结束的已发布演唱会、漫展。取消活动、撤销参加记录后不再统计。考试、普通日程、想去、购票及确定参加不计入足迹。未填写场馆或艺人时仍计算场次。活动使用所在地开演日期，系列沿用一次标记，按首场日期计一次。
+- 艺人见面次数按出演名单中出现的场次数计算，不代表实际互动。场馆打卡由参加记录推算，不读取设备定位。艺人和场馆按规范化名称归并，单场名单中的重复艺人计一次。同名、别名及未列全的出演者会影响统计。
+- 每个群独立设置。打开「设置可见范围」选择后需要点击「保存展示设置」。默认「仅自己」不进入群友名单。「仅统计」展示累计及每年的三项总数，服务端不返回场次标识、日期、艺人名或场馆名。「完整足迹」还展示所有对应场次及明细，含以后新增的记录。所有选项均不分享关注、购票意向、个人提醒和其他群的数据。
+- 群友可在「群友足迹」搜索主动展示的成员，或从群内作者页进入。关闭展示后新请求立即失去权限，已打开的页面在下一次刷新时更新，前台页面每 30 秒检查。退群后清除授权与参加记录，再入群恢复私密。
+- `GetFanProfile` 和 `SetFanProfileSharing` 要求登录且为当前群有效成员。后者仅能修改调用者本人在当前群的设置。群管理员同样受展示范围限制。数据库版本 26.12.10，三种驱动的 `09__add_schedule_profile_sharing.sql` 新增成员授权表。个人统计按需计算。
+
 ## 验证入口
 
 - 运行 `go test ./core/schedule -run TestDiscovery` 检查零订阅发现、跨群读取、去重、失效和退避。设置 `MEMOS_TEST_DISCOVERY=1` 后运行 `go test -v ./core/schedule -run '^TestDiscoveryLive$' -count=1` 会用临时测试库读取两个公开页面。
 
 - 跨群同步、缓存、并发接管、权限、分页与隔离用例运行 `go test ./core/schedule ./server/api -run 'TestCatalog|TestScheduleCatalog|TestScheduleFeedLifecycle'`。
 
+- 足迹与分享权限验证运行 `go test ./server/api -run TestScheduleFanProfile -count=1`。覆盖跨年、取消、跨群隔离、仅统计、撤回及重新入群。
 - 个性化推荐验证运行 `go test ./core/schedule ./server/api ./server/api/test -run "TestScheduleRecommendations|TestPrivateFanPlans|TestScheduleCatalogDiscussionIsolation"`。
 - 统计、时间范围和讨论隔离验证运行 `go test ./core/schedule ./server/api ./server/api/test -run "TestArchiveStatisticsAndTimeline|TestScheduleCatalog"`。
 - 历史档案离线测试运行 `go test ./core/schedule -run TestArchive`。设置 `MEMOS_TEST_ARCHIVE=1` 后运行 `go test -v ./core/schedule -run TestArchiveLive -count=1`，会用临时测试库核对 2025 年 12 月 28 日前两页，测试不填充部署库。

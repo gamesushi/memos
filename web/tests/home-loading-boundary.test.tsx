@@ -74,6 +74,7 @@ vi.mock("@/contexts/NewMemoContext", () => ({
 
 vi.mock("@/contexts/SpaceContext", () => ({
   useSpaceContext: () => ({
+    spaces: [{ name: "spaces/fans", title: "Concerts" }],
     selectedSpaceName: state.selectedSpaceName,
     creatorUsername: state.creatorUsername,
     memoFilter:
@@ -122,6 +123,17 @@ describe("<Home>", () => {
     expect(state.editorProps?.suggestions).toEqual([{ id: "tag:work" }]);
     expect(state.filterOptions).not.toHaveProperty("creatorName");
     expect(state.memoViewProps).toMatchObject({ showCreator: true });
+  });
+
+  it("offers private history from your own home and a peer profile only within a shared space", () => {
+    state.creatorUsername = "steven";
+    const { rerender } = render(<Home />);
+    expect(screen.getByRole("button", { name: "My fan profile" })).toBeVisible();
+    state.creatorUsername = "alice";
+    state.selectedSpaceName = "spaces/fans";
+    rerender(<Home />);
+    expect(screen.getByRole("button", { name: "Member history" })).toBeVisible();
+    expect(screen.queryByTestId("memo-editor")).toBeNull();
   });
 
   it("shows another creator's matching memos without offering an editor", () => {
