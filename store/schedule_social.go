@@ -117,12 +117,21 @@ func (s *Store) WithFanMeetup(ctx context.Context, spaceID, viewerID int32, uid 
 type FanCard struct {
 	Username, Nickname, Introduction string
 	Artists, Common                  []string
+	AllowFollow, Following           bool
+	Concerts                         []SharedConcert
+	ConcertCount                     int32
 }
 
 // SetFanCard replaces an opt-in, rejecting stale selections without losing the previous card.
-func (s *Store) SetFanCard(ctx context.Context, spaceID, userID int32, intro string, artists []string) error {
+func (s *Store) SetFanCard(ctx context.Context, spaceID, userID int32, intro string, artists []string, allowFollow bool) error {
 	return s.runSerializable(ctx, func(tx *sql.Tx) error {
 		if _, err := tx.ExecContext(ctx, s.scheduleSQL("DELETE FROM schedule_fan_card WHERE space_id=? AND user_id=?"), spaceID, userID); err != nil {
+			return err
+		}
+		allow := 0
+		if allowFollow && len(artists) > 0 {
+			allow = 1
+		} else if err := s.dropFanFollowers(ctx, tx, spaceID, userID); err != nil {
 			return err
 		}
 		for _, artist := range artists {
@@ -135,7 +144,7 @@ func (s *Store) SetFanCard(ctx context.Context, spaceID, userID int32, intro str
 			if stored != artist {
 				return sql.ErrNoRows
 			}
-			if _, err := tx.ExecContext(ctx, s.scheduleSQL("INSERT INTO schedule_fan_card(space_id,user_id,artist,introduction) VALUES(?,?,?,?)"), spaceID, userID, artist, intro); err != nil {
+			if _, err := tx.ExecContext(ctx, s.scheduleSQL("INSERT INTO schedule_fan_card(space_id,user_id,artist,introduction,allow_follow) VALUES(?,?,?,?,?)"), spaceID, userID, artist, intro, allow); err != nil {
 				return err
 			}
 		}
@@ -145,12 +154,13 @@ func (s *Store) SetFanCard(ctx context.Context, spaceID, userID int32, intro str
 
 // ListFanCards compares the viewer's own follows to public selections in this group only.
 func (s *Store) ListFanCards(ctx context.Context, spaceID, viewerID int32) ([]FanCard, []string, error) {
-	q := `SELECT u.username,u.nickname,c.introduction,c.artist FROM schedule_fan_card c
+	q := `SELECT u.username,u.nickname,c.introduction,c.artist,c.allow_follow,COALESCE(sub.target_id,0) FROM schedule_fan_card c
+ LEFT JOIN schedule_fan_following sub ON sub.space_id=c.space_id AND sub.user_id=? AND sub.target_id=c.user_id AND c.allow_follow=1
  JOIN space_member m ON m.space_id=c.space_id AND m.user_id=c.user_id AND m.status='ACTIVE'
  JOIN space_member v ON v.space_id=c.space_id AND v.user_id=? AND v.status='ACTIVE'
  JOIN schedule_follow f ON f.space_id=c.space_id AND f.user_id=c.user_id AND f.artist=c.artist
  JOIN ` + s.fanUserTable() + ` u ON u.id=c.user_id AND u.row_status='NORMAL'
- WHERE c.space_id=? ORDER BY u.username,c.artist`
+ WHERE c.space_id=? AND m.role IN ('ADMIN','USER') AND v.role IN ('ADMIN','USER') ORDER BY u.username,c.artist`
 	var cards []FanCard
 	var follows []string
 	err := s.runSerializable(ctx, func(tx *sql.Tx) error {
@@ -173,7 +183,7 @@ func (s *Store) ListFanCards(ctx context.Context, spaceID, viewerID int32) ([]Fa
 		if err := rows.Err(); err != nil {
 			return err
 		}
-		rows, err = tx.QueryContext(ctx, s.scheduleSQL(q), viewerID, spaceID)
+		rows, err = tx.QueryContext(ctx, s.scheduleSQL(q), viewerID, viewerID, spaceID)
 		if err != nil {
 			return err
 		}
@@ -181,10 +191,13 @@ func (s *Store) ListFanCards(ctx context.Context, spaceID, viewerID int32) ([]Fa
 		for rows.Next() {
 			var card FanCard
 			var artist string
-			if err := rows.Scan(&card.Username, &card.Nickname, &card.Introduction, &artist); err != nil {
+			var allow, target int32
+			if err := rows.Scan(&card.Username, &card.Nickname, &card.Introduction, &artist, &allow, &target); err != nil {
 				return err
 			}
 			if len(cards) == 0 || cards[len(cards)-1].Username != card.Username {
+				card.AllowFollow = allow == 1
+				card.Following = target != 0
 				cards = append(cards, card)
 			}
 			c := &cards[len(cards)-1]
@@ -193,7 +206,10 @@ func (s *Store) ListFanCards(ctx context.Context, spaceID, viewerID int32) ([]Fa
 				c.Common = append(c.Common, artist)
 			}
 		}
-		return rows.Err()
+		if err := rows.Err(); err != nil || len(cards) == 0 {
+			return err
+		}
+		return s.attachSharedConcerts(ctx, tx, spaceID, viewerID, cards)
 	})
 	return cards, follows, err
 }

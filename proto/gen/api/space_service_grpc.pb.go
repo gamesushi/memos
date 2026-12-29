@@ -28,6 +28,7 @@ const (
 	SpaceService_UpdateFanMeetup_FullMethodName          = "/memos.api.SpaceService/UpdateFanMeetup"
 	SpaceService_ListFanCards_FullMethodName             = "/memos.api.SpaceService/ListFanCards"
 	SpaceService_SetFanCard_FullMethodName               = "/memos.api.SpaceService/SetFanCard"
+	SpaceService_SetFanFollowing_FullMethodName          = "/memos.api.SpaceService/SetFanFollowing"
 	SpaceService_GetFanProfile_FullMethodName            = "/memos.api.SpaceService/GetFanProfile"
 	SpaceService_SetFanProfileSharing_FullMethodName     = "/memos.api.SpaceService/SetFanProfileSharing"
 	SpaceService_GetFanPlans_FullMethodName              = "/memos.api.SpaceService/GetFanPlans"
@@ -79,6 +80,8 @@ type SpaceServiceClient interface {
 	ListFanCards(ctx context.Context, in *ListFanCardsRequest, opts ...grpc.CallOption) (*ListFanCardsResponse, error)
 	// SetFanCard publishes selected artists or removes the caller's card.
 	SetFanCard(ctx context.Context, in *SetFanCardRequest, opts ...grpc.CallOption) (*SetFanCardResponse, error)
+	// SetFanFollowing changes a private subscription to a consenting group member.
+	SetFanFollowing(ctx context.Context, in *SetFanFollowingRequest, opts ...grpc.CallOption) (*SetFanFollowingResponse, error)
 	// GetFanProfile reads the caller's own or another consenting member's concert history.
 	GetFanProfile(ctx context.Context, in *GetFanProfileRequest, opts ...grpc.CallOption) (*GetFanProfileResponse, error)
 	// SetFanProfileSharing changes only the caller's profile visibility in this space.
@@ -231,6 +234,16 @@ func (c *spaceServiceClient) SetFanCard(ctx context.Context, in *SetFanCardReque
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SetFanCardResponse)
 	err := c.cc.Invoke(ctx, SpaceService_SetFanCard_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) SetFanFollowing(ctx context.Context, in *SetFanFollowingRequest, opts ...grpc.CallOption) (*SetFanFollowingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetFanFollowingResponse)
+	err := c.cc.Invoke(ctx, SpaceService_SetFanFollowing_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -529,6 +542,8 @@ type SpaceServiceServer interface {
 	ListFanCards(context.Context, *ListFanCardsRequest) (*ListFanCardsResponse, error)
 	// SetFanCard publishes selected artists or removes the caller's card.
 	SetFanCard(context.Context, *SetFanCardRequest) (*SetFanCardResponse, error)
+	// SetFanFollowing changes a private subscription to a consenting group member.
+	SetFanFollowing(context.Context, *SetFanFollowingRequest) (*SetFanFollowingResponse, error)
 	// GetFanProfile reads the caller's own or another consenting member's concert history.
 	GetFanProfile(context.Context, *GetFanProfileRequest) (*GetFanProfileResponse, error)
 	// SetFanProfileSharing changes only the caller's profile visibility in this space.
@@ -630,6 +645,9 @@ func (UnimplementedSpaceServiceServer) ListFanCards(context.Context, *ListFanCar
 }
 func (UnimplementedSpaceServiceServer) SetFanCard(context.Context, *SetFanCardRequest) (*SetFanCardResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetFanCard not implemented")
+}
+func (UnimplementedSpaceServiceServer) SetFanFollowing(context.Context, *SetFanFollowingRequest) (*SetFanFollowingResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetFanFollowing not implemented")
 }
 func (UnimplementedSpaceServiceServer) GetFanProfile(context.Context, *GetFanProfileRequest) (*GetFanProfileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetFanProfile not implemented")
@@ -873,6 +891,24 @@ func _SpaceService_SetFanCard_Handler(srv interface{}, ctx context.Context, dec 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(SpaceServiceServer).SetFanCard(ctx, req.(*SetFanCardRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_SetFanFollowing_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetFanFollowingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).SetFanFollowing(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_SetFanFollowing_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).SetFanFollowing(ctx, req.(*SetFanFollowingRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1401,6 +1437,10 @@ var SpaceService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetFanCard",
 			Handler:    _SpaceService_SetFanCard_Handler,
+		},
+		{
+			MethodName: "SetFanFollowing",
+			Handler:    _SpaceService_SetFanFollowing_Handler,
 		},
 		{
 			MethodName: "GetFanProfile",

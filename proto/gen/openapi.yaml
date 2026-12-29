@@ -1950,6 +1950,38 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/fanFollowing:
+        post:
+            tags:
+                - SpaceService
+            description: SetFanFollowing changes a private subscription to a consenting group member.
+            operationId: SpaceService_SetFanFollowing
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SetFanFollowingRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SetFanFollowingResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/spaces/{space}/fanMeetups/{fanMeetup}:
         get:
             tags:
@@ -4484,6 +4516,17 @@ components:
                     type: array
                     items:
                         type: string
+                allowFollow:
+                    type: boolean
+                isFollowing:
+                    type: boolean
+                sharedConcerts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SharedConcert'
+                sharedConcertCount:
+                    type: integer
+                    format: int32
         FanProfileCount:
             type: object
             properties:
@@ -6461,7 +6504,21 @@ components:
                     items:
                         type: string
                     description: Only selected follows are shared. An empty list withdraws the card.
+                allowFollow:
+                    type: boolean
         SetFanCardResponse:
+            type: object
+            properties: {}
+        SetFanFollowingRequest:
+            type: object
+            properties:
+                parent:
+                    type: string
+                user:
+                    type: string
+                follow:
+                    type: boolean
+        SetFanFollowingResponse:
             type: object
             properties: {}
         SetFanPlanRequest:
@@ -6566,6 +6623,13 @@ components:
         SetScheduleReminderResponse:
             type: object
             properties: {}
+        SharedConcert:
+            type: object
+            properties:
+                title:
+                    type: string
+                startTime:
+                    type: string
         SignInRequest:
             type: object
             properties:

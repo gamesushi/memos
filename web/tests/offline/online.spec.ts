@@ -75,6 +75,55 @@ test("opens group shortcuts and saves a private plan on a small Japanese phone",
   expect((await posts.json()).memos ?? []).toHaveLength(0);
 });
 
+test("follows a consenting fan and reads only their group posts on a Japanese phone", async ({ page, request }) => {
+  const headers = await apiHeaders(page);
+  const { name } = await (await page.request.post("/api/spaces", { headers, data: { title: "推し友の会" } })).json();
+  const username = "friend-" + Date.now();
+  const password = "Friend-test-only-234";
+  const user = await page.request.post("/api/users", { headers, data: { username, password } });
+  expect(user.ok()).toBe(true);
+  const signin = await request.post("/api/auth/signin", { data: { passwordCredentials: { username, password } } });
+  expect(signin.ok()).toBe(true);
+  const peer = { authorization: "Bearer " + (await signin.json()).accessToken };
+  const invite = await page.request.post("/api/" + name + "/invitations", {
+    headers,
+    data: { invitee: "users/" + username, role: "USER" },
+  });
+  expect(invite.ok()).toBe(true);
+  const accept = await request.post("/api/" + (await invite.json()).name + ":accept", { headers: peer, data: {} });
+  expect(accept.ok()).toBe(true);
+  for (const auth of [headers, peer]) {
+    const res = await request.post("/api/" + name + "/fanPlans", { headers: auth, data: { artist: "星野澪", choice: "FOLLOW" } });
+    expect(res.ok()).toBe(true);
+  }
+  const card = await request.post("/api/" + name + "/fanCards", { headers: peer, data: { artists: ["星野澪"], allowFollow: true } });
+  expect(card.ok()).toBe(true);
+  for (const [actor, content] of [
+    [peer, "ライブ楽しみ！"],
+    [headers, "自分の投稿"],
+  ] as const) {
+    const res = await request.post("/api/memos", { headers: actor, data: { space: name, visibility: "SPACE", content } });
+    expect(res.ok()).toBe(true);
+  }
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.evaluate(() => localStorage.setItem("memos-locale", "ja"));
+  await page.goto("/" + name);
+  await page.getByRole("button", { name: "推し友", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const click = (name: string) => dialog.getByRole("button", { name, exact: true }).click();
+  await click("推し名刺");
+  await click("同じ推し");
+  await click("フォロー · @" + username);
+  await expect(dialog.getByRole("button", { name: "フォローを解除 · @" + username })).toBeEnabled();
+  await click("新着");
+  await expect(dialog.getByText("ライブ楽しみ！")).toBeVisible();
+  await expect(dialog.getByText("自分の投稿")).toHaveCount(0);
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await click("フォロー中");
+  await click("フォローを解除 · @" + username);
+  await expect(dialog.getByText("名刺から気になる推し友をフォローしてみましょう。")).toBeVisible();
+});
+
 test("posts a Space-only invitation, manages signups, then shares photos of a finished show", async ({ page }) => {
   const headers = await apiHeaders(page);
   const { name } = await (await page.request.post("/api/spaces", { headers, data: { title: "推し友テスト" } })).json();
@@ -124,9 +173,13 @@ test("posts a Space-only invitation, manages signups, then shares photos of a fi
   await button("名刺をつくる").click();
   await button("星野澪").click();
   await dialog.getByLabel("ひとこと").fill("ライブが好き");
+  const allowFollow = dialog.getByRole("switch", { name: "このグループでフォローを許可" });
+  await expect(allowFollow).not.toBeChecked();
+  await allowFollow.click();
   await button("グループに公開").click();
   await expect(dialog.getByText("ライブが好き")).toBeVisible();
   await button("名刺を編集").click();
+  await expect(allowFollow).toBeChecked();
   await button("公開をやめる").click();
   await expect(button("名刺をつくる")).toBeVisible();
   await button("思い出写真").click();

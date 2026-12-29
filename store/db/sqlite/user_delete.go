@@ -373,6 +373,8 @@ func deleteMemosTx(ctx context.Context, tx dbExecutor, memoIDs []int32) error {
 func deleteUserRowTx(ctx context.Context, tx dbExecutor, userID int32) error {
 	for _, q := range []string{"DELETE FROM schedule_notice WHERE user_id=?", "DELETE FROM schedule_reminder WHERE user_id=?", "DELETE FROM schedule_push WHERE user_id=?", "DELETE FROM schedule_follow WHERE user_id=?", "DELETE FROM schedule_attendance WHERE user_id=?", "DELETE FROM schedule_profile_sharing WHERE user_id=?",
 		"DELETE FROM schedule_fan_card WHERE user_id=?",
+		"DELETE FROM schedule_fan_following WHERE user_id=?",
+		"DELETE FROM schedule_fan_following WHERE target_id=?",
 		"DELETE FROM schedule_activity_read WHERE user_id=?",
 		"DELETE FROM schedule_application WHERE user_id=?",
 		"DELETE FROM schedule_application WHERE meetup_uid IN (SELECT uid FROM schedule_meetup WHERE user_id=?)",

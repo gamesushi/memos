@@ -80,6 +80,9 @@ func (s *Store) SetFanPlan(ctx context.Context, spaceID, userID int32, artist, u
 			if _, err := tx.ExecContext(ctx, s.scheduleSQL("DELETE FROM schedule_fan_card WHERE space_id=? AND user_id=? AND artist=?"), args...); err != nil {
 				return err
 			}
+			if err := s.dropFanFollowers(ctx, tx, spaceID, userID); err != nil {
+				return err
+			}
 		}
 		if _, err := tx.ExecContext(ctx, s.scheduleSQL(remove), args[:3]...); err != nil {
 			return err

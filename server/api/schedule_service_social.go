@@ -126,9 +126,39 @@ func (s *APIService) ListFanCards(ctx context.Context, r *apipb.ListFanCardsRequ
 	}
 	out := &apipb.ListFanCardsResponse{Following: follows}
 	for _, c := range cards {
-		out.Cards = append(out.Cards, &apipb.FanCard{Member: &apipb.FanProfileMember{User: BuildUserName(c.Username), Nickname: c.Nickname}, Introduction: c.Introduction, Artists: c.Artists, CommonArtists: c.Common})
+		card := &apipb.FanCard{
+			Member:       &apipb.FanProfileMember{User: BuildUserName(c.Username), Nickname: c.Nickname},
+			Introduction: c.Introduction, Artists: c.Artists, CommonArtists: c.Common,
+			AllowFollow: c.AllowFollow, IsFollowing: c.Following, SharedConcertCount: c.ConcertCount,
+		}
+		for _, concert := range c.Concerts {
+			card.SharedConcerts = append(card.SharedConcerts, &apipb.SharedConcert{
+				Title: concert.Title, StartTime: time.Unix(concert.Start, 0).UTC().Format(time.RFC3339),
+			})
+		}
+		out.Cards = append(out.Cards, card)
 	}
 	return out, nil
+}
+
+// SetFanFollowing changes only the caller's subscription within the selected group.
+func (s *APIService) SetFanFollowing(ctx context.Context, r *apipb.SetFanFollowingRequest) (*apipb.SetFanFollowingResponse, error) {
+	u, m, err := s.scheduleActor(ctx, r.Parent)
+	if err != nil {
+		return nil, err
+	}
+	target, err := parseUsernameFromName(r.User)
+	if err != nil || target == u.Username {
+		return nil, status.Error(codes.InvalidArgument, "invalid fan card")
+	}
+	err = s.Store.SetFanFollowing(ctx, m.SpaceID, u.ID, target, r.Follow)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, status.Error(codes.FailedPrecondition, "fan card unavailable")
+	}
+	if err != nil {
+		return nil, status.Error(codes.Internal, "cannot update fan subscription")
+	}
+	return &apipb.SetFanFollowingResponse{}, nil
 }
 
 // SetFanCard changes only the caller's selections and never changes history visibility.
@@ -148,7 +178,7 @@ func (s *APIService) SetFanCard(ctx context.Context, r *apipb.SetFanCardRequest)
 		}
 		seen[artist] = true
 	}
-	err = s.Store.SetFanCard(ctx, m.SpaceID, u.ID, intro, r.Artists)
+	err = s.Store.SetFanCard(ctx, m.SpaceID, u.ID, intro, r.Artists, r.AllowFollow)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, status.Error(codes.FailedPrecondition, "follow selection has changed")
 	}

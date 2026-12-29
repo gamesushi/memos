@@ -35,22 +35,3 @@ export function useFanMeetup(viewer: string, parent: string, uid: string, lang: 
   });
   return { query, action };
 }
-
-export function useFanCards(viewer: string, parent: string, lang: FanLocale) {
-  const client = useQueryClient();
-  const queryKey = ["fanCards", viewer, parent];
-  const query = useQuery({
-    queryKey,
-    gcTime: 0,
-    retry: false,
-    refetchInterval: 30000,
-    queryFn: ({ signal }) => spaceServiceClient.listFanCards({ parent }, { signal }),
-  });
-  const save = useMutation({
-    mutationFn: ({ introduction, artists }: { introduction: string; artists: string[] }) =>
-      spaceServiceClient.setFanCard({ parent, introduction, artists }),
-    onError: () => showErrorToast(socialCopy[lang].error),
-    onSettled: () => client.invalidateQueries({ queryKey }),
-  });
-  return { query, save };
-}

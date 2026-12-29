@@ -144,15 +144,39 @@ func TestScheduleFanSocial(t *testing.T) {
 	require.Equal(t, []string{"水樹奈々"}, view.Cards[0].CommonArtists)
 	require.NotContains(t, view.String(), "Secret")
 	require.Empty(t, list(admin).Cards[0].CommonArtists)
+	sub := &apipb.SetFanFollowingRequest{Parent: parent, User: BuildUserName(c.Username), Follow: true}
+	_, err = s.SetFanFollowing(host, sub)
+	require.Equal(t, codes.FailedPrecondition, status.Code(err))
+	card.AllowFollow = true
+	card.Artists = []string{"水樹奈々"}
+	_, err = s.SetFanCard(fan, card)
+	require.NoError(t, err)
+	_, err = s.SetFanFollowing(fan, sub)
+	require.Equal(t, codes.InvalidArgument, status.Code(err))
+	_, err = s.SetFanFollowing(host, sub)
+	require.NoError(t, err)
+	require.True(t, list(host).Cards[0].IsFollowing)
+	require.False(t, list(admin).Cards[0].IsFollowing)
+	require.False(t, list(fan).Cards[0].IsFollowing)
+	sub.Parent = other.Name
+	_, err = s.SetFanFollowing(admin, sub)
+	require.Equal(t, codes.FailedPrecondition, status.Code(err))
+	sub.Parent = parent
 	follow(fan, "水樹奈々", "")
 	require.Empty(t, list(host).Cards)
 	card.Artists = []string{"Secret"}
 	_, err = s.SetFanCard(fan, card)
 	require.NoError(t, err)
+	require.False(t, list(host).Cards[0].IsFollowing)
+	_, err = s.SetFanFollowing(host, sub)
+	require.NoError(t, err)
 	_, err = s.SetFanCard(fan, &apipb.SetFanCardRequest{Parent: parent})
 	require.NoError(t, err)
 	require.Empty(t, list(host).Cards)
 	_, err = s.SetFanCard(fan, card)
+	require.NoError(t, err)
+	require.False(t, list(host).Cards[0].IsFollowing)
+	_, err = s.SetFanFollowing(host, sub)
 	require.NoError(t, err)
 	_, err = s.DeleteSpaceMember(fan, &apipb.DeleteSpaceMemberRequest{Name: member.Name})
 	require.NoError(t, err)
@@ -162,4 +186,8 @@ func TestScheduleFanSocial(t *testing.T) {
 	require.Empty(t, read(fan).MyStatus)
 	require.Empty(t, inbox(fan))
 	require.Empty(t, inbox(host))
+	follow(fan, "Secret", "FOLLOW")
+	_, err = s.SetFanCard(fan, card)
+	require.NoError(t, err)
+	require.False(t, list(host).Cards[0].IsFollowing)
 }

@@ -490,6 +490,8 @@ func (d *DB) DeleteSpaceMember(ctx context.Context, delete *store.DeleteSpaceMem
 	}
 	for _, q := range []string{"DELETE FROM schedule_reminder WHERE space_id=? AND user_id=?", "DELETE FROM schedule_follow WHERE space_id=? AND user_id=?", "DELETE FROM schedule_attendance WHERE space_id=? AND user_id=?", "DELETE FROM schedule_profile_sharing WHERE space_id=? AND user_id=?",
 		"DELETE FROM schedule_fan_card WHERE space_id=? AND user_id=?",
+		"DELETE FROM schedule_fan_following WHERE space_id=? AND user_id=?",
+		"DELETE FROM schedule_fan_following WHERE space_id=? AND target_id=?",
 		"DELETE FROM schedule_activity_read WHERE space_id=? AND user_id=?",
 		"DELETE FROM schedule_application WHERE space_id=? AND user_id=?",
 		"DELETE FROM schedule_application WHERE meetup_uid IN (SELECT uid FROM schedule_meetup WHERE space_id=? AND user_id=?)",

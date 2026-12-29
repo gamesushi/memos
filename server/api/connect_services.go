@@ -618,6 +618,16 @@ func (s *ConnectServiceHandler) SetFanCard(ctx context.Context, req *connect.Req
 	return out, nil
 }
 
+func (s *ConnectServiceHandler) SetFanFollowing(ctx context.Context, req *connect.Request[apipb.SetFanFollowingRequest]) (*connect.Response[apipb.SetFanFollowingResponse], error) {
+	resp, err := s.APIService.SetFanFollowing(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	out := connect.NewResponse(resp)
+	out.Header().Set("Cache-Control", "private, no-store")
+	return out, nil
+}
+
 func (s *ConnectServiceHandler) GetFanProfile(ctx context.Context, req *connect.Request[apipb.GetFanProfileRequest]) (*connect.Response[apipb.GetFanProfileResponse], error) {
 	resp, err := s.APIService.GetFanProfile(ctx, req.Msg)
 	if err != nil {

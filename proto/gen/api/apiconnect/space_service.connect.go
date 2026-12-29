@@ -57,6 +57,9 @@ const (
 	SpaceServiceListFanCardsProcedure = "/memos.api.SpaceService/ListFanCards"
 	// SpaceServiceSetFanCardProcedure is the fully-qualified name of the SpaceService's SetFanCard RPC.
 	SpaceServiceSetFanCardProcedure = "/memos.api.SpaceService/SetFanCard"
+	// SpaceServiceSetFanFollowingProcedure is the fully-qualified name of the SpaceService's
+	// SetFanFollowing RPC.
+	SpaceServiceSetFanFollowingProcedure = "/memos.api.SpaceService/SetFanFollowing"
 	// SpaceServiceGetFanProfileProcedure is the fully-qualified name of the SpaceService's
 	// GetFanProfile RPC.
 	SpaceServiceGetFanProfileProcedure = "/memos.api.SpaceService/GetFanProfile"
@@ -155,6 +158,8 @@ type SpaceServiceClient interface {
 	ListFanCards(context.Context, *connect.Request[api.ListFanCardsRequest]) (*connect.Response[api.ListFanCardsResponse], error)
 	// SetFanCard publishes selected artists or removes the caller's card.
 	SetFanCard(context.Context, *connect.Request[api.SetFanCardRequest]) (*connect.Response[api.SetFanCardResponse], error)
+	// SetFanFollowing changes a private subscription to a consenting group member.
+	SetFanFollowing(context.Context, *connect.Request[api.SetFanFollowingRequest]) (*connect.Response[api.SetFanFollowingResponse], error)
 	// GetFanProfile reads the caller's own or another consenting member's concert history.
 	GetFanProfile(context.Context, *connect.Request[api.GetFanProfileRequest]) (*connect.Response[api.GetFanProfileResponse], error)
 	// SetFanProfileSharing changes only the caller's profile visibility in this space.
@@ -282,6 +287,12 @@ func NewSpaceServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			httpClient,
 			baseURL+SpaceServiceSetFanCardProcedure,
 			connect.WithSchema(spaceServiceMethods.ByName("SetFanCard")),
+			connect.WithClientOptions(opts...),
+		),
+		setFanFollowing: connect.NewClient[api.SetFanFollowingRequest, api.SetFanFollowingResponse](
+			httpClient,
+			baseURL+SpaceServiceSetFanFollowingProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("SetFanFollowing")),
 			connect.WithClientOptions(opts...),
 		),
 		getFanProfile: connect.NewClient[api.GetFanProfileRequest, api.GetFanProfileResponse](
@@ -459,6 +470,7 @@ type spaceServiceClient struct {
 	updateFanMeetup          *connect.Client[api.UpdateFanMeetupRequest, api.UpdateFanMeetupResponse]
 	listFanCards             *connect.Client[api.ListFanCardsRequest, api.ListFanCardsResponse]
 	setFanCard               *connect.Client[api.SetFanCardRequest, api.SetFanCardResponse]
+	setFanFollowing          *connect.Client[api.SetFanFollowingRequest, api.SetFanFollowingResponse]
 	getFanProfile            *connect.Client[api.GetFanProfileRequest, api.GetFanProfileResponse]
 	setFanProfileSharing     *connect.Client[api.SetFanProfileSharingRequest, api.SetFanProfileSharingResponse]
 	getFanPlans              *connect.Client[api.GetFanPlansRequest, api.GetFanPlansResponse]
@@ -526,6 +538,11 @@ func (c *spaceServiceClient) ListFanCards(ctx context.Context, req *connect.Requ
 // SetFanCard calls memos.api.SpaceService.SetFanCard.
 func (c *spaceServiceClient) SetFanCard(ctx context.Context, req *connect.Request[api.SetFanCardRequest]) (*connect.Response[api.SetFanCardResponse], error) {
 	return c.setFanCard.CallUnary(ctx, req)
+}
+
+// SetFanFollowing calls memos.api.SpaceService.SetFanFollowing.
+func (c *spaceServiceClient) SetFanFollowing(ctx context.Context, req *connect.Request[api.SetFanFollowingRequest]) (*connect.Response[api.SetFanFollowingResponse], error) {
+	return c.setFanFollowing.CallUnary(ctx, req)
 }
 
 // GetFanProfile calls memos.api.SpaceService.GetFanProfile.
@@ -681,6 +698,8 @@ type SpaceServiceHandler interface {
 	ListFanCards(context.Context, *connect.Request[api.ListFanCardsRequest]) (*connect.Response[api.ListFanCardsResponse], error)
 	// SetFanCard publishes selected artists or removes the caller's card.
 	SetFanCard(context.Context, *connect.Request[api.SetFanCardRequest]) (*connect.Response[api.SetFanCardResponse], error)
+	// SetFanFollowing changes a private subscription to a consenting group member.
+	SetFanFollowing(context.Context, *connect.Request[api.SetFanFollowingRequest]) (*connect.Response[api.SetFanFollowingResponse], error)
 	// GetFanProfile reads the caller's own or another consenting member's concert history.
 	GetFanProfile(context.Context, *connect.Request[api.GetFanProfileRequest]) (*connect.Response[api.GetFanProfileResponse], error)
 	// SetFanProfileSharing changes only the caller's profile visibility in this space.
@@ -804,6 +823,12 @@ func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOpti
 		SpaceServiceSetFanCardProcedure,
 		svc.SetFanCard,
 		connect.WithSchema(spaceServiceMethods.ByName("SetFanCard")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceSetFanFollowingHandler := connect.NewUnaryHandler(
+		SpaceServiceSetFanFollowingProcedure,
+		svc.SetFanFollowing,
+		connect.WithSchema(spaceServiceMethods.ByName("SetFanFollowing")),
 		connect.WithHandlerOptions(opts...),
 	)
 	spaceServiceGetFanProfileHandler := connect.NewUnaryHandler(
@@ -986,6 +1011,8 @@ func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOpti
 			spaceServiceListFanCardsHandler.ServeHTTP(w, r)
 		case SpaceServiceSetFanCardProcedure:
 			spaceServiceSetFanCardHandler.ServeHTTP(w, r)
+		case SpaceServiceSetFanFollowingProcedure:
+			spaceServiceSetFanFollowingHandler.ServeHTTP(w, r)
 		case SpaceServiceGetFanProfileProcedure:
 			spaceServiceGetFanProfileHandler.ServeHTTP(w, r)
 		case SpaceServiceSetFanProfileSharingProcedure:
@@ -1079,6 +1106,10 @@ func (UnimplementedSpaceServiceHandler) ListFanCards(context.Context, *connect.R
 
 func (UnimplementedSpaceServiceHandler) SetFanCard(context.Context, *connect.Request[api.SetFanCardRequest]) (*connect.Response[api.SetFanCardResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.SetFanCard is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) SetFanFollowing(context.Context, *connect.Request[api.SetFanFollowingRequest]) (*connect.Response[api.SetFanFollowingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.SetFanFollowing is not implemented"))
 }
 
 func (UnimplementedSpaceServiceHandler) GetFanProfile(context.Context, *connect.Request[api.GetFanProfileRequest]) (*connect.Response[api.GetFanProfileResponse], error) {

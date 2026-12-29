@@ -2699,13 +2699,17 @@ func (x *ListFanCardsRequest) GetParent() string {
 }
 
 type FanCard struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Member        *FanProfileMember      `protobuf:"bytes,1,opt,name=member,proto3" json:"member,omitempty"`
-	Introduction  string                 `protobuf:"bytes,2,opt,name=introduction,proto3" json:"introduction,omitempty"`
-	Artists       []string               `protobuf:"bytes,3,rep,name=artists,proto3" json:"artists,omitempty"`
-	CommonArtists []string               `protobuf:"bytes,4,rep,name=common_artists,json=commonArtists,proto3" json:"common_artists,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Member             *FanProfileMember      `protobuf:"bytes,1,opt,name=member,proto3" json:"member,omitempty"`
+	Introduction       string                 `protobuf:"bytes,2,opt,name=introduction,proto3" json:"introduction,omitempty"`
+	Artists            []string               `protobuf:"bytes,3,rep,name=artists,proto3" json:"artists,omitempty"`
+	CommonArtists      []string               `protobuf:"bytes,4,rep,name=common_artists,json=commonArtists,proto3" json:"common_artists,omitempty"`
+	AllowFollow        bool                   `protobuf:"varint,5,opt,name=allow_follow,json=allowFollow,proto3" json:"allow_follow,omitempty"`
+	IsFollowing        bool                   `protobuf:"varint,6,opt,name=is_following,json=isFollowing,proto3" json:"is_following,omitempty"`
+	SharedConcerts     []*SharedConcert       `protobuf:"bytes,7,rep,name=shared_concerts,json=sharedConcerts,proto3" json:"shared_concerts,omitempty"`
+	SharedConcertCount int32                  `protobuf:"varint,8,opt,name=shared_concert_count,json=sharedConcertCount,proto3" json:"shared_concert_count,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *FanCard) Reset() {
@@ -2766,6 +2770,86 @@ func (x *FanCard) GetCommonArtists() []string {
 	return nil
 }
 
+func (x *FanCard) GetAllowFollow() bool {
+	if x != nil {
+		return x.AllowFollow
+	}
+	return false
+}
+
+func (x *FanCard) GetIsFollowing() bool {
+	if x != nil {
+		return x.IsFollowing
+	}
+	return false
+}
+
+func (x *FanCard) GetSharedConcerts() []*SharedConcert {
+	if x != nil {
+		return x.SharedConcerts
+	}
+	return nil
+}
+
+func (x *FanCard) GetSharedConcertCount() int32 {
+	if x != nil {
+		return x.SharedConcertCount
+	}
+	return 0
+}
+
+type SharedConcert struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	StartTime     string                 `protobuf:"bytes,2,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SharedConcert) Reset() {
+	*x = SharedConcert{}
+	mi := &file_api_space_service_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SharedConcert) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SharedConcert) ProtoMessage() {}
+
+func (x *SharedConcert) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SharedConcert.ProtoReflect.Descriptor instead.
+func (*SharedConcert) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *SharedConcert) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *SharedConcert) GetStartTime() string {
+	if x != nil {
+		return x.StartTime
+	}
+	return ""
+}
+
 type ListFanCardsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Cards         []*FanCard             `protobuf:"bytes,1,rep,name=cards,proto3" json:"cards,omitempty"`
@@ -2776,7 +2860,7 @@ type ListFanCardsResponse struct {
 
 func (x *ListFanCardsResponse) Reset() {
 	*x = ListFanCardsResponse{}
-	mi := &file_api_space_service_proto_msgTypes[45]
+	mi := &file_api_space_service_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2788,7 +2872,7 @@ func (x *ListFanCardsResponse) String() string {
 func (*ListFanCardsResponse) ProtoMessage() {}
 
 func (x *ListFanCardsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[45]
+	mi := &file_api_space_service_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2801,7 +2885,7 @@ func (x *ListFanCardsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFanCardsResponse.ProtoReflect.Descriptor instead.
 func (*ListFanCardsResponse) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{45}
+	return file_api_space_service_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ListFanCardsResponse) GetCards() []*FanCard {
@@ -2824,13 +2908,14 @@ type SetFanCardRequest struct {
 	Introduction string                 `protobuf:"bytes,2,opt,name=introduction,proto3" json:"introduction,omitempty"`
 	// Only selected follows are shared. An empty list withdraws the card.
 	Artists       []string `protobuf:"bytes,3,rep,name=artists,proto3" json:"artists,omitempty"`
+	AllowFollow   bool     `protobuf:"varint,4,opt,name=allow_follow,json=allowFollow,proto3" json:"allow_follow,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SetFanCardRequest) Reset() {
 	*x = SetFanCardRequest{}
-	mi := &file_api_space_service_proto_msgTypes[46]
+	mi := &file_api_space_service_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2842,7 +2927,7 @@ func (x *SetFanCardRequest) String() string {
 func (*SetFanCardRequest) ProtoMessage() {}
 
 func (x *SetFanCardRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[46]
+	mi := &file_api_space_service_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2855,7 +2940,7 @@ func (x *SetFanCardRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetFanCardRequest.ProtoReflect.Descriptor instead.
 func (*SetFanCardRequest) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{46}
+	return file_api_space_service_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *SetFanCardRequest) GetParent() string {
@@ -2879,6 +2964,13 @@ func (x *SetFanCardRequest) GetArtists() []string {
 	return nil
 }
 
+func (x *SetFanCardRequest) GetAllowFollow() bool {
+	if x != nil {
+		return x.AllowFollow
+	}
+	return false
+}
+
 type SetFanCardResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -2887,7 +2979,7 @@ type SetFanCardResponse struct {
 
 func (x *SetFanCardResponse) Reset() {
 	*x = SetFanCardResponse{}
-	mi := &file_api_space_service_proto_msgTypes[47]
+	mi := &file_api_space_service_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2899,7 +2991,7 @@ func (x *SetFanCardResponse) String() string {
 func (*SetFanCardResponse) ProtoMessage() {}
 
 func (x *SetFanCardResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[47]
+	mi := &file_api_space_service_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2912,7 +3004,103 @@ func (x *SetFanCardResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetFanCardResponse.ProtoReflect.Descriptor instead.
 func (*SetFanCardResponse) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{47}
+	return file_api_space_service_proto_rawDescGZIP(), []int{48}
+}
+
+type SetFanFollowingRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	User          string                 `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
+	Follow        bool                   `protobuf:"varint,3,opt,name=follow,proto3" json:"follow,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetFanFollowingRequest) Reset() {
+	*x = SetFanFollowingRequest{}
+	mi := &file_api_space_service_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetFanFollowingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetFanFollowingRequest) ProtoMessage() {}
+
+func (x *SetFanFollowingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetFanFollowingRequest.ProtoReflect.Descriptor instead.
+func (*SetFanFollowingRequest) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *SetFanFollowingRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SetFanFollowingRequest) GetUser() string {
+	if x != nil {
+		return x.User
+	}
+	return ""
+}
+
+func (x *SetFanFollowingRequest) GetFollow() bool {
+	if x != nil {
+		return x.Follow
+	}
+	return false
+}
+
+type SetFanFollowingResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetFanFollowingResponse) Reset() {
+	*x = SetFanFollowingResponse{}
+	mi := &file_api_space_service_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetFanFollowingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetFanFollowingResponse) ProtoMessage() {}
+
+func (x *SetFanFollowingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_space_service_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetFanFollowingResponse.ProtoReflect.Descriptor instead.
+func (*SetFanFollowingResponse) Descriptor() ([]byte, []int) {
+	return file_api_space_service_proto_rawDescGZIP(), []int{50}
 }
 
 type GetFanProfileRequest struct {
@@ -2926,7 +3114,7 @@ type GetFanProfileRequest struct {
 
 func (x *GetFanProfileRequest) Reset() {
 	*x = GetFanProfileRequest{}
-	mi := &file_api_space_service_proto_msgTypes[48]
+	mi := &file_api_space_service_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2938,7 +3126,7 @@ func (x *GetFanProfileRequest) String() string {
 func (*GetFanProfileRequest) ProtoMessage() {}
 
 func (x *GetFanProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[48]
+	mi := &file_api_space_service_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2951,7 +3139,7 @@ func (x *GetFanProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFanProfileRequest.ProtoReflect.Descriptor instead.
 func (*GetFanProfileRequest) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{48}
+	return file_api_space_service_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *GetFanProfileRequest) GetParent() string {
@@ -2978,7 +3166,7 @@ type FanProfileMember struct {
 
 func (x *FanProfileMember) Reset() {
 	*x = FanProfileMember{}
-	mi := &file_api_space_service_proto_msgTypes[49]
+	mi := &file_api_space_service_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2990,7 +3178,7 @@ func (x *FanProfileMember) String() string {
 func (*FanProfileMember) ProtoMessage() {}
 
 func (x *FanProfileMember) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[49]
+	mi := &file_api_space_service_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3003,7 +3191,7 @@ func (x *FanProfileMember) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FanProfileMember.ProtoReflect.Descriptor instead.
 func (*FanProfileMember) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{49}
+	return file_api_space_service_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *FanProfileMember) GetUser() string {
@@ -3035,7 +3223,7 @@ type FanProfileVisit struct {
 
 func (x *FanProfileVisit) Reset() {
 	*x = FanProfileVisit{}
-	mi := &file_api_space_service_proto_msgTypes[50]
+	mi := &file_api_space_service_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3047,7 +3235,7 @@ func (x *FanProfileVisit) String() string {
 func (*FanProfileVisit) ProtoMessage() {}
 
 func (x *FanProfileVisit) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[50]
+	mi := &file_api_space_service_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3060,7 +3248,7 @@ func (x *FanProfileVisit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FanProfileVisit.ProtoReflect.Descriptor instead.
 func (*FanProfileVisit) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{50}
+	return file_api_space_service_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *FanProfileVisit) GetUid() string {
@@ -3122,7 +3310,7 @@ type FanProfileCount struct {
 
 func (x *FanProfileCount) Reset() {
 	*x = FanProfileCount{}
-	mi := &file_api_space_service_proto_msgTypes[51]
+	mi := &file_api_space_service_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3134,7 +3322,7 @@ func (x *FanProfileCount) String() string {
 func (*FanProfileCount) ProtoMessage() {}
 
 func (x *FanProfileCount) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[51]
+	mi := &file_api_space_service_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3147,7 +3335,7 @@ func (x *FanProfileCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FanProfileCount.ProtoReflect.Descriptor instead.
 func (*FanProfileCount) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{51}
+	return file_api_space_service_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *FanProfileCount) GetName() string {
@@ -3179,7 +3367,7 @@ type FanProfilePeriod struct {
 
 func (x *FanProfilePeriod) Reset() {
 	*x = FanProfilePeriod{}
-	mi := &file_api_space_service_proto_msgTypes[52]
+	mi := &file_api_space_service_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3191,7 +3379,7 @@ func (x *FanProfilePeriod) String() string {
 func (*FanProfilePeriod) ProtoMessage() {}
 
 func (x *FanProfilePeriod) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[52]
+	mi := &file_api_space_service_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3204,7 +3392,7 @@ func (x *FanProfilePeriod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FanProfilePeriod.ProtoReflect.Descriptor instead.
 func (*FanProfilePeriod) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{52}
+	return file_api_space_service_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *FanProfilePeriod) GetYear() string {
@@ -3263,7 +3451,7 @@ type GetFanProfileResponse struct {
 
 func (x *GetFanProfileResponse) Reset() {
 	*x = GetFanProfileResponse{}
-	mi := &file_api_space_service_proto_msgTypes[53]
+	mi := &file_api_space_service_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3275,7 +3463,7 @@ func (x *GetFanProfileResponse) String() string {
 func (*GetFanProfileResponse) ProtoMessage() {}
 
 func (x *GetFanProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[53]
+	mi := &file_api_space_service_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3288,7 +3476,7 @@ func (x *GetFanProfileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFanProfileResponse.ProtoReflect.Descriptor instead.
 func (*GetFanProfileResponse) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{53}
+	return file_api_space_service_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *GetFanProfileResponse) GetMember() *FanProfileMember {
@@ -3337,7 +3525,7 @@ type SetFanProfileSharingRequest struct {
 
 func (x *SetFanProfileSharingRequest) Reset() {
 	*x = SetFanProfileSharingRequest{}
-	mi := &file_api_space_service_proto_msgTypes[54]
+	mi := &file_api_space_service_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3349,7 +3537,7 @@ func (x *SetFanProfileSharingRequest) String() string {
 func (*SetFanProfileSharingRequest) ProtoMessage() {}
 
 func (x *SetFanProfileSharingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[54]
+	mi := &file_api_space_service_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3362,7 +3550,7 @@ func (x *SetFanProfileSharingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetFanProfileSharingRequest.ProtoReflect.Descriptor instead.
 func (*SetFanProfileSharingRequest) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{54}
+	return file_api_space_service_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *SetFanProfileSharingRequest) GetParent() string {
@@ -3387,7 +3575,7 @@ type SetFanProfileSharingResponse struct {
 
 func (x *SetFanProfileSharingResponse) Reset() {
 	*x = SetFanProfileSharingResponse{}
-	mi := &file_api_space_service_proto_msgTypes[55]
+	mi := &file_api_space_service_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3399,7 +3587,7 @@ func (x *SetFanProfileSharingResponse) String() string {
 func (*SetFanProfileSharingResponse) ProtoMessage() {}
 
 func (x *SetFanProfileSharingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[55]
+	mi := &file_api_space_service_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3412,7 +3600,7 @@ func (x *SetFanProfileSharingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetFanProfileSharingResponse.ProtoReflect.Descriptor instead.
 func (*SetFanProfileSharingResponse) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{55}
+	return file_api_space_service_proto_rawDescGZIP(), []int{58}
 }
 
 type GetFanPlansRequest struct {
@@ -3424,7 +3612,7 @@ type GetFanPlansRequest struct {
 
 func (x *GetFanPlansRequest) Reset() {
 	*x = GetFanPlansRequest{}
-	mi := &file_api_space_service_proto_msgTypes[56]
+	mi := &file_api_space_service_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3436,7 +3624,7 @@ func (x *GetFanPlansRequest) String() string {
 func (*GetFanPlansRequest) ProtoMessage() {}
 
 func (x *GetFanPlansRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[56]
+	mi := &file_api_space_service_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3449,7 +3637,7 @@ func (x *GetFanPlansRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFanPlansRequest.ProtoReflect.Descriptor instead.
 func (*GetFanPlansRequest) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{56}
+	return file_api_space_service_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *GetFanPlansRequest) GetParent() string {
@@ -3469,7 +3657,7 @@ type GetFanPlansResponse struct {
 
 func (x *GetFanPlansResponse) Reset() {
 	*x = GetFanPlansResponse{}
-	mi := &file_api_space_service_proto_msgTypes[57]
+	mi := &file_api_space_service_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3481,7 +3669,7 @@ func (x *GetFanPlansResponse) String() string {
 func (*GetFanPlansResponse) ProtoMessage() {}
 
 func (x *GetFanPlansResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[57]
+	mi := &file_api_space_service_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3494,7 +3682,7 @@ func (x *GetFanPlansResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFanPlansResponse.ProtoReflect.Descriptor instead.
 func (*GetFanPlansResponse) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{57}
+	return file_api_space_service_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *GetFanPlansResponse) GetArtists() []string {
@@ -3527,7 +3715,7 @@ type SetFanPlanRequest struct {
 
 func (x *SetFanPlanRequest) Reset() {
 	*x = SetFanPlanRequest{}
-	mi := &file_api_space_service_proto_msgTypes[58]
+	mi := &file_api_space_service_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3539,7 +3727,7 @@ func (x *SetFanPlanRequest) String() string {
 func (*SetFanPlanRequest) ProtoMessage() {}
 
 func (x *SetFanPlanRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[58]
+	mi := &file_api_space_service_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3552,7 +3740,7 @@ func (x *SetFanPlanRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetFanPlanRequest.ProtoReflect.Descriptor instead.
 func (*SetFanPlanRequest) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{58}
+	return file_api_space_service_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *SetFanPlanRequest) GetParent() string {
@@ -3618,7 +3806,7 @@ type SetFanPlanResponse struct {
 
 func (x *SetFanPlanResponse) Reset() {
 	*x = SetFanPlanResponse{}
-	mi := &file_api_space_service_proto_msgTypes[59]
+	mi := &file_api_space_service_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3630,7 +3818,7 @@ func (x *SetFanPlanResponse) String() string {
 func (*SetFanPlanResponse) ProtoMessage() {}
 
 func (x *SetFanPlanResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[59]
+	mi := &file_api_space_service_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3643,7 +3831,7 @@ func (x *SetFanPlanResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetFanPlanResponse.ProtoReflect.Descriptor instead.
 func (*SetFanPlanResponse) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{59}
+	return file_api_space_service_proto_rawDescGZIP(), []int{62}
 }
 
 type ListScheduleCatalogRequest struct {
@@ -3662,7 +3850,7 @@ type ListScheduleCatalogRequest struct {
 
 func (x *ListScheduleCatalogRequest) Reset() {
 	*x = ListScheduleCatalogRequest{}
-	mi := &file_api_space_service_proto_msgTypes[60]
+	mi := &file_api_space_service_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3674,7 +3862,7 @@ func (x *ListScheduleCatalogRequest) String() string {
 func (*ListScheduleCatalogRequest) ProtoMessage() {}
 
 func (x *ListScheduleCatalogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[60]
+	mi := &file_api_space_service_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3687,7 +3875,7 @@ func (x *ListScheduleCatalogRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListScheduleCatalogRequest.ProtoReflect.Descriptor instead.
 func (*ListScheduleCatalogRequest) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{60}
+	return file_api_space_service_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *ListScheduleCatalogRequest) GetParent() string {
@@ -3752,7 +3940,7 @@ type ScheduleCatalogProfile struct {
 
 func (x *ScheduleCatalogProfile) Reset() {
 	*x = ScheduleCatalogProfile{}
-	mi := &file_api_space_service_proto_msgTypes[61]
+	mi := &file_api_space_service_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3764,7 +3952,7 @@ func (x *ScheduleCatalogProfile) String() string {
 func (*ScheduleCatalogProfile) ProtoMessage() {}
 
 func (x *ScheduleCatalogProfile) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[61]
+	mi := &file_api_space_service_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3777,7 +3965,7 @@ func (x *ScheduleCatalogProfile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleCatalogProfile.ProtoReflect.Descriptor instead.
 func (*ScheduleCatalogProfile) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{61}
+	return file_api_space_service_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *ScheduleCatalogProfile) GetKey() string {
@@ -3836,7 +4024,7 @@ type ScheduleCatalogEvent struct {
 
 func (x *ScheduleCatalogEvent) Reset() {
 	*x = ScheduleCatalogEvent{}
-	mi := &file_api_space_service_proto_msgTypes[62]
+	mi := &file_api_space_service_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3848,7 +4036,7 @@ func (x *ScheduleCatalogEvent) String() string {
 func (*ScheduleCatalogEvent) ProtoMessage() {}
 
 func (x *ScheduleCatalogEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[62]
+	mi := &file_api_space_service_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3861,7 +4049,7 @@ func (x *ScheduleCatalogEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleCatalogEvent.ProtoReflect.Descriptor instead.
 func (*ScheduleCatalogEvent) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{62}
+	return file_api_space_service_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *ScheduleCatalogEvent) GetKey() string {
@@ -3968,7 +4156,7 @@ type ListScheduleCatalogResponse struct {
 
 func (x *ListScheduleCatalogResponse) Reset() {
 	*x = ListScheduleCatalogResponse{}
-	mi := &file_api_space_service_proto_msgTypes[63]
+	mi := &file_api_space_service_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3980,7 +4168,7 @@ func (x *ListScheduleCatalogResponse) String() string {
 func (*ListScheduleCatalogResponse) ProtoMessage() {}
 
 func (x *ListScheduleCatalogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[63]
+	mi := &file_api_space_service_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3993,7 +4181,7 @@ func (x *ListScheduleCatalogResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListScheduleCatalogResponse.ProtoReflect.Descriptor instead.
 func (*ListScheduleCatalogResponse) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{63}
+	return file_api_space_service_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *ListScheduleCatalogResponse) GetEvents() []*ScheduleCatalogEvent {
@@ -4062,7 +4250,7 @@ type ScheduleDiscussionTopic struct {
 
 func (x *ScheduleDiscussionTopic) Reset() {
 	*x = ScheduleDiscussionTopic{}
-	mi := &file_api_space_service_proto_msgTypes[64]
+	mi := &file_api_space_service_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4074,7 +4262,7 @@ func (x *ScheduleDiscussionTopic) String() string {
 func (*ScheduleDiscussionTopic) ProtoMessage() {}
 
 func (x *ScheduleDiscussionTopic) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[64]
+	mi := &file_api_space_service_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4087,7 +4275,7 @@ func (x *ScheduleDiscussionTopic) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleDiscussionTopic.ProtoReflect.Descriptor instead.
 func (*ScheduleDiscussionTopic) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{64}
+	return file_api_space_service_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *ScheduleDiscussionTopic) GetTag() string {
@@ -4114,7 +4302,7 @@ type ScheduleCatalogYear struct {
 
 func (x *ScheduleCatalogYear) Reset() {
 	*x = ScheduleCatalogYear{}
-	mi := &file_api_space_service_proto_msgTypes[65]
+	mi := &file_api_space_service_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4126,7 +4314,7 @@ func (x *ScheduleCatalogYear) String() string {
 func (*ScheduleCatalogYear) ProtoMessage() {}
 
 func (x *ScheduleCatalogYear) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[65]
+	mi := &file_api_space_service_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4139,7 +4327,7 @@ func (x *ScheduleCatalogYear) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleCatalogYear.ProtoReflect.Descriptor instead.
 func (*ScheduleCatalogYear) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{65}
+	return file_api_space_service_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *ScheduleCatalogYear) GetYear() string {
@@ -4173,7 +4361,7 @@ type ScheduleCatalogStats struct {
 
 func (x *ScheduleCatalogStats) Reset() {
 	*x = ScheduleCatalogStats{}
-	mi := &file_api_space_service_proto_msgTypes[66]
+	mi := &file_api_space_service_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4185,7 +4373,7 @@ func (x *ScheduleCatalogStats) String() string {
 func (*ScheduleCatalogStats) ProtoMessage() {}
 
 func (x *ScheduleCatalogStats) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[66]
+	mi := &file_api_space_service_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4198,7 +4386,7 @@ func (x *ScheduleCatalogStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleCatalogStats.ProtoReflect.Descriptor instead.
 func (*ScheduleCatalogStats) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{66}
+	return file_api_space_service_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *ScheduleCatalogStats) GetEventCount() int32 {
@@ -4276,7 +4464,7 @@ type ScheduleDiscoveryStatus struct {
 
 func (x *ScheduleDiscoveryStatus) Reset() {
 	*x = ScheduleDiscoveryStatus{}
-	mi := &file_api_space_service_proto_msgTypes[67]
+	mi := &file_api_space_service_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4288,7 +4476,7 @@ func (x *ScheduleDiscoveryStatus) String() string {
 func (*ScheduleDiscoveryStatus) ProtoMessage() {}
 
 func (x *ScheduleDiscoveryStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[67]
+	mi := &file_api_space_service_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4301,7 +4489,7 @@ func (x *ScheduleDiscoveryStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleDiscoveryStatus.ProtoReflect.Descriptor instead.
 func (*ScheduleDiscoveryStatus) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{67}
+	return file_api_space_service_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *ScheduleDiscoveryStatus) GetSource() string {
@@ -4341,7 +4529,7 @@ type ListScheduleFeedsRequest struct {
 
 func (x *ListScheduleFeedsRequest) Reset() {
 	*x = ListScheduleFeedsRequest{}
-	mi := &file_api_space_service_proto_msgTypes[68]
+	mi := &file_api_space_service_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4353,7 +4541,7 @@ func (x *ListScheduleFeedsRequest) String() string {
 func (*ListScheduleFeedsRequest) ProtoMessage() {}
 
 func (x *ListScheduleFeedsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[68]
+	mi := &file_api_space_service_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4366,7 +4554,7 @@ func (x *ListScheduleFeedsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListScheduleFeedsRequest.ProtoReflect.Descriptor instead.
 func (*ListScheduleFeedsRequest) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{68}
+	return file_api_space_service_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *ListScheduleFeedsRequest) GetParent() string {
@@ -4392,7 +4580,7 @@ type ScheduleFeed struct {
 
 func (x *ScheduleFeed) Reset() {
 	*x = ScheduleFeed{}
-	mi := &file_api_space_service_proto_msgTypes[69]
+	mi := &file_api_space_service_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4404,7 +4592,7 @@ func (x *ScheduleFeed) String() string {
 func (*ScheduleFeed) ProtoMessage() {}
 
 func (x *ScheduleFeed) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[69]
+	mi := &file_api_space_service_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4417,7 +4605,7 @@ func (x *ScheduleFeed) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleFeed.ProtoReflect.Descriptor instead.
 func (*ScheduleFeed) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{69}
+	return file_api_space_service_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *ScheduleFeed) GetSource() string {
@@ -4496,7 +4684,7 @@ type ScheduleFeedItem struct {
 
 func (x *ScheduleFeedItem) Reset() {
 	*x = ScheduleFeedItem{}
-	mi := &file_api_space_service_proto_msgTypes[70]
+	mi := &file_api_space_service_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4508,7 +4696,7 @@ func (x *ScheduleFeedItem) String() string {
 func (*ScheduleFeedItem) ProtoMessage() {}
 
 func (x *ScheduleFeedItem) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[70]
+	mi := &file_api_space_service_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4521,7 +4709,7 @@ func (x *ScheduleFeedItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleFeedItem.ProtoReflect.Descriptor instead.
 func (*ScheduleFeedItem) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{70}
+	return file_api_space_service_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *ScheduleFeedItem) GetTitle() string {
@@ -4617,7 +4805,7 @@ type ListScheduleFeedsResponse struct {
 
 func (x *ListScheduleFeedsResponse) Reset() {
 	*x = ListScheduleFeedsResponse{}
-	mi := &file_api_space_service_proto_msgTypes[71]
+	mi := &file_api_space_service_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4629,7 +4817,7 @@ func (x *ListScheduleFeedsResponse) String() string {
 func (*ListScheduleFeedsResponse) ProtoMessage() {}
 
 func (x *ListScheduleFeedsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[71]
+	mi := &file_api_space_service_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4642,7 +4830,7 @@ func (x *ListScheduleFeedsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListScheduleFeedsResponse.ProtoReflect.Descriptor instead.
 func (*ListScheduleFeedsResponse) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{71}
+	return file_api_space_service_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *ListScheduleFeedsResponse) GetFeeds() []*ScheduleFeed {
@@ -4663,7 +4851,7 @@ type SetScheduleFeedRequest struct {
 
 func (x *SetScheduleFeedRequest) Reset() {
 	*x = SetScheduleFeedRequest{}
-	mi := &file_api_space_service_proto_msgTypes[72]
+	mi := &file_api_space_service_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4675,7 +4863,7 @@ func (x *SetScheduleFeedRequest) String() string {
 func (*SetScheduleFeedRequest) ProtoMessage() {}
 
 func (x *SetScheduleFeedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[72]
+	mi := &file_api_space_service_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4688,7 +4876,7 @@ func (x *SetScheduleFeedRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetScheduleFeedRequest.ProtoReflect.Descriptor instead.
 func (*SetScheduleFeedRequest) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{72}
+	return file_api_space_service_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *SetScheduleFeedRequest) GetParent() string {
@@ -4720,7 +4908,7 @@ type SetScheduleFeedResponse struct {
 
 func (x *SetScheduleFeedResponse) Reset() {
 	*x = SetScheduleFeedResponse{}
-	mi := &file_api_space_service_proto_msgTypes[73]
+	mi := &file_api_space_service_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4732,7 +4920,7 @@ func (x *SetScheduleFeedResponse) String() string {
 func (*SetScheduleFeedResponse) ProtoMessage() {}
 
 func (x *SetScheduleFeedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[73]
+	mi := &file_api_space_service_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4745,7 +4933,7 @@ func (x *SetScheduleFeedResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetScheduleFeedResponse.ProtoReflect.Descriptor instead.
 func (*SetScheduleFeedResponse) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{73}
+	return file_api_space_service_proto_rawDescGZIP(), []int{76}
 }
 
 type ScheduleArchiveProgress struct {
@@ -4765,7 +4953,7 @@ type ScheduleArchiveProgress struct {
 
 func (x *ScheduleArchiveProgress) Reset() {
 	*x = ScheduleArchiveProgress{}
-	mi := &file_api_space_service_proto_msgTypes[74]
+	mi := &file_api_space_service_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4777,7 +4965,7 @@ func (x *ScheduleArchiveProgress) String() string {
 func (*ScheduleArchiveProgress) ProtoMessage() {}
 
 func (x *ScheduleArchiveProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[74]
+	mi := &file_api_space_service_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4790,7 +4978,7 @@ func (x *ScheduleArchiveProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleArchiveProgress.ProtoReflect.Descriptor instead.
 func (*ScheduleArchiveProgress) Descriptor() ([]byte, []int) {
-	return file_api_space_service_proto_rawDescGZIP(), []int{74}
+	return file_api_space_service_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *ScheduleArchiveProgress) GetStatus() string {
@@ -4872,7 +5060,7 @@ type Space_Icon struct {
 
 func (x *Space_Icon) Reset() {
 	*x = Space_Icon{}
-	mi := &file_api_space_service_proto_msgTypes[75]
+	mi := &file_api_space_service_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4884,7 +5072,7 @@ func (x *Space_Icon) String() string {
 func (*Space_Icon) ProtoMessage() {}
 
 func (x *Space_Icon) ProtoReflect() protoreflect.Message {
-	mi := &file_api_space_service_proto_msgTypes[75]
+	mi := &file_api_space_service_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5142,20 +5330,34 @@ const file_api_space_service_proto_rawDesc = "" +
 	"\x04user\x18\x04 \x01(\tR\x04user\"\x19\n" +
 	"\x17UpdateFanMeetupResponse\"-\n" +
 	"\x13ListFanCardsRequest\x12\x16\n" +
-	"\x06parent\x18\x01 \x01(\tR\x06parent\"\xa3\x01\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\"\xde\x02\n" +
 	"\aFanCard\x123\n" +
 	"\x06member\x18\x01 \x01(\v2\x1b.memos.api.FanProfileMemberR\x06member\x12\"\n" +
 	"\fintroduction\x18\x02 \x01(\tR\fintroduction\x12\x18\n" +
 	"\aartists\x18\x03 \x03(\tR\aartists\x12%\n" +
-	"\x0ecommon_artists\x18\x04 \x03(\tR\rcommonArtists\"^\n" +
+	"\x0ecommon_artists\x18\x04 \x03(\tR\rcommonArtists\x12!\n" +
+	"\fallow_follow\x18\x05 \x01(\bR\vallowFollow\x12!\n" +
+	"\fis_following\x18\x06 \x01(\bR\visFollowing\x12A\n" +
+	"\x0fshared_concerts\x18\a \x03(\v2\x18.memos.api.SharedConcertR\x0esharedConcerts\x120\n" +
+	"\x14shared_concert_count\x18\b \x01(\x05R\x12sharedConcertCount\"D\n" +
+	"\rSharedConcert\x12\x14\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x12\x1d\n" +
+	"\n" +
+	"start_time\x18\x02 \x01(\tR\tstartTime\"^\n" +
 	"\x14ListFanCardsResponse\x12(\n" +
 	"\x05cards\x18\x01 \x03(\v2\x12.memos.api.FanCardR\x05cards\x12\x1c\n" +
-	"\tfollowing\x18\x02 \x03(\tR\tfollowing\"i\n" +
+	"\tfollowing\x18\x02 \x03(\tR\tfollowing\"\x8c\x01\n" +
 	"\x11SetFanCardRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\"\n" +
 	"\fintroduction\x18\x02 \x01(\tR\fintroduction\x12\x18\n" +
-	"\aartists\x18\x03 \x03(\tR\aartists\"\x14\n" +
-	"\x12SetFanCardResponse\"B\n" +
+	"\aartists\x18\x03 \x03(\tR\aartists\x12!\n" +
+	"\fallow_follow\x18\x04 \x01(\bR\vallowFollow\"\x14\n" +
+	"\x12SetFanCardResponse\"\\\n" +
+	"\x16SetFanFollowingRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x12\n" +
+	"\x04user\x18\x02 \x01(\tR\x04user\x12\x16\n" +
+	"\x06follow\x18\x03 \x01(\bR\x06follow\"\x19\n" +
+	"\x17SetFanFollowingResponse\"B\n" +
 	"\x14GetFanProfileRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x12\n" +
 	"\x04user\x18\x02 \x01(\tR\x04user\"B\n" +
@@ -5329,7 +5531,7 @@ const file_api_space_service_proto_rawDesc = "" +
 	"next_check\x18\a \x01(\tR\tnextCheck\x12'\n" +
 	"\x0fpending_retries\x18\b \x01(\x05R\x0ependingRetries\x12\x1d\n" +
 	"\n" +
-	"pages_read\x18\t \x01(\x05R\tpagesRead2\xd1%\n" +
+	"pages_read\x18\t \x01(\x05R\tpagesRead2\xdc&\n" +
 	"\fSpaceService\x12\x94\x01\n" +
 	"\x13ListScheduleCatalog\x12%.memos.api.ListScheduleCatalogRequest\x1a&.memos.api.ListScheduleCatalogResponse\".\x82\xd3\xe4\x93\x02(\x12&/api/{parent=spaces/*}/scheduleCatalog\x12\x8c\x01\n" +
 	"\x11ListScheduleFeeds\x12#.memos.api.ListScheduleFeedsRequest\x1a$.memos.api.ListScheduleFeedsResponse\",\x82\xd3\xe4\x93\x02&\x12$/api/{parent=spaces/*}/scheduleFeeds\x12\x89\x01\n" +
@@ -5339,7 +5541,8 @@ const file_api_space_service_proto_rawDesc = "" +
 	"\x0fUpdateFanMeetup\x12!.memos.api.UpdateFanMeetupRequest\x1a\".memos.api.UpdateFanMeetupResponse\"6\x82\xd3\xe4\x93\x020:\x01*\"+/api/{parent=spaces/*}/fanMeetups/{uid}:act\x12x\n" +
 	"\fListFanCards\x12\x1e.memos.api.ListFanCardsRequest\x1a\x1f.memos.api.ListFanCardsResponse\"'\x82\xd3\xe4\x93\x02!\x12\x1f/api/{parent=spaces/*}/fanCards\x12u\n" +
 	"\n" +
-	"SetFanCard\x12\x1c.memos.api.SetFanCardRequest\x1a\x1d.memos.api.SetFanCardResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/{parent=spaces/*}/fanCards\x12}\n" +
+	"SetFanCard\x12\x1c.memos.api.SetFanCardRequest\x1a\x1d.memos.api.SetFanCardResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/{parent=spaces/*}/fanCards\x12\x88\x01\n" +
+	"\x0fSetFanFollowing\x12!.memos.api.SetFanFollowingRequest\x1a\".memos.api.SetFanFollowingResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/api/{parent=spaces/*}/fanFollowing\x12}\n" +
 	"\rGetFanProfile\x12\x1f.memos.api.GetFanProfileRequest\x1a .memos.api.GetFanProfileResponse\")\x82\xd3\xe4\x93\x02#\x12!/api/{parent=spaces/*}/fanProfile\x12\x9b\x01\n" +
 	"\x14SetFanProfileSharing\x12&.memos.api.SetFanProfileSharingRequest\x1a'.memos.api.SetFanProfileSharingResponse\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/api/{parent=spaces/*}/fanProfile:share\x12u\n" +
 	"\vGetFanPlans\x12\x1d.memos.api.GetFanPlansRequest\x1a\x1e.memos.api.GetFanPlansResponse\"'\x82\xd3\xe4\x93\x02!\x12\x1f/api/{parent=spaces/*}/fanPlans\x12u\n" +
@@ -5385,7 +5588,7 @@ func file_api_space_service_proto_rawDescGZIP() []byte {
 }
 
 var file_api_space_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_api_space_service_proto_msgTypes = make([]protoimpl.MessageInfo, 77)
+var file_api_space_service_proto_msgTypes = make([]protoimpl.MessageInfo, 80)
 var file_api_space_service_proto_goTypes = []any{
 	(SpaceMember_Role)(0),                    // 0: memos.api.SpaceMember.Role
 	(*Space)(nil),                            // 1: memos.api.Space
@@ -5433,52 +5636,55 @@ var file_api_space_service_proto_goTypes = []any{
 	(*UpdateFanMeetupResponse)(nil),          // 43: memos.api.UpdateFanMeetupResponse
 	(*ListFanCardsRequest)(nil),              // 44: memos.api.ListFanCardsRequest
 	(*FanCard)(nil),                          // 45: memos.api.FanCard
-	(*ListFanCardsResponse)(nil),             // 46: memos.api.ListFanCardsResponse
-	(*SetFanCardRequest)(nil),                // 47: memos.api.SetFanCardRequest
-	(*SetFanCardResponse)(nil),               // 48: memos.api.SetFanCardResponse
-	(*GetFanProfileRequest)(nil),             // 49: memos.api.GetFanProfileRequest
-	(*FanProfileMember)(nil),                 // 50: memos.api.FanProfileMember
-	(*FanProfileVisit)(nil),                  // 51: memos.api.FanProfileVisit
-	(*FanProfileCount)(nil),                  // 52: memos.api.FanProfileCount
-	(*FanProfilePeriod)(nil),                 // 53: memos.api.FanProfilePeriod
-	(*GetFanProfileResponse)(nil),            // 54: memos.api.GetFanProfileResponse
-	(*SetFanProfileSharingRequest)(nil),      // 55: memos.api.SetFanProfileSharingRequest
-	(*SetFanProfileSharingResponse)(nil),     // 56: memos.api.SetFanProfileSharingResponse
-	(*GetFanPlansRequest)(nil),               // 57: memos.api.GetFanPlansRequest
-	(*GetFanPlansResponse)(nil),              // 58: memos.api.GetFanPlansResponse
-	(*SetFanPlanRequest)(nil),                // 59: memos.api.SetFanPlanRequest
-	(*SetFanPlanResponse)(nil),               // 60: memos.api.SetFanPlanResponse
-	(*ListScheduleCatalogRequest)(nil),       // 61: memos.api.ListScheduleCatalogRequest
-	(*ScheduleCatalogProfile)(nil),           // 62: memos.api.ScheduleCatalogProfile
-	(*ScheduleCatalogEvent)(nil),             // 63: memos.api.ScheduleCatalogEvent
-	(*ListScheduleCatalogResponse)(nil),      // 64: memos.api.ListScheduleCatalogResponse
-	(*ScheduleDiscussionTopic)(nil),          // 65: memos.api.ScheduleDiscussionTopic
-	(*ScheduleCatalogYear)(nil),              // 66: memos.api.ScheduleCatalogYear
-	(*ScheduleCatalogStats)(nil),             // 67: memos.api.ScheduleCatalogStats
-	(*ScheduleDiscoveryStatus)(nil),          // 68: memos.api.ScheduleDiscoveryStatus
-	(*ListScheduleFeedsRequest)(nil),         // 69: memos.api.ListScheduleFeedsRequest
-	(*ScheduleFeed)(nil),                     // 70: memos.api.ScheduleFeed
-	(*ScheduleFeedItem)(nil),                 // 71: memos.api.ScheduleFeedItem
-	(*ListScheduleFeedsResponse)(nil),        // 72: memos.api.ListScheduleFeedsResponse
-	(*SetScheduleFeedRequest)(nil),           // 73: memos.api.SetScheduleFeedRequest
-	(*SetScheduleFeedResponse)(nil),          // 74: memos.api.SetScheduleFeedResponse
-	(*ScheduleArchiveProgress)(nil),          // 75: memos.api.ScheduleArchiveProgress
-	(*Space_Icon)(nil),                       // 76: memos.api.Space.Icon
-	nil,                                      // 77: memos.api.GetFanPlansResponse.AttendanceEntry
-	(*fieldmaskpb.FieldMask)(nil),            // 78: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),                    // 79: google.protobuf.Empty
+	(*SharedConcert)(nil),                    // 46: memos.api.SharedConcert
+	(*ListFanCardsResponse)(nil),             // 47: memos.api.ListFanCardsResponse
+	(*SetFanCardRequest)(nil),                // 48: memos.api.SetFanCardRequest
+	(*SetFanCardResponse)(nil),               // 49: memos.api.SetFanCardResponse
+	(*SetFanFollowingRequest)(nil),           // 50: memos.api.SetFanFollowingRequest
+	(*SetFanFollowingResponse)(nil),          // 51: memos.api.SetFanFollowingResponse
+	(*GetFanProfileRequest)(nil),             // 52: memos.api.GetFanProfileRequest
+	(*FanProfileMember)(nil),                 // 53: memos.api.FanProfileMember
+	(*FanProfileVisit)(nil),                  // 54: memos.api.FanProfileVisit
+	(*FanProfileCount)(nil),                  // 55: memos.api.FanProfileCount
+	(*FanProfilePeriod)(nil),                 // 56: memos.api.FanProfilePeriod
+	(*GetFanProfileResponse)(nil),            // 57: memos.api.GetFanProfileResponse
+	(*SetFanProfileSharingRequest)(nil),      // 58: memos.api.SetFanProfileSharingRequest
+	(*SetFanProfileSharingResponse)(nil),     // 59: memos.api.SetFanProfileSharingResponse
+	(*GetFanPlansRequest)(nil),               // 60: memos.api.GetFanPlansRequest
+	(*GetFanPlansResponse)(nil),              // 61: memos.api.GetFanPlansResponse
+	(*SetFanPlanRequest)(nil),                // 62: memos.api.SetFanPlanRequest
+	(*SetFanPlanResponse)(nil),               // 63: memos.api.SetFanPlanResponse
+	(*ListScheduleCatalogRequest)(nil),       // 64: memos.api.ListScheduleCatalogRequest
+	(*ScheduleCatalogProfile)(nil),           // 65: memos.api.ScheduleCatalogProfile
+	(*ScheduleCatalogEvent)(nil),             // 66: memos.api.ScheduleCatalogEvent
+	(*ListScheduleCatalogResponse)(nil),      // 67: memos.api.ListScheduleCatalogResponse
+	(*ScheduleDiscussionTopic)(nil),          // 68: memos.api.ScheduleDiscussionTopic
+	(*ScheduleCatalogYear)(nil),              // 69: memos.api.ScheduleCatalogYear
+	(*ScheduleCatalogStats)(nil),             // 70: memos.api.ScheduleCatalogStats
+	(*ScheduleDiscoveryStatus)(nil),          // 71: memos.api.ScheduleDiscoveryStatus
+	(*ListScheduleFeedsRequest)(nil),         // 72: memos.api.ListScheduleFeedsRequest
+	(*ScheduleFeed)(nil),                     // 73: memos.api.ScheduleFeed
+	(*ScheduleFeedItem)(nil),                 // 74: memos.api.ScheduleFeedItem
+	(*ListScheduleFeedsResponse)(nil),        // 75: memos.api.ListScheduleFeedsResponse
+	(*SetScheduleFeedRequest)(nil),           // 76: memos.api.SetScheduleFeedRequest
+	(*SetScheduleFeedResponse)(nil),          // 77: memos.api.SetScheduleFeedResponse
+	(*ScheduleArchiveProgress)(nil),          // 78: memos.api.ScheduleArchiveProgress
+	(*Space_Icon)(nil),                       // 79: memos.api.Space.Icon
+	nil,                                      // 80: memos.api.GetFanPlansResponse.AttendanceEntry
+	(*fieldmaskpb.FieldMask)(nil),            // 81: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),                    // 82: google.protobuf.Empty
 }
 var file_api_space_service_proto_depIdxs = []int32{
-	76, // 0: memos.api.Space.icon:type_name -> memos.api.Space.Icon
+	79, // 0: memos.api.Space.icon:type_name -> memos.api.Space.Icon
 	0,  // 1: memos.api.Space.current_user_role:type_name -> memos.api.SpaceMember.Role
 	1,  // 2: memos.api.ListSpacesResponse.spaces:type_name -> memos.api.Space
 	1,  // 3: memos.api.CreateSpaceRequest.space:type_name -> memos.api.Space
 	1,  // 4: memos.api.UpdateSpaceRequest.space:type_name -> memos.api.Space
-	78, // 5: memos.api.UpdateSpaceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	81, // 5: memos.api.UpdateSpaceRequest.update_mask:type_name -> google.protobuf.FieldMask
 	0,  // 6: memos.api.SpaceMember.role:type_name -> memos.api.SpaceMember.Role
 	8,  // 7: memos.api.ListSpaceMembersResponse.space_members:type_name -> memos.api.SpaceMember
 	8,  // 8: memos.api.UpdateSpaceMemberRequest.space_member:type_name -> memos.api.SpaceMember
-	78, // 9: memos.api.UpdateSpaceMemberRequest.update_mask:type_name -> google.protobuf.FieldMask
+	81, // 9: memos.api.UpdateSpaceMemberRequest.update_mask:type_name -> google.protobuf.FieldMask
 	0,  // 10: memos.api.SpaceInvitation.role:type_name -> memos.api.SpaceMember.Role
 	1,  // 11: memos.api.SpaceInvitation.space:type_name -> memos.api.Space
 	14, // 12: memos.api.ListSpaceInvitationsResponse.space_invitations:type_name -> memos.api.SpaceInvitation
@@ -5488,104 +5694,107 @@ var file_api_space_service_proto_depIdxs = []int32{
 	24, // 16: memos.api.CreateScheduleEventRequest.event:type_name -> memos.api.ScheduleEvent
 	24, // 17: memos.api.UpdateScheduleEventRequest.event:type_name -> memos.api.ScheduleEvent
 	31, // 18: memos.api.ListScheduleNoticesResponse.notices:type_name -> memos.api.ScheduleNotice
-	50, // 19: memos.api.FanCard.member:type_name -> memos.api.FanProfileMember
-	45, // 20: memos.api.ListFanCardsResponse.cards:type_name -> memos.api.FanCard
-	52, // 21: memos.api.FanProfilePeriod.performances:type_name -> memos.api.FanProfileCount
-	52, // 22: memos.api.FanProfilePeriod.checkins:type_name -> memos.api.FanProfileCount
-	50, // 23: memos.api.GetFanProfileResponse.member:type_name -> memos.api.FanProfileMember
-	53, // 24: memos.api.GetFanProfileResponse.periods:type_name -> memos.api.FanProfilePeriod
-	51, // 25: memos.api.GetFanProfileResponse.visits:type_name -> memos.api.FanProfileVisit
-	50, // 26: memos.api.GetFanProfileResponse.shared_members:type_name -> memos.api.FanProfileMember
-	77, // 27: memos.api.GetFanPlansResponse.attendance:type_name -> memos.api.GetFanPlansResponse.AttendanceEntry
-	71, // 28: memos.api.ScheduleCatalogEvent.item:type_name -> memos.api.ScheduleFeedItem
-	62, // 29: memos.api.ScheduleCatalogEvent.artists:type_name -> memos.api.ScheduleCatalogProfile
-	62, // 30: memos.api.ScheduleCatalogEvent.venue:type_name -> memos.api.ScheduleCatalogProfile
-	63, // 31: memos.api.ListScheduleCatalogResponse.events:type_name -> memos.api.ScheduleCatalogEvent
-	62, // 32: memos.api.ListScheduleCatalogResponse.profiles:type_name -> memos.api.ScheduleCatalogProfile
-	68, // 33: memos.api.ListScheduleCatalogResponse.discovery:type_name -> memos.api.ScheduleDiscoveryStatus
-	75, // 34: memos.api.ListScheduleCatalogResponse.archive:type_name -> memos.api.ScheduleArchiveProgress
-	67, // 35: memos.api.ListScheduleCatalogResponse.stats:type_name -> memos.api.ScheduleCatalogStats
-	65, // 36: memos.api.ListScheduleCatalogResponse.topics:type_name -> memos.api.ScheduleDiscussionTopic
-	66, // 37: memos.api.ScheduleCatalogStats.years:type_name -> memos.api.ScheduleCatalogYear
-	62, // 38: memos.api.ScheduleCatalogStats.top_artists:type_name -> memos.api.ScheduleCatalogProfile
-	62, // 39: memos.api.ScheduleCatalogStats.top_venues:type_name -> memos.api.ScheduleCatalogProfile
-	71, // 40: memos.api.ScheduleFeed.items:type_name -> memos.api.ScheduleFeedItem
-	70, // 41: memos.api.ListScheduleFeedsResponse.feeds:type_name -> memos.api.ScheduleFeed
-	61, // 42: memos.api.SpaceService.ListScheduleCatalog:input_type -> memos.api.ListScheduleCatalogRequest
-	69, // 43: memos.api.SpaceService.ListScheduleFeeds:input_type -> memos.api.ListScheduleFeedsRequest
-	73, // 44: memos.api.SpaceService.SetScheduleFeed:input_type -> memos.api.SetScheduleFeedRequest
-	38, // 45: memos.api.SpaceService.ReserveFanMeetup:input_type -> memos.api.ReserveFanMeetupRequest
-	40, // 46: memos.api.SpaceService.GetFanMeetup:input_type -> memos.api.GetFanMeetupRequest
-	42, // 47: memos.api.SpaceService.UpdateFanMeetup:input_type -> memos.api.UpdateFanMeetupRequest
-	44, // 48: memos.api.SpaceService.ListFanCards:input_type -> memos.api.ListFanCardsRequest
-	47, // 49: memos.api.SpaceService.SetFanCard:input_type -> memos.api.SetFanCardRequest
-	49, // 50: memos.api.SpaceService.GetFanProfile:input_type -> memos.api.GetFanProfileRequest
-	55, // 51: memos.api.SpaceService.SetFanProfileSharing:input_type -> memos.api.SetFanProfileSharingRequest
-	57, // 52: memos.api.SpaceService.GetFanPlans:input_type -> memos.api.GetFanPlansRequest
-	59, // 53: memos.api.SpaceService.SetFanPlan:input_type -> memos.api.SetFanPlanRequest
-	29, // 54: memos.api.SpaceService.SetScheduleReminder:input_type -> memos.api.SetScheduleReminderRequest
-	32, // 55: memos.api.SpaceService.ListScheduleNotices:input_type -> memos.api.ListScheduleNoticesRequest
-	34, // 56: memos.api.SpaceService.ReadScheduleNotices:input_type -> memos.api.ReadScheduleNoticesRequest
-	36, // 57: memos.api.SpaceService.SetSchedulePush:input_type -> memos.api.SetSchedulePushRequest
-	25, // 58: memos.api.SpaceService.ListScheduleEvents:input_type -> memos.api.ListScheduleEventsRequest
-	27, // 59: memos.api.SpaceService.CreateScheduleEvent:input_type -> memos.api.CreateScheduleEventRequest
-	28, // 60: memos.api.SpaceService.UpdateScheduleEvent:input_type -> memos.api.UpdateScheduleEventRequest
-	2,  // 61: memos.api.SpaceService.ListSpaces:input_type -> memos.api.ListSpacesRequest
-	4,  // 62: memos.api.SpaceService.GetSpace:input_type -> memos.api.GetSpaceRequest
-	5,  // 63: memos.api.SpaceService.CreateSpace:input_type -> memos.api.CreateSpaceRequest
-	6,  // 64: memos.api.SpaceService.UpdateSpace:input_type -> memos.api.UpdateSpaceRequest
-	7,  // 65: memos.api.SpaceService.DeleteSpace:input_type -> memos.api.DeleteSpaceRequest
-	9,  // 66: memos.api.SpaceService.ListSpaceMembers:input_type -> memos.api.ListSpaceMembersRequest
-	11, // 67: memos.api.SpaceService.GetSpaceMember:input_type -> memos.api.GetSpaceMemberRequest
-	12, // 68: memos.api.SpaceService.UpdateSpaceMember:input_type -> memos.api.UpdateSpaceMemberRequest
-	13, // 69: memos.api.SpaceService.DeleteSpaceMember:input_type -> memos.api.DeleteSpaceMemberRequest
-	15, // 70: memos.api.SpaceService.ListSpaceInvitations:input_type -> memos.api.ListSpaceInvitationsRequest
-	17, // 71: memos.api.SpaceService.ListUserSpaceInvitations:input_type -> memos.api.ListUserSpaceInvitationsRequest
-	19, // 72: memos.api.SpaceService.GetSpaceInvitation:input_type -> memos.api.GetSpaceInvitationRequest
-	20, // 73: memos.api.SpaceService.CreateSpaceInvitation:input_type -> memos.api.CreateSpaceInvitationRequest
-	21, // 74: memos.api.SpaceService.DeleteSpaceInvitation:input_type -> memos.api.DeleteSpaceInvitationRequest
-	22, // 75: memos.api.SpaceService.AcceptSpaceInvitation:input_type -> memos.api.AcceptSpaceInvitationRequest
-	23, // 76: memos.api.SpaceService.DeclineSpaceInvitation:input_type -> memos.api.DeclineSpaceInvitationRequest
-	64, // 77: memos.api.SpaceService.ListScheduleCatalog:output_type -> memos.api.ListScheduleCatalogResponse
-	72, // 78: memos.api.SpaceService.ListScheduleFeeds:output_type -> memos.api.ListScheduleFeedsResponse
-	74, // 79: memos.api.SpaceService.SetScheduleFeed:output_type -> memos.api.SetScheduleFeedResponse
-	39, // 80: memos.api.SpaceService.ReserveFanMeetup:output_type -> memos.api.ReserveFanMeetupResponse
-	41, // 81: memos.api.SpaceService.GetFanMeetup:output_type -> memos.api.GetFanMeetupResponse
-	43, // 82: memos.api.SpaceService.UpdateFanMeetup:output_type -> memos.api.UpdateFanMeetupResponse
-	46, // 83: memos.api.SpaceService.ListFanCards:output_type -> memos.api.ListFanCardsResponse
-	48, // 84: memos.api.SpaceService.SetFanCard:output_type -> memos.api.SetFanCardResponse
-	54, // 85: memos.api.SpaceService.GetFanProfile:output_type -> memos.api.GetFanProfileResponse
-	56, // 86: memos.api.SpaceService.SetFanProfileSharing:output_type -> memos.api.SetFanProfileSharingResponse
-	58, // 87: memos.api.SpaceService.GetFanPlans:output_type -> memos.api.GetFanPlansResponse
-	60, // 88: memos.api.SpaceService.SetFanPlan:output_type -> memos.api.SetFanPlanResponse
-	30, // 89: memos.api.SpaceService.SetScheduleReminder:output_type -> memos.api.SetScheduleReminderResponse
-	33, // 90: memos.api.SpaceService.ListScheduleNotices:output_type -> memos.api.ListScheduleNoticesResponse
-	35, // 91: memos.api.SpaceService.ReadScheduleNotices:output_type -> memos.api.ReadScheduleNoticesResponse
-	37, // 92: memos.api.SpaceService.SetSchedulePush:output_type -> memos.api.SetSchedulePushResponse
-	26, // 93: memos.api.SpaceService.ListScheduleEvents:output_type -> memos.api.ListScheduleEventsResponse
-	24, // 94: memos.api.SpaceService.CreateScheduleEvent:output_type -> memos.api.ScheduleEvent
-	24, // 95: memos.api.SpaceService.UpdateScheduleEvent:output_type -> memos.api.ScheduleEvent
-	3,  // 96: memos.api.SpaceService.ListSpaces:output_type -> memos.api.ListSpacesResponse
-	1,  // 97: memos.api.SpaceService.GetSpace:output_type -> memos.api.Space
-	1,  // 98: memos.api.SpaceService.CreateSpace:output_type -> memos.api.Space
-	1,  // 99: memos.api.SpaceService.UpdateSpace:output_type -> memos.api.Space
-	79, // 100: memos.api.SpaceService.DeleteSpace:output_type -> google.protobuf.Empty
-	10, // 101: memos.api.SpaceService.ListSpaceMembers:output_type -> memos.api.ListSpaceMembersResponse
-	8,  // 102: memos.api.SpaceService.GetSpaceMember:output_type -> memos.api.SpaceMember
-	8,  // 103: memos.api.SpaceService.UpdateSpaceMember:output_type -> memos.api.SpaceMember
-	79, // 104: memos.api.SpaceService.DeleteSpaceMember:output_type -> google.protobuf.Empty
-	16, // 105: memos.api.SpaceService.ListSpaceInvitations:output_type -> memos.api.ListSpaceInvitationsResponse
-	18, // 106: memos.api.SpaceService.ListUserSpaceInvitations:output_type -> memos.api.ListUserSpaceInvitationsResponse
-	14, // 107: memos.api.SpaceService.GetSpaceInvitation:output_type -> memos.api.SpaceInvitation
-	14, // 108: memos.api.SpaceService.CreateSpaceInvitation:output_type -> memos.api.SpaceInvitation
-	79, // 109: memos.api.SpaceService.DeleteSpaceInvitation:output_type -> google.protobuf.Empty
-	8,  // 110: memos.api.SpaceService.AcceptSpaceInvitation:output_type -> memos.api.SpaceMember
-	79, // 111: memos.api.SpaceService.DeclineSpaceInvitation:output_type -> google.protobuf.Empty
-	77, // [77:112] is the sub-list for method output_type
-	42, // [42:77] is the sub-list for method input_type
-	42, // [42:42] is the sub-list for extension type_name
-	42, // [42:42] is the sub-list for extension extendee
-	0,  // [0:42] is the sub-list for field type_name
+	53, // 19: memos.api.FanCard.member:type_name -> memos.api.FanProfileMember
+	46, // 20: memos.api.FanCard.shared_concerts:type_name -> memos.api.SharedConcert
+	45, // 21: memos.api.ListFanCardsResponse.cards:type_name -> memos.api.FanCard
+	55, // 22: memos.api.FanProfilePeriod.performances:type_name -> memos.api.FanProfileCount
+	55, // 23: memos.api.FanProfilePeriod.checkins:type_name -> memos.api.FanProfileCount
+	53, // 24: memos.api.GetFanProfileResponse.member:type_name -> memos.api.FanProfileMember
+	56, // 25: memos.api.GetFanProfileResponse.periods:type_name -> memos.api.FanProfilePeriod
+	54, // 26: memos.api.GetFanProfileResponse.visits:type_name -> memos.api.FanProfileVisit
+	53, // 27: memos.api.GetFanProfileResponse.shared_members:type_name -> memos.api.FanProfileMember
+	80, // 28: memos.api.GetFanPlansResponse.attendance:type_name -> memos.api.GetFanPlansResponse.AttendanceEntry
+	74, // 29: memos.api.ScheduleCatalogEvent.item:type_name -> memos.api.ScheduleFeedItem
+	65, // 30: memos.api.ScheduleCatalogEvent.artists:type_name -> memos.api.ScheduleCatalogProfile
+	65, // 31: memos.api.ScheduleCatalogEvent.venue:type_name -> memos.api.ScheduleCatalogProfile
+	66, // 32: memos.api.ListScheduleCatalogResponse.events:type_name -> memos.api.ScheduleCatalogEvent
+	65, // 33: memos.api.ListScheduleCatalogResponse.profiles:type_name -> memos.api.ScheduleCatalogProfile
+	71, // 34: memos.api.ListScheduleCatalogResponse.discovery:type_name -> memos.api.ScheduleDiscoveryStatus
+	78, // 35: memos.api.ListScheduleCatalogResponse.archive:type_name -> memos.api.ScheduleArchiveProgress
+	70, // 36: memos.api.ListScheduleCatalogResponse.stats:type_name -> memos.api.ScheduleCatalogStats
+	68, // 37: memos.api.ListScheduleCatalogResponse.topics:type_name -> memos.api.ScheduleDiscussionTopic
+	69, // 38: memos.api.ScheduleCatalogStats.years:type_name -> memos.api.ScheduleCatalogYear
+	65, // 39: memos.api.ScheduleCatalogStats.top_artists:type_name -> memos.api.ScheduleCatalogProfile
+	65, // 40: memos.api.ScheduleCatalogStats.top_venues:type_name -> memos.api.ScheduleCatalogProfile
+	74, // 41: memos.api.ScheduleFeed.items:type_name -> memos.api.ScheduleFeedItem
+	73, // 42: memos.api.ListScheduleFeedsResponse.feeds:type_name -> memos.api.ScheduleFeed
+	64, // 43: memos.api.SpaceService.ListScheduleCatalog:input_type -> memos.api.ListScheduleCatalogRequest
+	72, // 44: memos.api.SpaceService.ListScheduleFeeds:input_type -> memos.api.ListScheduleFeedsRequest
+	76, // 45: memos.api.SpaceService.SetScheduleFeed:input_type -> memos.api.SetScheduleFeedRequest
+	38, // 46: memos.api.SpaceService.ReserveFanMeetup:input_type -> memos.api.ReserveFanMeetupRequest
+	40, // 47: memos.api.SpaceService.GetFanMeetup:input_type -> memos.api.GetFanMeetupRequest
+	42, // 48: memos.api.SpaceService.UpdateFanMeetup:input_type -> memos.api.UpdateFanMeetupRequest
+	44, // 49: memos.api.SpaceService.ListFanCards:input_type -> memos.api.ListFanCardsRequest
+	48, // 50: memos.api.SpaceService.SetFanCard:input_type -> memos.api.SetFanCardRequest
+	50, // 51: memos.api.SpaceService.SetFanFollowing:input_type -> memos.api.SetFanFollowingRequest
+	52, // 52: memos.api.SpaceService.GetFanProfile:input_type -> memos.api.GetFanProfileRequest
+	58, // 53: memos.api.SpaceService.SetFanProfileSharing:input_type -> memos.api.SetFanProfileSharingRequest
+	60, // 54: memos.api.SpaceService.GetFanPlans:input_type -> memos.api.GetFanPlansRequest
+	62, // 55: memos.api.SpaceService.SetFanPlan:input_type -> memos.api.SetFanPlanRequest
+	29, // 56: memos.api.SpaceService.SetScheduleReminder:input_type -> memos.api.SetScheduleReminderRequest
+	32, // 57: memos.api.SpaceService.ListScheduleNotices:input_type -> memos.api.ListScheduleNoticesRequest
+	34, // 58: memos.api.SpaceService.ReadScheduleNotices:input_type -> memos.api.ReadScheduleNoticesRequest
+	36, // 59: memos.api.SpaceService.SetSchedulePush:input_type -> memos.api.SetSchedulePushRequest
+	25, // 60: memos.api.SpaceService.ListScheduleEvents:input_type -> memos.api.ListScheduleEventsRequest
+	27, // 61: memos.api.SpaceService.CreateScheduleEvent:input_type -> memos.api.CreateScheduleEventRequest
+	28, // 62: memos.api.SpaceService.UpdateScheduleEvent:input_type -> memos.api.UpdateScheduleEventRequest
+	2,  // 63: memos.api.SpaceService.ListSpaces:input_type -> memos.api.ListSpacesRequest
+	4,  // 64: memos.api.SpaceService.GetSpace:input_type -> memos.api.GetSpaceRequest
+	5,  // 65: memos.api.SpaceService.CreateSpace:input_type -> memos.api.CreateSpaceRequest
+	6,  // 66: memos.api.SpaceService.UpdateSpace:input_type -> memos.api.UpdateSpaceRequest
+	7,  // 67: memos.api.SpaceService.DeleteSpace:input_type -> memos.api.DeleteSpaceRequest
+	9,  // 68: memos.api.SpaceService.ListSpaceMembers:input_type -> memos.api.ListSpaceMembersRequest
+	11, // 69: memos.api.SpaceService.GetSpaceMember:input_type -> memos.api.GetSpaceMemberRequest
+	12, // 70: memos.api.SpaceService.UpdateSpaceMember:input_type -> memos.api.UpdateSpaceMemberRequest
+	13, // 71: memos.api.SpaceService.DeleteSpaceMember:input_type -> memos.api.DeleteSpaceMemberRequest
+	15, // 72: memos.api.SpaceService.ListSpaceInvitations:input_type -> memos.api.ListSpaceInvitationsRequest
+	17, // 73: memos.api.SpaceService.ListUserSpaceInvitations:input_type -> memos.api.ListUserSpaceInvitationsRequest
+	19, // 74: memos.api.SpaceService.GetSpaceInvitation:input_type -> memos.api.GetSpaceInvitationRequest
+	20, // 75: memos.api.SpaceService.CreateSpaceInvitation:input_type -> memos.api.CreateSpaceInvitationRequest
+	21, // 76: memos.api.SpaceService.DeleteSpaceInvitation:input_type -> memos.api.DeleteSpaceInvitationRequest
+	22, // 77: memos.api.SpaceService.AcceptSpaceInvitation:input_type -> memos.api.AcceptSpaceInvitationRequest
+	23, // 78: memos.api.SpaceService.DeclineSpaceInvitation:input_type -> memos.api.DeclineSpaceInvitationRequest
+	67, // 79: memos.api.SpaceService.ListScheduleCatalog:output_type -> memos.api.ListScheduleCatalogResponse
+	75, // 80: memos.api.SpaceService.ListScheduleFeeds:output_type -> memos.api.ListScheduleFeedsResponse
+	77, // 81: memos.api.SpaceService.SetScheduleFeed:output_type -> memos.api.SetScheduleFeedResponse
+	39, // 82: memos.api.SpaceService.ReserveFanMeetup:output_type -> memos.api.ReserveFanMeetupResponse
+	41, // 83: memos.api.SpaceService.GetFanMeetup:output_type -> memos.api.GetFanMeetupResponse
+	43, // 84: memos.api.SpaceService.UpdateFanMeetup:output_type -> memos.api.UpdateFanMeetupResponse
+	47, // 85: memos.api.SpaceService.ListFanCards:output_type -> memos.api.ListFanCardsResponse
+	49, // 86: memos.api.SpaceService.SetFanCard:output_type -> memos.api.SetFanCardResponse
+	51, // 87: memos.api.SpaceService.SetFanFollowing:output_type -> memos.api.SetFanFollowingResponse
+	57, // 88: memos.api.SpaceService.GetFanProfile:output_type -> memos.api.GetFanProfileResponse
+	59, // 89: memos.api.SpaceService.SetFanProfileSharing:output_type -> memos.api.SetFanProfileSharingResponse
+	61, // 90: memos.api.SpaceService.GetFanPlans:output_type -> memos.api.GetFanPlansResponse
+	63, // 91: memos.api.SpaceService.SetFanPlan:output_type -> memos.api.SetFanPlanResponse
+	30, // 92: memos.api.SpaceService.SetScheduleReminder:output_type -> memos.api.SetScheduleReminderResponse
+	33, // 93: memos.api.SpaceService.ListScheduleNotices:output_type -> memos.api.ListScheduleNoticesResponse
+	35, // 94: memos.api.SpaceService.ReadScheduleNotices:output_type -> memos.api.ReadScheduleNoticesResponse
+	37, // 95: memos.api.SpaceService.SetSchedulePush:output_type -> memos.api.SetSchedulePushResponse
+	26, // 96: memos.api.SpaceService.ListScheduleEvents:output_type -> memos.api.ListScheduleEventsResponse
+	24, // 97: memos.api.SpaceService.CreateScheduleEvent:output_type -> memos.api.ScheduleEvent
+	24, // 98: memos.api.SpaceService.UpdateScheduleEvent:output_type -> memos.api.ScheduleEvent
+	3,  // 99: memos.api.SpaceService.ListSpaces:output_type -> memos.api.ListSpacesResponse
+	1,  // 100: memos.api.SpaceService.GetSpace:output_type -> memos.api.Space
+	1,  // 101: memos.api.SpaceService.CreateSpace:output_type -> memos.api.Space
+	1,  // 102: memos.api.SpaceService.UpdateSpace:output_type -> memos.api.Space
+	82, // 103: memos.api.SpaceService.DeleteSpace:output_type -> google.protobuf.Empty
+	10, // 104: memos.api.SpaceService.ListSpaceMembers:output_type -> memos.api.ListSpaceMembersResponse
+	8,  // 105: memos.api.SpaceService.GetSpaceMember:output_type -> memos.api.SpaceMember
+	8,  // 106: memos.api.SpaceService.UpdateSpaceMember:output_type -> memos.api.SpaceMember
+	82, // 107: memos.api.SpaceService.DeleteSpaceMember:output_type -> google.protobuf.Empty
+	16, // 108: memos.api.SpaceService.ListSpaceInvitations:output_type -> memos.api.ListSpaceInvitationsResponse
+	18, // 109: memos.api.SpaceService.ListUserSpaceInvitations:output_type -> memos.api.ListUserSpaceInvitationsResponse
+	14, // 110: memos.api.SpaceService.GetSpaceInvitation:output_type -> memos.api.SpaceInvitation
+	14, // 111: memos.api.SpaceService.CreateSpaceInvitation:output_type -> memos.api.SpaceInvitation
+	82, // 112: memos.api.SpaceService.DeleteSpaceInvitation:output_type -> google.protobuf.Empty
+	8,  // 113: memos.api.SpaceService.AcceptSpaceInvitation:output_type -> memos.api.SpaceMember
+	82, // 114: memos.api.SpaceService.DeclineSpaceInvitation:output_type -> google.protobuf.Empty
+	79, // [79:115] is the sub-list for method output_type
+	43, // [43:79] is the sub-list for method input_type
+	43, // [43:43] is the sub-list for extension type_name
+	43, // [43:43] is the sub-list for extension extendee
+	0,  // [0:43] is the sub-list for field type_name
 }
 
 func init() { file_api_space_service_proto_init() }
@@ -5593,11 +5802,11 @@ func file_api_space_service_proto_init() {
 	if File_api_space_service_proto != nil {
 		return
 	}
-	file_api_space_service_proto_msgTypes[58].OneofWrappers = []any{
+	file_api_space_service_proto_msgTypes[61].OneofWrappers = []any{
 		(*SetFanPlanRequest_Artist)(nil),
 		(*SetFanPlanRequest_EventUid)(nil),
 	}
-	file_api_space_service_proto_msgTypes[75].OneofWrappers = []any{
+	file_api_space_service_proto_msgTypes[78].OneofWrappers = []any{
 		(*Space_Icon_Emoji)(nil),
 		(*Space_Icon_Lucide)(nil),
 	}
@@ -5607,7 +5816,7 @@ func file_api_space_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_space_service_proto_rawDesc), len(file_api_space_service_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   77,
+			NumMessages:   80,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
