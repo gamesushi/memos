@@ -67,6 +67,7 @@ func (s *Store) attachSharedConcerts(ctx context.Context, tx *sql.Tx, spaceID, v
  JOIN ` + s.fanUserTable() + ` u ON u.id=a.user_id AND u.row_status='NORMAL'
  WHERE mine.space_id=? AND mine.user_id=? AND mine.choice='ATTENDED'
  AND e.state='PUBLISHED' AND e.weekly_count=1 AND e.end_ts<=?
+ AND (e.description LIKE '[Fan event: concert]%' OR e.description LIKE '[Fan event: convention]%')
  AND EXISTS (SELECT 1 FROM schedule_fan_card c WHERE c.space_id=a.space_id AND c.user_id=a.user_id)
  ) matches_by_user WHERE pos<=3 ORDER BY username,pos`
 	rows, err := tx.QueryContext(ctx, s.scheduleSQL(q), spaceID, viewerID, time.Now().Unix())

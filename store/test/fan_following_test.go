@@ -60,7 +60,7 @@ func TestFanFollowing(t *testing.T) {
 	for i := 1; i <= 5; i++ {
 		uid := "concert" + strconv.Itoa(i)
 		tsStart := now - int64(i)*86400
-		event := &store.ScheduleEvent{UID: uid, SpaceID: g.ID, CreatorID: owner.ID, Title: uid, Start: tsStart, End: tsStart + 60, LastEnd: tsStart + 60, TimeZone: "Asia/Tokyo", WeeklyCount: 1, State: "PUBLISHED", Version: 1}
+		event := &store.ScheduleEvent{UID: uid, SpaceID: g.ID, CreatorID: owner.ID, Title: uid, Description: "[Fan event: concert]\nlive", Start: tsStart, End: tsStart + 60, LastEnd: tsStart + 60, TimeZone: "Asia/Tokyo", WeeklyCount: 1, State: "PUBLISHED", Version: 1}
 		ok, err := ts.CreateScheduleEvent(ctx, event, store.SpaceMemberRoleAdmin)
 		require.NoError(t, err)
 		require.True(t, ok)
