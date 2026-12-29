@@ -2,6 +2,8 @@
 
 Status: Unreleased
 
+> 台式机接手请先看[迁移计划](./starmeet-desktop-migration.md)。源码在 `feature/spaces-calendar`，原始 ZIP 在 [handoff/starmeet-desktop](https://github.com/gamesushi/memos/tree/handoff/starmeet-desktop)。封包时的远端状态仅作历史记录。
+
 **交接结论**　已完成日本「推し活」社区的本地试用版，覆盖邀请入群、发现和发布演出、约伴、返图、同好关注与观演回顾。已提供手机版截图。用户要求暂停开发，先完成交接。尚未上线，尚未确认下一轮功能。交接时只更新文档和交付材料，不改变产品行为。
 
 ## 先确认拿到的版本

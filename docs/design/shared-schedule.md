@@ -2,6 +2,8 @@
 
 Status: Unreleased
 
+> 台式机接手请先看[迁移计划](./starmeet-desktop-migration.md)。源码在 `feature/spaces-calendar`，原始 ZIP 在 [handoff/starmeet-desktop](https://github.com/gamesushi/memos/tree/handoff/starmeet-desktop)。封包时的远端状态仅作历史记录。
+
 **当前处于手机体验评审阶段，功能开发已暂停。** 本计划以 `feature/spaces-calendar` 的功能提交 `2bf54fafa` 为基准。接手前先读[阶段报告与 AI 交接说明](./starmeet-handoff.md)，核对本地版本和仍需用户决定的事项。下文各节的数据库版本表示功能首次引入时的迁移节点，当前最新为 `26.12.13`。
 
 ## 已确定的范围
