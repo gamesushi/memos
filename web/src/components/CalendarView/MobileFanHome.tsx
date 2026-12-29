@@ -1,13 +1,15 @@
 import { Button, buttonClasses, Dialog, Spinner } from "@usememos/ui";
 import dayjs from "dayjs";
-import { CalendarHeartIcon, CalendarPlusIcon, ChevronRightIcon, CompassIcon, MapPinIcon, MessagesSquareIcon } from "lucide-react";
+import { BellIcon, CalendarHeartIcon, CalendarPlusIcon, ChevronRightIcon, CompassIcon, MapPinIcon, MessagesSquareIcon } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { useFanPlans, useUpcomingEvents } from "@/hooks/useFanPlans";
+import { useUnreadInbox } from "@/hooks/useUnreadInbox";
 import { getCurrentMonth } from "@/lib/calendar-utils";
+import { activityCopy } from "@/lib/fan-activity";
 import { type FanLocale, fanCopy } from "@/lib/fan-locale";
 import { meetupCopy } from "@/lib/fan-meetups";
-import { buildCollectionPath } from "@/router/routes";
+import { buildCollectionPath, ROUTES } from "@/router/routes";
 import { FanProfileButton } from "./FanProfileButton";
 import { MeetupButton } from "./MeetupButton";
 import { buildCalendarPath } from "./paths";
@@ -19,6 +21,7 @@ type Props = { viewer: string; parent: string; lang: FanLocale; title: string };
 
 export default function MobileFanHome({ parent, viewer, lang, title }: Props) {
   const copy = fanCopy[lang];
+  const inbox = useUnreadInbox();
   const calendar = buildCollectionPath(buildCalendarPath(getCurrentMonth()), parent);
   const actions = [
     { entry: true, icon: CompassIcon, label: copy.mobile.discover, name: copy.discoverEvents },
@@ -27,10 +30,20 @@ export default function MobileFanHome({ parent, viewer, lang, title }: Props) {
   ];
   return (
     <div className="star-mobile mb-3 flex flex-col gap-3">
-      <div className="overflow-hidden rounded-mu-2xl border border-mu-line bg-mu-surface">
+      <div className="relative overflow-hidden rounded-mu-2xl border border-mu-line bg-mu-surface">
         <StarStage>
           <strong className="mu-heading max-w-full truncate font-bold">{title}</strong>
         </StarStage>
+        <div className="absolute top-2 end-2">
+          <Link
+            to={ROUTES.INBOX}
+            aria-label={activityCopy[lang].title + " · " + inbox.label}
+            className={buttonClasses({ size: "sm", variant: "neutral", shape: "pill" }) + " min-h-11 min-w-11"}
+          >
+            <BellIcon className="mu-icon" />
+            {inbox.count > 0 && <span className="mu-caption font-bold text-(--star-pink)">{inbox.text}</span>}
+          </Link>
+        </div>
         <nav aria-label={copy.groupEvents} className="star-actions grid grid-cols-5 p-1">
           {actions.map(({ entry, label, name, icon: Icon }) => (
             <Link

@@ -663,12 +663,17 @@ message ScheduleNotice {
   string id = 1;
   string space = 2;
   string title = 3;
-  // REMINDER, CHANGED or CANCELLED.
+  // REMINDER, CHANGED, CANCELLED, NEW, REQUEST, APPROVED, DECLINED, MEETUP or PHOTO.
   string kind = 4;
   string start_time = 5;
   string delivery_time = 6;
   bool read = 7;
   string event_uid = 8;
+  // Group post for a meetup or photo. The private meeting point is never included.
+  string memo = 9;
+  // Applicant, host or photo author visible to the recipient.
+  string actor = 10;
+  string space_title = 11;
 }
 
 message ListScheduleNoticesRequest {}

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { spaceServiceClient } from "@/connect";
+import { noticeKey } from "@/hooks/useScheduleNotices";
 import type { FanLocale } from "@/lib/fan-locale";
 import { socialCopy } from "@/lib/fan-social";
 import { showErrorToast } from "@/lib/toast";
@@ -28,7 +29,9 @@ export function useFanMeetup(viewer: string, parent: string, uid: string, lang: 
   const action = useMutation({
     mutationFn: ({ action, user }: { action: Action; user?: string }) => spaceServiceClient.updateFanMeetup({ parent, uid, action, user }),
     onError: () => showErrorToast(socialCopy[lang].error),
-    onSettled: () => client.invalidateQueries({ queryKey }),
+    onSettled: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey }), client.invalidateQueries({ queryKey: noticeKey })]);
+    },
   });
   return { query, action };
 }

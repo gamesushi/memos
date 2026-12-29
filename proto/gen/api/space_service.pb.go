@@ -1905,12 +1905,17 @@ type ScheduleNotice struct {
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Space string                 `protobuf:"bytes,2,opt,name=space,proto3" json:"space,omitempty"`
 	Title string                 `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
-	// REMINDER, CHANGED or CANCELLED.
-	Kind          string `protobuf:"bytes,4,opt,name=kind,proto3" json:"kind,omitempty"`
-	StartTime     string `protobuf:"bytes,5,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
-	DeliveryTime  string `protobuf:"bytes,6,opt,name=delivery_time,json=deliveryTime,proto3" json:"delivery_time,omitempty"`
-	Read          bool   `protobuf:"varint,7,opt,name=read,proto3" json:"read,omitempty"`
-	EventUid      string `protobuf:"bytes,8,opt,name=event_uid,json=eventUid,proto3" json:"event_uid,omitempty"`
+	// REMINDER, CHANGED, CANCELLED, NEW, REQUEST, APPROVED, DECLINED, MEETUP or PHOTO.
+	Kind         string `protobuf:"bytes,4,opt,name=kind,proto3" json:"kind,omitempty"`
+	StartTime    string `protobuf:"bytes,5,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	DeliveryTime string `protobuf:"bytes,6,opt,name=delivery_time,json=deliveryTime,proto3" json:"delivery_time,omitempty"`
+	Read         bool   `protobuf:"varint,7,opt,name=read,proto3" json:"read,omitempty"`
+	EventUid     string `protobuf:"bytes,8,opt,name=event_uid,json=eventUid,proto3" json:"event_uid,omitempty"`
+	// Group post for a meetup or photo. The private meeting point is never included.
+	Memo string `protobuf:"bytes,9,opt,name=memo,proto3" json:"memo,omitempty"`
+	// Applicant, host or photo author visible to the recipient.
+	Actor         string `protobuf:"bytes,10,opt,name=actor,proto3" json:"actor,omitempty"`
+	SpaceTitle    string `protobuf:"bytes,11,opt,name=space_title,json=spaceTitle,proto3" json:"space_title,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1997,6 +2002,27 @@ func (x *ScheduleNotice) GetRead() bool {
 func (x *ScheduleNotice) GetEventUid() string {
 	if x != nil {
 		return x.EventUid
+	}
+	return ""
+}
+
+func (x *ScheduleNotice) GetMemo() string {
+	if x != nil {
+		return x.Memo
+	}
+	return ""
+}
+
+func (x *ScheduleNotice) GetActor() string {
+	if x != nil {
+		return x.Actor
+	}
+	return ""
+}
+
+func (x *ScheduleNotice) GetSpaceTitle() string {
+	if x != nil {
+		return x.SpaceTitle
 	}
 	return ""
 }
@@ -5063,7 +5089,7 @@ const file_api_space_service_proto_rawDesc = "" +
 	"\x03uid\x18\x02 \x01(\tR\x03uid\x12\x18\n" +
 	"\aversion\x18\x03 \x01(\x05R\aversion\x12\x18\n" +
 	"\aminutes\x18\x04 \x01(\x05R\aminutes\"\x1d\n" +
-	"\x1bSetScheduleReminderResponse\"\xd5\x01\n" +
+	"\x1bSetScheduleReminderResponse\"\xa0\x02\n" +
 	"\x0eScheduleNotice\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05space\x18\x02 \x01(\tR\x05space\x12\x14\n" +
@@ -5073,7 +5099,12 @@ const file_api_space_service_proto_rawDesc = "" +
 	"start_time\x18\x05 \x01(\tR\tstartTime\x12#\n" +
 	"\rdelivery_time\x18\x06 \x01(\tR\fdeliveryTime\x12\x12\n" +
 	"\x04read\x18\a \x01(\bR\x04read\x12\x1b\n" +
-	"\tevent_uid\x18\b \x01(\tR\beventUid\"\x1c\n" +
+	"\tevent_uid\x18\b \x01(\tR\beventUid\x12\x12\n" +
+	"\x04memo\x18\t \x01(\tR\x04memo\x12\x14\n" +
+	"\x05actor\x18\n" +
+	" \x01(\tR\x05actor\x12\x1f\n" +
+	"\vspace_title\x18\v \x01(\tR\n" +
+	"spaceTitle\"\x1c\n" +
 	"\x1aListScheduleNoticesRequest\"\x9d\x01\n" +
 	"\x1bListScheduleNoticesResponse\x123\n" +
 	"\anotices\x18\x01 \x03(\v2\x19.memos.api.ScheduleNoticeR\anotices\x12&\n" +

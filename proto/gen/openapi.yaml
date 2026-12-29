@@ -6420,7 +6420,7 @@ components:
                     type: string
                 kind:
                     type: string
-                    description: REMINDER, CHANGED or CANCELLED.
+                    description: REMINDER, CHANGED, CANCELLED, NEW, REQUEST, APPROVED, DECLINED, MEETUP or PHOTO.
                 startTime:
                     type: string
                 deliveryTime:
@@ -6428,6 +6428,14 @@ components:
                 read:
                     type: boolean
                 eventUid:
+                    type: string
+                memo:
+                    type: string
+                    description: Group post for a meetup or photo. The private meeting point is never included.
+                actor:
+                    type: string
+                    description: Applicant, host or photo author visible to the recipient.
+                spaceTitle:
                     type: string
         SemanticSearchMemosResponse:
             type: object

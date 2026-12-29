@@ -33,6 +33,12 @@ test("opens group shortcuts and saves a private plan on a small Japanese phone",
   await page.evaluate(() => localStorage.setItem("memos-locale", "ja"));
   const home = () => page.goto("/" + name);
   await home();
+  await page.getByRole("link", { name: /推し活のお知らせ/ }).click();
+  await expect(page.getByRole("heading", { name: "推し活のお知らせ" })).toBeVisible();
+  await page.getByRole("button", { name: "写真", exact: true }).click();
+  await expect(page.getByRole("button", { name: "写真", exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await home();
   const dialog = page.getByRole("dialog");
   const action = (name: string) => dialog.getByRole("button", { name, exact: true });
   await expect(page.getByRole("link", { name: /明日.*昼の部/ })).toBeVisible();
@@ -303,6 +309,11 @@ test("subscribes in the space calendar and receives a change in the inbox", asyn
   });
   expect(changed.ok()).toBe(true);
   await page.goto("/inbox");
+  await expect(page.getByText("Revised exam")).toBeVisible();
+  const inbox = page.getByRole("region", { name: "Fan updates" });
+  await inbox.getByRole("button", { name: "Meetups", exact: true }).click();
+  await expect(page.getByText("Revised exam")).toHaveCount(0);
+  await inbox.getByRole("button", { name: "Events", exact: true }).click();
   await expect(page.getByText("Revised exam")).toBeVisible();
   await page.getByRole("button", { name: "Mark all as read" }).click();
   await expect.poll(async () => (await (await page.request.get("/api/schedule/notices", { headers })).json()).notices[0].read).toBe(true);

@@ -664,7 +664,9 @@ func (s *ConnectServiceHandler) ListScheduleNotices(ctx context.Context, req *co
 	if err != nil {
 		return nil, convertGRPCError(err)
 	}
-	return connect.NewResponse(resp), nil
+	out := connect.NewResponse(resp)
+	out.Header().Set("Cache-Control", "private, no-store")
+	return out, nil
 }
 
 func (s *ConnectServiceHandler) ReadScheduleNotices(ctx context.Context, req *connect.Request[apipb.ReadScheduleNoticesRequest]) (*connect.Response[apipb.ReadScheduleNoticesResponse], error) {

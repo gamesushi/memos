@@ -46,7 +46,7 @@ func TestScheduleFanSocial(t *testing.T) {
 	}
 	_, err = s.GetFanMeetup(host, &apipb.GetFanMeetupRequest{Parent: parent, Uid: f.Uid})
 	require.Equal(t, codes.NotFound, status.Code(err))
-	memo, err := s.CreateMemo(host, &apipb.CreateMemoRequest{MemoId: f.Uid, Memo: &apipb.Memo{Visibility: apipb.Visibility_SPACE, Space: &parent, Content: "#event/live\n\n招募"}})
+	memo, err := s.CreateMemo(host, &apipb.CreateMemoRequest{MemoId: f.Uid, Memo: &apipb.Memo{Visibility: apipb.Visibility_SPACE, Space: &parent, Content: "#event/live\n\n`東京公演`\n\n#推し友/同行\n\n🔒\n\n本文"}})
 	require.NoError(t, err)
 	require.NotContains(t, memo.Content, r.Place)
 	_, err = s.GetFanMeetup(admin, &apipb.GetFanMeetupRequest{Parent: other.Name, Uid: f.Uid})
@@ -55,6 +55,35 @@ func TestScheduleFanSocial(t *testing.T) {
 	require.Empty(t, read(admin).Place)
 	name := BuildUserName(c.Username)
 	act(fan, "APPLY", "", codes.OK)
+	inbox := func(actor context.Context) map[string]*apipb.ScheduleNotice {
+		t.Helper()
+		out, err := s.ListScheduleNotices(actor, &apipb.ListScheduleNoticesRequest{})
+		require.NoError(t, err)
+		require.NotContains(t, out.String(), r.Place)
+		require.NotContains(t, out.String(), "本文")
+		items := map[string]*apipb.ScheduleNotice{}
+		for _, n := range out.Notices {
+			require.Equal(t, "Social", n.SpaceTitle)
+			require.Equal(t, "東京公演", n.Title)
+			require.Equal(t, memo.Name, n.Memo)
+			items[n.Kind] = n
+		}
+		require.Len(t, items, len(out.Notices))
+		return items
+	}
+	mark := func(actor context.Context, id string) {
+		_, err := s.ReadScheduleNotices(actor, &apipb.ReadScheduleNoticesRequest{Ids: []string{id, id}})
+		require.NoError(t, err)
+	}
+	require.Empty(t, inbox(fan))
+	require.Empty(t, inbox(admin))
+	request := inbox(host)["REQUEST"]
+	require.NotNil(t, request)
+	require.Equal(t, name, request.Actor)
+	mark(admin, request.Id)
+	require.False(t, inbox(host)["REQUEST"].Read)
+	mark(host, request.Id)
+	require.True(t, inbox(host)["REQUEST"].Read)
 	act(fan, "APPLY", "", codes.FailedPrecondition)
 	act(fan, "APPROVE", name, codes.PermissionDenied)
 	act(admin, "APPROVE", name, codes.PermissionDenied)
@@ -64,18 +93,33 @@ func TestScheduleFanSocial(t *testing.T) {
 	act(host, "CLOSE", "", codes.OK)
 	act(admin, "APPLY", "", codes.FailedPrecondition)
 	act(host, "APPROVE", name, codes.OK)
+	require.Nil(t, inbox(host)["REQUEST"])
+	require.NotNil(t, inbox(host)["MEETUP"])
+	granted := inbox(fan)
+	require.Len(t, granted, 2)
+	require.NotNil(t, granted["MEETUP"])
+	require.NotNil(t, granted["APPROVED"])
+	mark(fan, granted["MEETUP"].Id)
+	require.True(t, inbox(fan)["MEETUP"].Read)
+	require.False(t, inbox(fan)["APPROVED"].Read)
+	require.False(t, inbox(host)["MEETUP"].Read)
 	require.Equal(t, r.Place, read(fan).Place)
 	require.Equal(t, []string{name}, read(admin).Approved)
 	require.Empty(t, read(admin).Place)
 	act(fan, "WITHDRAW", "", codes.OK)
 	require.Empty(t, read(fan).Place)
+	require.Empty(t, inbox(host))
+	require.Empty(t, inbox(fan))
 	act(host, "REOPEN", "", codes.OK)
 	act(admin, "APPLY", "", codes.OK)
 	act(host, "DECLINE", BuildUserName(a.Username), codes.OK)
+	require.NotNil(t, inbox(admin)["DECLINED"])
+	require.Empty(t, inbox(host))
 	require.Equal(t, "DECLINED", read(admin).MyStatus)
 	require.Empty(t, read(admin).Place)
 	act(fan, "APPLY", "", codes.OK)
 	act(host, "APPROVE", name, codes.OK)
+	require.False(t, inbox(fan)["MEETUP"].Read)
 	follow := func(actor context.Context, artist, choice string) {
 		_, err := s.SetFanPlan(actor, &apipb.SetFanPlanRequest{Parent: parent, Target: &apipb.SetFanPlanRequest_Artist{Artist: artist}, Choice: choice})
 		require.NoError(t, err)
@@ -116,4 +160,6 @@ func TestScheduleFanSocial(t *testing.T) {
 	require.Empty(t, list(host).Cards)
 	require.Empty(t, read(fan).Place)
 	require.Empty(t, read(fan).MyStatus)
+	require.Empty(t, inbox(fan))
+	require.Empty(t, inbox(host))
 }

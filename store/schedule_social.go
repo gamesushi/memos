@@ -107,7 +107,7 @@ func (s *Store) WithFanMeetup(ctx context.Context, spaceID, viewerID int32, uid 
 			return err
 		}
 		if next.Decision != "" {
-			_, err = tx.ExecContext(ctx, s.scheduleSQL("INSERT INTO schedule_application(space_id,meetup_uid,user_id,decision) VALUES(?,?,?,?)"), spaceID, uid, next.UserID, next.Decision)
+			_, err = tx.ExecContext(ctx, s.scheduleSQL("INSERT INTO schedule_application(space_id,meetup_uid,user_id,decision,changed_ns) VALUES(?,?,?,?,?)"), spaceID, uid, next.UserID, next.Decision, time.Now().UnixNano())
 		}
 		return err
 	})

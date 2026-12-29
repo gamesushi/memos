@@ -9,10 +9,10 @@ import (
 
 // ScheduleNotice is a due inbox entry, resolved against current space membership.
 type ScheduleNotice struct {
-	ID                              int64
-	EventUID, SpaceUID, Title, Kind string
-	Start, Due                      int64
-	Read                            bool
+	ID                                          int64
+	EventUID, SpaceUID, SpaceTitle, Title, Kind string
+	Start, Due                                  int64
+	Read                                        bool
 }
 
 // SetScheduleReminder serializes an opt-in with edits to the same series.
@@ -131,7 +131,7 @@ const noticeJoins = " FROM schedule_notice n JOIN schedule_event e ON e.uid=n.ev
 
 // ListScheduleNotices never exposes future reminders or a former member's data.
 func (s *Store) ListScheduleNotices(ctx context.Context, userID int32, now int64) ([]ScheduleNotice, error) {
-	q := "SELECT n.id,e.uid,sp.uid,e.title,n.kind,n.start_ts,n.due_ts,n.is_read" + noticeJoins + "JOIN space sp ON sp.id=e.space_id WHERE n.user_id=? AND n.due_ts<=? ORDER BY n.due_ts DESC,n.id DESC"
+	q := "SELECT n.id,e.uid,sp.uid,e.title,n.kind,n.start_ts,n.due_ts,n.is_read,sp.title" + noticeJoins + "JOIN space sp ON sp.id=e.space_id WHERE n.user_id=? AND n.due_ts<=? ORDER BY n.due_ts DESC,n.id DESC"
 	rows, err := s.driver.GetDB().QueryContext(ctx, s.scheduleSQL(q), userID, now)
 	if err != nil {
 		return nil, err
@@ -140,7 +140,7 @@ func (s *Store) ListScheduleNotices(ctx context.Context, userID int32, now int64
 	var results []ScheduleNotice
 	for rows.Next() {
 		var n ScheduleNotice
-		if err = rows.Scan(&n.ID, &n.EventUID, &n.SpaceUID, &n.Title, &n.Kind, &n.Start, &n.Due, &n.Read); err != nil {
+		if err = rows.Scan(&n.ID, &n.EventUID, &n.SpaceUID, &n.Title, &n.Kind, &n.Start, &n.Due, &n.Read, &n.SpaceTitle); err != nil {
 			return nil, err
 		}
 		results = append(results, n)
@@ -150,12 +150,16 @@ func (s *Store) ListScheduleNotices(ctx context.Context, userID int32, now int64
 
 // ReadScheduleNotices marks only delivered notices belonging to this user.
 func (s *Store) ReadScheduleNotices(ctx context.Context, userID int32, ids []int64, now int64) error {
-	tx, err := s.driver.GetDB().BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = tx.Rollback() }()
-	for _, id := range ids {
+ return s.ReadInboxNotices(ctx,userID,ids,nil,now)
+}
+
+// ReadInboxNotices saves schedule and social read state together.
+func(s *Store) ReadInboxNotices(ctx context.Context,userID int32,ids []int64,receipts []FanActivityReceipt,now int64)error{
+ tx,err:=s.driver.GetDB().BeginTx(ctx,nil)
+ if err!=nil{return err}
+ defer func(){_=tx.Rollback()}()
+ if err:=s.markFanActivity(ctx,tx,userID,receipts,now);err!=nil{return err}
+ for _,id:=range ids{
 		if _, err = tx.ExecContext(ctx, s.scheduleSQL("UPDATE schedule_notice SET is_read=1,push_after=0 WHERE id=? AND user_id=? AND due_ts<=?"), id, userID, now); err != nil {
 			return err
 		}
