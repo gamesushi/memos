@@ -143,7 +143,7 @@ export function useMemoSave({
         return memo;
       },
       updateMemo: (update, updateMask) => updateMemo({ update, updateMask }),
-      createMemo: (memo, parent, files) => createMemo({ memo, parent, files }),
+      createMemo: async (memo, parent, files) => createMemo({ memo, parent, files, memoId: await discussion?.reserve?.() }),
       canQueueMemo,
       isQueuedMemo: (name) => Boolean(getPendingMemo(name)),
       updateQueuedMemo: async (update, updateMask, files) => {

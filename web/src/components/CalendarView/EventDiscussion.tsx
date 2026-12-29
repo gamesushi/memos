@@ -4,13 +4,15 @@ import { useState } from "react";
 import { MemoEditor } from "@/components/MemoEditor";
 import MemoView from "@/components/MemoView";
 import { NewMemoProvider } from "@/contexts/NewMemoContext";
+import { useReserveMeetup } from "@/hooks/useFanSocial";
 import { useFieldErrors } from "@/hooks/useFieldErrors";
 import { useInfiniteMemos } from "@/hooks/useMemoQueries";
 import { useOutboxItems } from "@/hooks/useOutbox";
 import { usePassedTime } from "@/hooks/usePassedTime";
 import { buildCollectionScopeFilter, combineCELFilters, TOP_LEVEL_MEMO_FILTER } from "@/lib/cel-filter";
 import { type FanLocale, fanCopy } from "@/lib/fan-locale";
-import { type MeetupKind, meetupCopy, meetupHeader } from "@/lib/fan-meetups";
+import { type MeetupKind, meetupCopy, privateMeetupHeader } from "@/lib/fan-meetups";
+import { socialCopy } from "@/lib/fan-social";
 import { State } from "@/types/proto/api/common_pb";
 import { Visibility } from "@/types/proto/api/memo_service_pb";
 import { labels } from "./fanEvents";
@@ -29,6 +31,7 @@ type Props = {
 export default function EventDiscussion({ space, tag, title, lang, start, end, initialMode, onPosted }: Props) {
   const l = labels(lang);
   const copy = meetupCopy[lang];
+  const reservation = useReserveMeetup(space);
   const ended = usePassedTime(end);
   const [mode, setMode] = useState<"chat" | MeetupKind>(initialMode ?? "chat");
   const [place, setPlace] = useState("");
@@ -56,7 +59,7 @@ export default function EventDiscussion({ space, tag, title, lang, start, end, i
       fields.set("time", copy.timeError);
       return null;
     }
-    return meetupHeader(copy[`${mode}Tag`], place, meeting);
+    return privateMeetupHeader(copy[`${mode}Tag`], meeting);
   };
   const filter = combineCELFilters(
     buildCollectionScopeFilter({ kind: "space", name: space }),
@@ -85,6 +88,7 @@ export default function EventDiscussion({ space, tag, title, lang, start, end, i
         <div className="flex flex-col gap-3 rounded-mu-xl border border-mu-line bg-mu-surface p-3">
           <Field.Root invalid={!!fields.errors.place}>
             <Field.Label>{copy.where}</Field.Label>
+            <p className="mu-caption text-mu-text-secondary">{socialCopy[lang].private}</p>
             <Input
               value={place}
               maxLength={120}
@@ -121,7 +125,15 @@ export default function EventDiscussion({ space, tag, title, lang, start, end, i
           scope: mode === "chat" ? tag : [tag, mode, start].join("/"),
           initialContent: mode === "together" ? copy.companionText : mode === "shoot" ? copy.shootText : "",
         }}
-        discussion={{ tag, title, prepare, imagePickerLabel: mode === "album" ? copy.addPhoto : undefined }}
+        discussion={{
+          tag,
+          title,
+          prepare,
+          reserve: recruiting
+            ? () => reservation.mutateAsync({ place: place.trim(), meetingTime: new Date(time).toISOString() })
+            : undefined,
+          imagePickerLabel: mode === "album" ? copy.addPhoto : undefined,
+        }}
         placeholder={mode === "album" ? copy.photoPrompt : l.prompt}
         onConfirm={() => {
           setMode("chat");

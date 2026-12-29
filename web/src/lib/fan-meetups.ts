@@ -137,6 +137,10 @@ export function meetupHeader(tag: string, place: string, time: number) {
   return "#" + tag + "\n\n📍 `" + clean + "`\n\n🕒 `" + dayjs(time).format("YYYY-MM-DD HH:mm Z") + "`\n\n";
 }
 
+export function privateMeetupHeader(tag: string, time: number) {
+  return "#" + tag + "\n\n🔒\n\n🕒 `" + dayjs(time).format("YYYY-MM-DD HH:mm Z") + "`\n\n";
+}
+
 type Post = Pick<Memo, "content" | "space" | "visibility">;
 const byTag = new Map<string, MeetupKind>();
 for (const kind of ["together", "shoot", "album"] as const) {
@@ -152,13 +156,13 @@ export function parseMeetup(memo: Post) {
   if (!kind) return;
   const title = header[1];
   if (kind === "album") return { kind, title, prefix: header[0] } as const;
-  const details = /^📍 `([^`\n]+)`\n\n🕒 `(\d{4}-\d\d-\d\d) (\d\d:\d\d) ([+-]\d\d:\d\d)`(?:\n\n|\n|$)/u.exec(
+  const details = /^(?:🔒|📍 `([^`\n]+)`)\n\n🕒 `(\d{4}-\d\d-\d\d) (\d\d:\d\d) ([+-]\d\d:\d\d)`(?:\n\n|\n|$)/u.exec(
     memo.content.slice(header[0].length),
   );
   if (!details) return;
   const deadline = Date.parse(details[2] + "T" + details[3] + details[4]);
   if (!Number.isFinite(deadline)) return;
-  return { kind, title, prefix: header[0] + details[0], place: details[1], deadline } as const;
+  return { kind, title, prefix: header[0] + details[0], place: details[1] || undefined, moderated: !details[1], deadline } as const;
 }
 
 export function meetupDeadline(memo: Post) {

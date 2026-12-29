@@ -11,6 +11,8 @@ export interface Discussion {
   title: string;
   /** Return the public Markdown header or null to keep the draft open after failed field validation. */
   prepare?: (hasImage: boolean) => string | null;
+  /** Reserve the public memo ID without passing the private meeting point to the outbox. */
+  reserve?: () => Promise<string>;
   imagePickerLabel?: string;
 }
 

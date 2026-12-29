@@ -23,6 +23,11 @@ const (
 	SpaceService_ListScheduleCatalog_FullMethodName      = "/memos.api.SpaceService/ListScheduleCatalog"
 	SpaceService_ListScheduleFeeds_FullMethodName        = "/memos.api.SpaceService/ListScheduleFeeds"
 	SpaceService_SetScheduleFeed_FullMethodName          = "/memos.api.SpaceService/SetScheduleFeed"
+	SpaceService_ReserveFanMeetup_FullMethodName         = "/memos.api.SpaceService/ReserveFanMeetup"
+	SpaceService_GetFanMeetup_FullMethodName             = "/memos.api.SpaceService/GetFanMeetup"
+	SpaceService_UpdateFanMeetup_FullMethodName          = "/memos.api.SpaceService/UpdateFanMeetup"
+	SpaceService_ListFanCards_FullMethodName             = "/memos.api.SpaceService/ListFanCards"
+	SpaceService_SetFanCard_FullMethodName               = "/memos.api.SpaceService/SetFanCard"
 	SpaceService_GetFanProfile_FullMethodName            = "/memos.api.SpaceService/GetFanProfile"
 	SpaceService_SetFanProfileSharing_FullMethodName     = "/memos.api.SpaceService/SetFanProfileSharing"
 	SpaceService_GetFanPlans_FullMethodName              = "/memos.api.SpaceService/GetFanPlans"
@@ -64,6 +69,16 @@ type SpaceServiceClient interface {
 	ListScheduleFeeds(ctx context.Context, in *ListScheduleFeedsRequest, opts ...grpc.CallOption) (*ListScheduleFeedsResponse, error)
 	// SetScheduleFeed lets an administrator authorize or stop automatic publication.
 	SetScheduleFeed(ctx context.Context, in *SetScheduleFeedRequest, opts ...grpc.CallOption) (*SetScheduleFeedResponse, error)
+	// ReserveFanMeetup keeps the meeting point outside the public memo and offline outbox.
+	ReserveFanMeetup(ctx context.Context, in *ReserveFanMeetupRequest, opts ...grpc.CallOption) (*ReserveFanMeetupResponse, error)
+	// GetFanMeetup returns the caller's permitted view of a group invitation.
+	GetFanMeetup(ctx context.Context, in *GetFanMeetupRequest, opts ...grpc.CallOption) (*GetFanMeetupResponse, error)
+	// UpdateFanMeetup applies a membership or moderation action.
+	UpdateFanMeetup(ctx context.Context, in *UpdateFanMeetupRequest, opts ...grpc.CallOption) (*UpdateFanMeetupResponse, error)
+	// ListFanCards lists opt-in introductions in one space.
+	ListFanCards(ctx context.Context, in *ListFanCardsRequest, opts ...grpc.CallOption) (*ListFanCardsResponse, error)
+	// SetFanCard publishes selected artists or removes the caller's card.
+	SetFanCard(ctx context.Context, in *SetFanCardRequest, opts ...grpc.CallOption) (*SetFanCardResponse, error)
 	// GetFanProfile reads the caller's own or another consenting member's concert history.
 	GetFanProfile(ctx context.Context, in *GetFanProfileRequest, opts ...grpc.CallOption) (*GetFanProfileResponse, error)
 	// SetFanProfileSharing changes only the caller's profile visibility in this space.
@@ -166,6 +181,56 @@ func (c *spaceServiceClient) SetScheduleFeed(ctx context.Context, in *SetSchedul
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SetScheduleFeedResponse)
 	err := c.cc.Invoke(ctx, SpaceService_SetScheduleFeed_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) ReserveFanMeetup(ctx context.Context, in *ReserveFanMeetupRequest, opts ...grpc.CallOption) (*ReserveFanMeetupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReserveFanMeetupResponse)
+	err := c.cc.Invoke(ctx, SpaceService_ReserveFanMeetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) GetFanMeetup(ctx context.Context, in *GetFanMeetupRequest, opts ...grpc.CallOption) (*GetFanMeetupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetFanMeetupResponse)
+	err := c.cc.Invoke(ctx, SpaceService_GetFanMeetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) UpdateFanMeetup(ctx context.Context, in *UpdateFanMeetupRequest, opts ...grpc.CallOption) (*UpdateFanMeetupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateFanMeetupResponse)
+	err := c.cc.Invoke(ctx, SpaceService_UpdateFanMeetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) ListFanCards(ctx context.Context, in *ListFanCardsRequest, opts ...grpc.CallOption) (*ListFanCardsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListFanCardsResponse)
+	err := c.cc.Invoke(ctx, SpaceService_ListFanCards_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *spaceServiceClient) SetFanCard(ctx context.Context, in *SetFanCardRequest, opts ...grpc.CallOption) (*SetFanCardResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetFanCardResponse)
+	err := c.cc.Invoke(ctx, SpaceService_SetFanCard_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -454,6 +519,16 @@ type SpaceServiceServer interface {
 	ListScheduleFeeds(context.Context, *ListScheduleFeedsRequest) (*ListScheduleFeedsResponse, error)
 	// SetScheduleFeed lets an administrator authorize or stop automatic publication.
 	SetScheduleFeed(context.Context, *SetScheduleFeedRequest) (*SetScheduleFeedResponse, error)
+	// ReserveFanMeetup keeps the meeting point outside the public memo and offline outbox.
+	ReserveFanMeetup(context.Context, *ReserveFanMeetupRequest) (*ReserveFanMeetupResponse, error)
+	// GetFanMeetup returns the caller's permitted view of a group invitation.
+	GetFanMeetup(context.Context, *GetFanMeetupRequest) (*GetFanMeetupResponse, error)
+	// UpdateFanMeetup applies a membership or moderation action.
+	UpdateFanMeetup(context.Context, *UpdateFanMeetupRequest) (*UpdateFanMeetupResponse, error)
+	// ListFanCards lists opt-in introductions in one space.
+	ListFanCards(context.Context, *ListFanCardsRequest) (*ListFanCardsResponse, error)
+	// SetFanCard publishes selected artists or removes the caller's card.
+	SetFanCard(context.Context, *SetFanCardRequest) (*SetFanCardResponse, error)
 	// GetFanProfile reads the caller's own or another consenting member's concert history.
 	GetFanProfile(context.Context, *GetFanProfileRequest) (*GetFanProfileResponse, error)
 	// SetFanProfileSharing changes only the caller's profile visibility in this space.
@@ -540,6 +615,21 @@ func (UnimplementedSpaceServiceServer) ListScheduleFeeds(context.Context, *ListS
 }
 func (UnimplementedSpaceServiceServer) SetScheduleFeed(context.Context, *SetScheduleFeedRequest) (*SetScheduleFeedResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetScheduleFeed not implemented")
+}
+func (UnimplementedSpaceServiceServer) ReserveFanMeetup(context.Context, *ReserveFanMeetupRequest) (*ReserveFanMeetupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReserveFanMeetup not implemented")
+}
+func (UnimplementedSpaceServiceServer) GetFanMeetup(context.Context, *GetFanMeetupRequest) (*GetFanMeetupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetFanMeetup not implemented")
+}
+func (UnimplementedSpaceServiceServer) UpdateFanMeetup(context.Context, *UpdateFanMeetupRequest) (*UpdateFanMeetupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateFanMeetup not implemented")
+}
+func (UnimplementedSpaceServiceServer) ListFanCards(context.Context, *ListFanCardsRequest) (*ListFanCardsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListFanCards not implemented")
+}
+func (UnimplementedSpaceServiceServer) SetFanCard(context.Context, *SetFanCardRequest) (*SetFanCardResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetFanCard not implemented")
 }
 func (UnimplementedSpaceServiceServer) GetFanProfile(context.Context, *GetFanProfileRequest) (*GetFanProfileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetFanProfile not implemented")
@@ -693,6 +783,96 @@ func _SpaceService_SetScheduleFeed_Handler(srv interface{}, ctx context.Context,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(SpaceServiceServer).SetScheduleFeed(ctx, req.(*SetScheduleFeedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_ReserveFanMeetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReserveFanMeetupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).ReserveFanMeetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_ReserveFanMeetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).ReserveFanMeetup(ctx, req.(*ReserveFanMeetupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_GetFanMeetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetFanMeetupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).GetFanMeetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_GetFanMeetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).GetFanMeetup(ctx, req.(*GetFanMeetupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_UpdateFanMeetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateFanMeetupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).UpdateFanMeetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_UpdateFanMeetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).UpdateFanMeetup(ctx, req.(*UpdateFanMeetupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_ListFanCards_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListFanCardsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).ListFanCards(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_ListFanCards_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).ListFanCards(ctx, req.(*ListFanCardsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SpaceService_SetFanCard_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetFanCardRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpaceServiceServer).SetFanCard(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SpaceService_SetFanCard_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpaceServiceServer).SetFanCard(ctx, req.(*SetFanCardRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1201,6 +1381,26 @@ var SpaceService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetScheduleFeed",
 			Handler:    _SpaceService_SetScheduleFeed_Handler,
+		},
+		{
+			MethodName: "ReserveFanMeetup",
+			Handler:    _SpaceService_ReserveFanMeetup_Handler,
+		},
+		{
+			MethodName: "GetFanMeetup",
+			Handler:    _SpaceService_GetFanMeetup_Handler,
+		},
+		{
+			MethodName: "UpdateFanMeetup",
+			Handler:    _SpaceService_UpdateFanMeetup_Handler,
+		},
+		{
+			MethodName: "ListFanCards",
+			Handler:    _SpaceService_ListFanCards_Handler,
+		},
+		{
+			MethodName: "SetFanCard",
+			Handler:    _SpaceService_SetFanCard_Handler,
 		},
 		{
 			MethodName: "GetFanProfile",

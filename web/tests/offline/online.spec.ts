@@ -103,18 +103,26 @@ test("posts a Space-only invitation, manages signups, then shares photos of a fi
   await expect(dialog.getByText("北口広場")).toBeVisible();
   await expect(dialog.getByText("東京公演")).toBeVisible();
   await expect(dialog.getByText(/^#event\//)).toHaveCount(0);
-  await button("参加する").click();
-  await expect(button("1人が参加")).toBeVisible();
-  await expect(button("参加を取り消す")).toBeEnabled();
+  await expect(button("参加を申請")).toHaveCount(0);
   await page.reload();
   await board.click();
-  await expect(button("1人が参加")).toBeVisible();
-  await button("参加を取り消す").click();
+  await expect(dialog.getByText("北口広場")).toBeVisible();
   await expect(button("0人が参加")).toBeVisible();
   await button("募集を締め切る").click();
   await expect(button("参加する")).toHaveCount(0);
   await button("募集を再開").click();
-  await expect(button("参加する")).toBeEnabled();
+  await expect(button("募集を締め切る")).toBeEnabled();
+  const follow = await page.request.post(`/api/${name}/fanPlans`, { headers, data: { artist: "星野澪", choice: "FOLLOW" } });
+  expect(follow.ok()).toBe(true);
+  await button("推し名刺").click();
+  await button("名刺をつくる").click();
+  await button("星野澪").click();
+  await dialog.getByLabel("ひとこと").fill("ライブが好き");
+  await button("グループに公開").click();
+  await expect(dialog.getByText("ライブが好き")).toBeVisible();
+  await button("名刺を編集").click();
+  await button("公開をやめる").click();
+  await expect(button("名刺をつくる")).toBeVisible();
   await button("思い出写真").click();
   await button("写真をシェア").click();
   await dialog.getByText("大阪公演").click();
@@ -134,11 +142,16 @@ test("posts a Space-only invitation, manages signups, then shares photos of a fi
   await button("保存").click();
   await expect(button("写真をシェア")).toBeVisible();
   await expect(dialog.getByText("最高のライブ")).toBeVisible();
+  await button("公演別アルバム").click();
+  await expect(button("写真一覧へ")).toBeVisible();
+  await expect(dialog.getByText("最高のライブ")).toBeVisible();
+  await expect.poll(() => dialog.locator("img").count()).toBeGreaterThanOrEqual(2);
   const { memos } = await (await page.request.get("/api/memos", { headers, params: { filter: `space == "${name}"` } })).json();
   expect(memos).toHaveLength(2);
+  expect(JSON.stringify(memos)).not.toContain("北口広場");
   expect(memos).toEqual(
     expect.arrayContaining([
-      expect.objectContaining({ visibility: "SPACE", space: name, content: expect.stringContaining("北口広場") }),
+      expect.objectContaining({ visibility: "SPACE", space: name, content: expect.stringContaining("🔒") }),
       expect.objectContaining({
         visibility: "SPACE",
         space: name,

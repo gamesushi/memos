@@ -1,6 +1,7 @@
 import { Button, Dialog, Spinner } from "@usememos/ui";
 import { TicketIcon } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
+import { useReachability } from "@/hooks/useReachability";
 import { type FanLocale, fanCopy } from "@/lib/fan-locale";
 import { formatSpaceUidForDisplay, getDuplicateSpaceTitles } from "@/lib/space-display";
 
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export function FanProfileButton({ viewer, parent, user = "", spaces = [], lang, onEvent, compactLabel }: Props) {
+  const offline = useReachability() === "unreachable";
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState("");
   const space = parent || spaces.find((s) => s.name === chosen)?.name || spaces[0]?.name;
@@ -33,6 +35,7 @@ export function FanProfileButton({ viewer, parent, user = "", spaces = [], lang,
         shape="pill"
         aria-label={title}
         icon={<TicketIcon />}
+        disabled={offline}
         onClick={() => setOpen(true)}
       >
         {compactLabel ?? title}

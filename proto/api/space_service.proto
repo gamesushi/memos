@@ -31,6 +31,40 @@ service SpaceService {
     };
   }
 
+  // ReserveFanMeetup keeps the meeting point outside the public memo and offline outbox.
+  rpc ReserveFanMeetup(ReserveFanMeetupRequest) returns (ReserveFanMeetupResponse) {
+    option (google.api.http) = {
+      post: "/api/{parent=spaces/*}/fanMeetups:reserve"
+      body: "*"
+    };
+  }
+
+  // GetFanMeetup returns the caller's permitted view of a group invitation.
+  rpc GetFanMeetup(GetFanMeetupRequest) returns (GetFanMeetupResponse) {
+    option (google.api.http) = {get: "/api/{parent=spaces/*}/fanMeetups/{uid}"};
+  }
+
+  // UpdateFanMeetup applies a membership or moderation action.
+  rpc UpdateFanMeetup(UpdateFanMeetupRequest) returns (UpdateFanMeetupResponse) {
+    option (google.api.http) = {
+      post: "/api/{parent=spaces/*}/fanMeetups/{uid}:act"
+      body: "*"
+    };
+  }
+
+  // ListFanCards lists opt-in introductions in one space.
+  rpc ListFanCards(ListFanCardsRequest) returns (ListFanCardsResponse) {
+    option (google.api.http) = {get: "/api/{parent=spaces/*}/fanCards"};
+  }
+
+  // SetFanCard publishes selected artists or removes the caller's card.
+  rpc SetFanCard(SetFanCardRequest) returns (SetFanCardResponse) {
+    option (google.api.http) = {
+      post: "/api/{parent=spaces/*}/fanCards"
+      body: "*"
+    };
+  }
+
   // GetFanProfile reads the caller's own or another consenting member's concert history.
   rpc GetFanProfile(GetFanProfileRequest) returns (GetFanProfileResponse) {
     option (google.api.http) = {get: "/api/{parent=spaces/*}/fanProfile"};
@@ -659,6 +693,67 @@ message SetSchedulePushRequest {
 }
 
 message SetSchedulePushResponse {}
+
+message ReserveFanMeetupRequest {
+  string parent = 1;
+  string place = 2;
+  string meeting_time = 3;
+}
+
+message ReserveFanMeetupResponse {
+  string uid = 1;
+}
+
+message GetFanMeetupRequest {
+  string parent = 1;
+  string uid = 2;
+}
+
+message GetFanMeetupResponse {
+  string meeting_time = 1;
+  string place = 2;
+  bool closed = 3;
+  string my_status = 4;
+  repeated string approved = 5;
+  repeated string pending = 6;
+  bool host = 7;
+}
+
+message UpdateFanMeetupRequest {
+  string parent = 1;
+  string uid = 2;
+  // APPLY, WITHDRAW, APPROVE, DECLINE, CLOSE or REOPEN.
+  string action = 3;
+  // Applicant resource name, only for host decisions.
+  string user = 4;
+}
+
+message UpdateFanMeetupResponse {}
+
+message ListFanCardsRequest {
+  string parent = 1;
+}
+
+message FanCard {
+  FanProfileMember member = 1;
+  string introduction = 2;
+  repeated string artists = 3;
+  repeated string common_artists = 4;
+}
+
+message ListFanCardsResponse {
+  repeated FanCard cards = 1;
+  repeated string following = 2;
+}
+
+message SetFanCardRequest {
+  string parent = 1;
+  string introduction = 2;
+  // Only selected follows are shared. An empty list withdraws the card.
+  repeated string artists = 3;
+}
+
+message SetFanCardResponse {}
 
 message GetFanProfileRequest {
   string parent = 1;

@@ -43,6 +43,20 @@ const (
 	// SpaceServiceSetScheduleFeedProcedure is the fully-qualified name of the SpaceService's
 	// SetScheduleFeed RPC.
 	SpaceServiceSetScheduleFeedProcedure = "/memos.api.SpaceService/SetScheduleFeed"
+	// SpaceServiceReserveFanMeetupProcedure is the fully-qualified name of the SpaceService's
+	// ReserveFanMeetup RPC.
+	SpaceServiceReserveFanMeetupProcedure = "/memos.api.SpaceService/ReserveFanMeetup"
+	// SpaceServiceGetFanMeetupProcedure is the fully-qualified name of the SpaceService's GetFanMeetup
+	// RPC.
+	SpaceServiceGetFanMeetupProcedure = "/memos.api.SpaceService/GetFanMeetup"
+	// SpaceServiceUpdateFanMeetupProcedure is the fully-qualified name of the SpaceService's
+	// UpdateFanMeetup RPC.
+	SpaceServiceUpdateFanMeetupProcedure = "/memos.api.SpaceService/UpdateFanMeetup"
+	// SpaceServiceListFanCardsProcedure is the fully-qualified name of the SpaceService's ListFanCards
+	// RPC.
+	SpaceServiceListFanCardsProcedure = "/memos.api.SpaceService/ListFanCards"
+	// SpaceServiceSetFanCardProcedure is the fully-qualified name of the SpaceService's SetFanCard RPC.
+	SpaceServiceSetFanCardProcedure = "/memos.api.SpaceService/SetFanCard"
 	// SpaceServiceGetFanProfileProcedure is the fully-qualified name of the SpaceService's
 	// GetFanProfile RPC.
 	SpaceServiceGetFanProfileProcedure = "/memos.api.SpaceService/GetFanProfile"
@@ -131,6 +145,16 @@ type SpaceServiceClient interface {
 	ListScheduleFeeds(context.Context, *connect.Request[api.ListScheduleFeedsRequest]) (*connect.Response[api.ListScheduleFeedsResponse], error)
 	// SetScheduleFeed lets an administrator authorize or stop automatic publication.
 	SetScheduleFeed(context.Context, *connect.Request[api.SetScheduleFeedRequest]) (*connect.Response[api.SetScheduleFeedResponse], error)
+	// ReserveFanMeetup keeps the meeting point outside the public memo and offline outbox.
+	ReserveFanMeetup(context.Context, *connect.Request[api.ReserveFanMeetupRequest]) (*connect.Response[api.ReserveFanMeetupResponse], error)
+	// GetFanMeetup returns the caller's permitted view of a group invitation.
+	GetFanMeetup(context.Context, *connect.Request[api.GetFanMeetupRequest]) (*connect.Response[api.GetFanMeetupResponse], error)
+	// UpdateFanMeetup applies a membership or moderation action.
+	UpdateFanMeetup(context.Context, *connect.Request[api.UpdateFanMeetupRequest]) (*connect.Response[api.UpdateFanMeetupResponse], error)
+	// ListFanCards lists opt-in introductions in one space.
+	ListFanCards(context.Context, *connect.Request[api.ListFanCardsRequest]) (*connect.Response[api.ListFanCardsResponse], error)
+	// SetFanCard publishes selected artists or removes the caller's card.
+	SetFanCard(context.Context, *connect.Request[api.SetFanCardRequest]) (*connect.Response[api.SetFanCardResponse], error)
 	// GetFanProfile reads the caller's own or another consenting member's concert history.
 	GetFanProfile(context.Context, *connect.Request[api.GetFanProfileRequest]) (*connect.Response[api.GetFanProfileResponse], error)
 	// SetFanProfileSharing changes only the caller's profile visibility in this space.
@@ -228,6 +252,36 @@ func NewSpaceServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			httpClient,
 			baseURL+SpaceServiceSetScheduleFeedProcedure,
 			connect.WithSchema(spaceServiceMethods.ByName("SetScheduleFeed")),
+			connect.WithClientOptions(opts...),
+		),
+		reserveFanMeetup: connect.NewClient[api.ReserveFanMeetupRequest, api.ReserveFanMeetupResponse](
+			httpClient,
+			baseURL+SpaceServiceReserveFanMeetupProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("ReserveFanMeetup")),
+			connect.WithClientOptions(opts...),
+		),
+		getFanMeetup: connect.NewClient[api.GetFanMeetupRequest, api.GetFanMeetupResponse](
+			httpClient,
+			baseURL+SpaceServiceGetFanMeetupProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("GetFanMeetup")),
+			connect.WithClientOptions(opts...),
+		),
+		updateFanMeetup: connect.NewClient[api.UpdateFanMeetupRequest, api.UpdateFanMeetupResponse](
+			httpClient,
+			baseURL+SpaceServiceUpdateFanMeetupProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("UpdateFanMeetup")),
+			connect.WithClientOptions(opts...),
+		),
+		listFanCards: connect.NewClient[api.ListFanCardsRequest, api.ListFanCardsResponse](
+			httpClient,
+			baseURL+SpaceServiceListFanCardsProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("ListFanCards")),
+			connect.WithClientOptions(opts...),
+		),
+		setFanCard: connect.NewClient[api.SetFanCardRequest, api.SetFanCardResponse](
+			httpClient,
+			baseURL+SpaceServiceSetFanCardProcedure,
+			connect.WithSchema(spaceServiceMethods.ByName("SetFanCard")),
 			connect.WithClientOptions(opts...),
 		),
 		getFanProfile: connect.NewClient[api.GetFanProfileRequest, api.GetFanProfileResponse](
@@ -400,6 +454,11 @@ type spaceServiceClient struct {
 	listScheduleCatalog      *connect.Client[api.ListScheduleCatalogRequest, api.ListScheduleCatalogResponse]
 	listScheduleFeeds        *connect.Client[api.ListScheduleFeedsRequest, api.ListScheduleFeedsResponse]
 	setScheduleFeed          *connect.Client[api.SetScheduleFeedRequest, api.SetScheduleFeedResponse]
+	reserveFanMeetup         *connect.Client[api.ReserveFanMeetupRequest, api.ReserveFanMeetupResponse]
+	getFanMeetup             *connect.Client[api.GetFanMeetupRequest, api.GetFanMeetupResponse]
+	updateFanMeetup          *connect.Client[api.UpdateFanMeetupRequest, api.UpdateFanMeetupResponse]
+	listFanCards             *connect.Client[api.ListFanCardsRequest, api.ListFanCardsResponse]
+	setFanCard               *connect.Client[api.SetFanCardRequest, api.SetFanCardResponse]
 	getFanProfile            *connect.Client[api.GetFanProfileRequest, api.GetFanProfileResponse]
 	setFanProfileSharing     *connect.Client[api.SetFanProfileSharingRequest, api.SetFanProfileSharingResponse]
 	getFanPlans              *connect.Client[api.GetFanPlansRequest, api.GetFanPlansResponse]
@@ -442,6 +501,31 @@ func (c *spaceServiceClient) ListScheduleFeeds(ctx context.Context, req *connect
 // SetScheduleFeed calls memos.api.SpaceService.SetScheduleFeed.
 func (c *spaceServiceClient) SetScheduleFeed(ctx context.Context, req *connect.Request[api.SetScheduleFeedRequest]) (*connect.Response[api.SetScheduleFeedResponse], error) {
 	return c.setScheduleFeed.CallUnary(ctx, req)
+}
+
+// ReserveFanMeetup calls memos.api.SpaceService.ReserveFanMeetup.
+func (c *spaceServiceClient) ReserveFanMeetup(ctx context.Context, req *connect.Request[api.ReserveFanMeetupRequest]) (*connect.Response[api.ReserveFanMeetupResponse], error) {
+	return c.reserveFanMeetup.CallUnary(ctx, req)
+}
+
+// GetFanMeetup calls memos.api.SpaceService.GetFanMeetup.
+func (c *spaceServiceClient) GetFanMeetup(ctx context.Context, req *connect.Request[api.GetFanMeetupRequest]) (*connect.Response[api.GetFanMeetupResponse], error) {
+	return c.getFanMeetup.CallUnary(ctx, req)
+}
+
+// UpdateFanMeetup calls memos.api.SpaceService.UpdateFanMeetup.
+func (c *spaceServiceClient) UpdateFanMeetup(ctx context.Context, req *connect.Request[api.UpdateFanMeetupRequest]) (*connect.Response[api.UpdateFanMeetupResponse], error) {
+	return c.updateFanMeetup.CallUnary(ctx, req)
+}
+
+// ListFanCards calls memos.api.SpaceService.ListFanCards.
+func (c *spaceServiceClient) ListFanCards(ctx context.Context, req *connect.Request[api.ListFanCardsRequest]) (*connect.Response[api.ListFanCardsResponse], error) {
+	return c.listFanCards.CallUnary(ctx, req)
+}
+
+// SetFanCard calls memos.api.SpaceService.SetFanCard.
+func (c *spaceServiceClient) SetFanCard(ctx context.Context, req *connect.Request[api.SetFanCardRequest]) (*connect.Response[api.SetFanCardResponse], error) {
+	return c.setFanCard.CallUnary(ctx, req)
 }
 
 // GetFanProfile calls memos.api.SpaceService.GetFanProfile.
@@ -587,6 +671,16 @@ type SpaceServiceHandler interface {
 	ListScheduleFeeds(context.Context, *connect.Request[api.ListScheduleFeedsRequest]) (*connect.Response[api.ListScheduleFeedsResponse], error)
 	// SetScheduleFeed lets an administrator authorize or stop automatic publication.
 	SetScheduleFeed(context.Context, *connect.Request[api.SetScheduleFeedRequest]) (*connect.Response[api.SetScheduleFeedResponse], error)
+	// ReserveFanMeetup keeps the meeting point outside the public memo and offline outbox.
+	ReserveFanMeetup(context.Context, *connect.Request[api.ReserveFanMeetupRequest]) (*connect.Response[api.ReserveFanMeetupResponse], error)
+	// GetFanMeetup returns the caller's permitted view of a group invitation.
+	GetFanMeetup(context.Context, *connect.Request[api.GetFanMeetupRequest]) (*connect.Response[api.GetFanMeetupResponse], error)
+	// UpdateFanMeetup applies a membership or moderation action.
+	UpdateFanMeetup(context.Context, *connect.Request[api.UpdateFanMeetupRequest]) (*connect.Response[api.UpdateFanMeetupResponse], error)
+	// ListFanCards lists opt-in introductions in one space.
+	ListFanCards(context.Context, *connect.Request[api.ListFanCardsRequest]) (*connect.Response[api.ListFanCardsResponse], error)
+	// SetFanCard publishes selected artists or removes the caller's card.
+	SetFanCard(context.Context, *connect.Request[api.SetFanCardRequest]) (*connect.Response[api.SetFanCardResponse], error)
 	// GetFanProfile reads the caller's own or another consenting member's concert history.
 	GetFanProfile(context.Context, *connect.Request[api.GetFanProfileRequest]) (*connect.Response[api.GetFanProfileResponse], error)
 	// SetFanProfileSharing changes only the caller's profile visibility in this space.
@@ -680,6 +774,36 @@ func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOpti
 		SpaceServiceSetScheduleFeedProcedure,
 		svc.SetScheduleFeed,
 		connect.WithSchema(spaceServiceMethods.ByName("SetScheduleFeed")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceReserveFanMeetupHandler := connect.NewUnaryHandler(
+		SpaceServiceReserveFanMeetupProcedure,
+		svc.ReserveFanMeetup,
+		connect.WithSchema(spaceServiceMethods.ByName("ReserveFanMeetup")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceGetFanMeetupHandler := connect.NewUnaryHandler(
+		SpaceServiceGetFanMeetupProcedure,
+		svc.GetFanMeetup,
+		connect.WithSchema(spaceServiceMethods.ByName("GetFanMeetup")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceUpdateFanMeetupHandler := connect.NewUnaryHandler(
+		SpaceServiceUpdateFanMeetupProcedure,
+		svc.UpdateFanMeetup,
+		connect.WithSchema(spaceServiceMethods.ByName("UpdateFanMeetup")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceListFanCardsHandler := connect.NewUnaryHandler(
+		SpaceServiceListFanCardsProcedure,
+		svc.ListFanCards,
+		connect.WithSchema(spaceServiceMethods.ByName("ListFanCards")),
+		connect.WithHandlerOptions(opts...),
+	)
+	spaceServiceSetFanCardHandler := connect.NewUnaryHandler(
+		SpaceServiceSetFanCardProcedure,
+		svc.SetFanCard,
+		connect.WithSchema(spaceServiceMethods.ByName("SetFanCard")),
 		connect.WithHandlerOptions(opts...),
 	)
 	spaceServiceGetFanProfileHandler := connect.NewUnaryHandler(
@@ -852,6 +976,16 @@ func NewSpaceServiceHandler(svc SpaceServiceHandler, opts ...connect.HandlerOpti
 			spaceServiceListScheduleFeedsHandler.ServeHTTP(w, r)
 		case SpaceServiceSetScheduleFeedProcedure:
 			spaceServiceSetScheduleFeedHandler.ServeHTTP(w, r)
+		case SpaceServiceReserveFanMeetupProcedure:
+			spaceServiceReserveFanMeetupHandler.ServeHTTP(w, r)
+		case SpaceServiceGetFanMeetupProcedure:
+			spaceServiceGetFanMeetupHandler.ServeHTTP(w, r)
+		case SpaceServiceUpdateFanMeetupProcedure:
+			spaceServiceUpdateFanMeetupHandler.ServeHTTP(w, r)
+		case SpaceServiceListFanCardsProcedure:
+			spaceServiceListFanCardsHandler.ServeHTTP(w, r)
+		case SpaceServiceSetFanCardProcedure:
+			spaceServiceSetFanCardHandler.ServeHTTP(w, r)
 		case SpaceServiceGetFanProfileProcedure:
 			spaceServiceGetFanProfileHandler.ServeHTTP(w, r)
 		case SpaceServiceSetFanProfileSharingProcedure:
@@ -925,6 +1059,26 @@ func (UnimplementedSpaceServiceHandler) ListScheduleFeeds(context.Context, *conn
 
 func (UnimplementedSpaceServiceHandler) SetScheduleFeed(context.Context, *connect.Request[api.SetScheduleFeedRequest]) (*connect.Response[api.SetScheduleFeedResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.SetScheduleFeed is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) ReserveFanMeetup(context.Context, *connect.Request[api.ReserveFanMeetupRequest]) (*connect.Response[api.ReserveFanMeetupResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.ReserveFanMeetup is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) GetFanMeetup(context.Context, *connect.Request[api.GetFanMeetupRequest]) (*connect.Response[api.GetFanMeetupResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.GetFanMeetup is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) UpdateFanMeetup(context.Context, *connect.Request[api.UpdateFanMeetupRequest]) (*connect.Response[api.UpdateFanMeetupResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.UpdateFanMeetup is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) ListFanCards(context.Context, *connect.Request[api.ListFanCardsRequest]) (*connect.Response[api.ListFanCardsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.ListFanCards is not implemented"))
+}
+
+func (UnimplementedSpaceServiceHandler) SetFanCard(context.Context, *connect.Request[api.SetFanCardRequest]) (*connect.Response[api.SetFanCardResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.SpaceService.SetFanCard is not implemented"))
 }
 
 func (UnimplementedSpaceServiceHandler) GetFanProfile(context.Context, *connect.Request[api.GetFanProfileRequest]) (*connect.Response[api.GetFanProfileResponse], error) {

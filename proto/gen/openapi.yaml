@@ -1893,6 +1893,175 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/fanCards:
+        get:
+            tags:
+                - SpaceService
+            description: ListFanCards lists opt-in introductions in one space.
+            operationId: SpaceService_ListFanCards
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListFanCardsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - SpaceService
+            description: SetFanCard publishes selected artists or removes the caller's card.
+            operationId: SpaceService_SetFanCard
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SetFanCardRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SetFanCardResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/fanMeetups/{fanMeetup}:
+        get:
+            tags:
+                - SpaceService
+            description: GetFanMeetup returns the caller's permitted view of a group invitation.
+            operationId: SpaceService_GetFanMeetup
+            parameters:
+                - name: uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+                - name: fanMeetup
+                  in: path
+                  description: The fanMeetup id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GetFanMeetupResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/fanMeetups/{fanMeetup}:act:
+        post:
+            tags:
+                - SpaceService
+            description: UpdateFanMeetup applies a membership or moderation action.
+            operationId: SpaceService_UpdateFanMeetup
+            parameters:
+                - name: uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+                - name: fanMeetup
+                  in: path
+                  description: The fanMeetup id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateFanMeetupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpdateFanMeetupResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/spaces/{space}/fanMeetups:reserve:
+        post:
+            tags:
+                - SpaceService
+            description: ReserveFanMeetup keeps the meeting point outside the public memo and offline outbox.
+            operationId: SpaceService_ReserveFanMeetup
+            parameters:
+                - name: space
+                  in: path
+                  description: The space id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ReserveFanMeetupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ReserveFanMeetupResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/spaces/{space}/fanPlans:
         get:
             tags:
@@ -4300,6 +4469,21 @@ components:
                     description: When the last failed provider call happened. Unset when last_failure_reason is empty.
                     format: date-time
             description: EmbeddingIndexStatus is the progress of the index that MemoService.SemanticSearchMemos reads.
+        FanCard:
+            type: object
+            properties:
+                member:
+                    $ref: '#/components/schemas/FanProfileMember'
+                introduction:
+                    type: string
+                artists:
+                    type: array
+                    items:
+                        type: string
+                commonArtists:
+                    type: array
+                    items:
+                        type: string
         FanProfileCount:
             type: object
             properties:
@@ -4396,6 +4580,27 @@ components:
                         - $ref: '#/components/schemas/User'
                     description: The authenticated user.
             description: Response message for AuthService.GetCurrentUser.
+        GetFanMeetupResponse:
+            type: object
+            properties:
+                meetingTime:
+                    type: string
+                place:
+                    type: string
+                closed:
+                    type: boolean
+                myStatus:
+                    type: string
+                approved:
+                    type: array
+                    items:
+                        type: string
+                pending:
+                    type: array
+                    items:
+                        type: string
+                host:
+                    type: boolean
         GetFanPlansResponse:
             type: object
             properties:
@@ -5115,6 +5320,17 @@ components:
                     type: string
                     description: A token to retrieve the next page. Empty when there are no more pages.
             description: Response message for AttachmentService.ListAttachments.
+        ListFanCardsResponse:
+            type: object
+            properties:
+                cards:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/FanCard'
+                following:
+                    type: array
+                    items:
+                        type: string
         ListIdentityProvidersResponse:
             type: object
             properties:
@@ -5956,6 +6172,20 @@ components:
             type: object
             properties: {}
             description: Response message for UserService.ReorderSpaces.
+        ReserveFanMeetupRequest:
+            type: object
+            properties:
+                parent:
+                    type: string
+                place:
+                    type: string
+                meetingTime:
+                    type: string
+        ReserveFanMeetupResponse:
+            type: object
+            properties:
+                uid:
+                    type: string
         ScheduleArchiveProgress:
             type: object
             properties:
@@ -6211,6 +6441,21 @@ components:
                     type: string
                     description: A token to retrieve the next page. Empty when there are no more pages.
             description: Response message for MemoService.SemanticSearchMemos.
+        SetFanCardRequest:
+            type: object
+            properties:
+                parent:
+                    type: string
+                introduction:
+                    type: string
+                artists:
+                    type: array
+                    items:
+                        type: string
+                    description: Only selected follows are shared. An empty list withdraws the card.
+        SetFanCardResponse:
+            type: object
+            properties: {}
         SetFanPlanRequest:
             type: object
             properties:
@@ -6649,6 +6894,22 @@ components:
                     type: string
                     description: Optional. The MIME type of the audio. If empty, the service detects it from the content.
             description: TranscriptionAudio is the audio input for a transcription.
+        UpdateFanMeetupRequest:
+            type: object
+            properties:
+                parent:
+                    type: string
+                uid:
+                    type: string
+                action:
+                    type: string
+                    description: APPLY, WITHDRAW, APPROVE, DECLINE, CLOSE or REOPEN.
+                user:
+                    type: string
+                    description: Applicant resource name, only for host decisions.
+        UpdateFanMeetupResponse:
+            type: object
+            properties: {}
         UpdateScheduleEventRequest:
             type: object
             properties:

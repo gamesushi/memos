@@ -15,10 +15,10 @@ interface Options {
 const MANIFEST_PLACEHOLDER = "__MEMOS_SW_MANIFEST__";
 
 /**
- * Large files that only some memos or pages need: maps and math. They are left out of the
+ * Optional renderers and server-backed fan dialogs that are only needed when opened. They are left out of the
  * precache and stored the first time they are used, like the languages.
  */
-const ON_DEMAND_CHUNKS = ["positron", "maplibre-gl-worker", "BasemapLayer", "leaflet-vendor", "katex"];
+const ON_DEMAND_CHUNKS = ["positron", "maplibre-gl-worker", "BasemapLayer", "leaflet-vendor", "katex", "MeetupBoard", "FanProfile"];
 
 /** `name-hash.ext` to `name`. */
 const chunkName = (file: string) => basename(file).replace(/-[\w-]{8}\.\w+$/, "");
@@ -97,10 +97,13 @@ export function serviceWorker({ entry, publicDir, locales }: Options): Plugin {
       }
       worker.code = worker.code.replaceAll(MANIFEST_PLACEHOLDER, JSON.stringify(manifest));
 
-      const bytes = built.reduce((total, file) => {
-        const output = bundle[file.slice(1)];
-        return total + Buffer.byteLength(output.type === "chunk" ? output.code : output.source);
-      }, Buffer.byteLength(html.source) + publicFiles.reduce((sum, file) => sum + statSync(join(publicDir, file)).size, 0));
+      const bytes = built.reduce(
+        (total, file) => {
+          const output = bundle[file.slice(1)];
+          return total + Buffer.byteLength(output.type === "chunk" ? output.code : output.source);
+        },
+        Buffer.byteLength(html.source) + publicFiles.reduce((sum, file) => sum + statSync(join(publicDir, file)).size, 0),
+      );
       this.info(`service worker ${manifest.version}: ${precache.length} files precached, ${(bytes / 1024 / 1024).toFixed(2)} MiB`);
     },
   };

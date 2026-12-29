@@ -28,11 +28,13 @@ export function MeetupHeading({ meetup }: { meetup: NonNullable<ReturnType<typeo
               }).format(meetup.deadline)}
             </time>
           </div>
-          <div className="mu-body flex items-center gap-2">
-            <MapPinIcon className="mu-icon shrink-0 text-mu-accent" />
-            <span className="mu-visually-hidden">{l.where}</span>
-            <span>{meetup.place}</span>
-          </div>
+          {!meetup.moderated && (
+            <div className="mu-body flex items-center gap-2">
+              <MapPinIcon className="mu-icon shrink-0 text-mu-accent" />
+              <span className="mu-visually-hidden">{l.where}</span>
+              <span>{meetup.place}</span>
+            </div>
+          )}
         </>
       )}
     </div>

@@ -76,6 +76,11 @@ func (s *Store) SetFanPlan(ctx context.Context, spaceID, userID int32, artist, u
 			insert = "INSERT INTO schedule_attendance(space_id,user_id,event_uid,choice) VALUES(?,?,?,?)"
 			args = []any{spaceID, userID, uid, choice}
 		}
+		if uid == "" && choice == "" {
+			if _, err := tx.ExecContext(ctx, s.scheduleSQL("DELETE FROM schedule_fan_card WHERE space_id=? AND user_id=? AND artist=?"), args...); err != nil {
+				return err
+			}
+		}
 		if _, err := tx.ExecContext(ctx, s.scheduleSQL(remove), args[:3]...); err != nil {
 			return err
 		}

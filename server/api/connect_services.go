@@ -568,6 +568,56 @@ func (s *ConnectServiceHandler) SetScheduleFeed(ctx context.Context, req *connec
 }
 
 // GetFanProfile forwards the authenticated space request.
+func (s *ConnectServiceHandler) ReserveFanMeetup(ctx context.Context, req *connect.Request[apipb.ReserveFanMeetupRequest]) (*connect.Response[apipb.ReserveFanMeetupResponse], error) {
+	resp, err := s.APIService.ReserveFanMeetup(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	out := connect.NewResponse(resp)
+	out.Header().Set("Cache-Control", "private, no-store")
+	return out, nil
+}
+
+func (s *ConnectServiceHandler) GetFanMeetup(ctx context.Context, req *connect.Request[apipb.GetFanMeetupRequest]) (*connect.Response[apipb.GetFanMeetupResponse], error) {
+	resp, err := s.APIService.GetFanMeetup(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	out := connect.NewResponse(resp)
+	out.Header().Set("Cache-Control", "private, no-store")
+	return out, nil
+}
+
+func (s *ConnectServiceHandler) UpdateFanMeetup(ctx context.Context, req *connect.Request[apipb.UpdateFanMeetupRequest]) (*connect.Response[apipb.UpdateFanMeetupResponse], error) {
+	resp, err := s.APIService.UpdateFanMeetup(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	out := connect.NewResponse(resp)
+	out.Header().Set("Cache-Control", "private, no-store")
+	return out, nil
+}
+
+func (s *ConnectServiceHandler) ListFanCards(ctx context.Context, req *connect.Request[apipb.ListFanCardsRequest]) (*connect.Response[apipb.ListFanCardsResponse], error) {
+	resp, err := s.APIService.ListFanCards(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	out := connect.NewResponse(resp)
+	out.Header().Set("Cache-Control", "private, no-store")
+	return out, nil
+}
+
+func (s *ConnectServiceHandler) SetFanCard(ctx context.Context, req *connect.Request[apipb.SetFanCardRequest]) (*connect.Response[apipb.SetFanCardResponse], error) {
+	resp, err := s.APIService.SetFanCard(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	out := connect.NewResponse(resp)
+	out.Header().Set("Cache-Control", "private, no-store")
+	return out, nil
+}
+
 func (s *ConnectServiceHandler) GetFanProfile(ctx context.Context, req *connect.Request[apipb.GetFanProfileRequest]) (*connect.Response[apipb.GetFanProfileResponse], error) {
 	resp, err := s.APIService.GetFanProfile(ctx, req.Msg)
 	if err != nil {

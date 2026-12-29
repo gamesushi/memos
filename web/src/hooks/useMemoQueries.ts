@@ -483,10 +483,10 @@ export function useCreateMemo() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ memo, parent, files }: { memo: Memo; parent?: string; files?: QueuedFile[] }) => {
+    mutationFn: async ({ memo, parent, files, memoId }: { memo: Memo; parent?: string; files?: QueuedFile[]; memoId?: string }) => {
       const user = getOutboxUser();
       if (user && canQueueMemo()) {
-        const request = create(CreateMemoRequestSchema, { memo: parent ? { ...memo, parent } : memo });
+        const request = create(CreateMemoRequestSchema, { memoId, memo: parent ? { ...memo, parent } : memo });
         const pending = await enqueueMemo(request, user, files);
         requestOutboxDrain();
         return pending;
@@ -494,7 +494,7 @@ export function useCreateMemo() {
       // Files are only handed over for the outbox. Without it they were never uploaded, and
       // creating the memo now would silently drop them.
       if (files && files.length > 0) throw new Error("This browser cannot keep unsent files");
-      return await memoServiceClient.createMemo({ memo: parent ? { ...memo, parent } : memo });
+      return await memoServiceClient.createMemo({ memoId, memo: parent ? { ...memo, parent } : memo });
     },
     onSuccess: (newMemo, { parent }) => {
       // Still in the outbox: nothing changed on the server yet.

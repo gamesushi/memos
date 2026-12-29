@@ -1,6 +1,16 @@
 import { create } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
-import { CLOSE, JOIN, meetupCopy, meetupDeadline, meetupHeader, meetupTags, parseMeetup, signupState } from "@/lib/fan-meetups";
+import {
+  CLOSE,
+  JOIN,
+  meetupCopy,
+  meetupDeadline,
+  meetupHeader,
+  meetupTags,
+  parseMeetup,
+  privateMeetupHeader,
+  signupState,
+} from "@/lib/fan-meetups";
 import { ReactionSchema, Visibility } from "@/types/proto/api/memo_service_pb";
 
 describe("fan meetups", () => {
@@ -9,6 +19,15 @@ describe("fan meetups", () => {
     content: "#event/live1\n\n`東京公演`\n\n" + meetupHeader(tag, "北口\n` #other", meeting) + "またね",
     space: "spaces/lives",
     visibility: Visibility.SPACE,
+  });
+  it("keeps the private location out of moderated posts and distinguishes legacy invitations", () => {
+    const tag = meetupCopy.ja.togetherTag;
+    const post = invitation(tag);
+    expect(parseMeetup(post)?.moderated).toBe(false);
+    post.content = "#event/live1\n\n`東京公演`\n\n" + privateMeetupHeader(tag, meeting) + "またね";
+    expect(parseMeetup(post)).toMatchObject({ moderated: true, deadline: meeting, place: undefined });
+    expect(post.content).not.toContain("北口");
+    expect(parseMeetup({ ...post, visibility: Visibility.PUBLIC })).toBeUndefined();
   });
   it("round trips local meeting times and keeps place text inert across languages", () => {
     for (const tag of [...meetupTags("together"), ...meetupTags("shoot")]) {
